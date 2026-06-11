@@ -3,6 +3,7 @@ import { CheckCircle2, Info } from 'lucide-react'
 import SubpageLayout from '../components/SubpageLayout'
 import Reveal from '../components/ui/Reveal'
 import CodeBlock from '../components/ui/CodeBlock'
+import InlineMd from '../components/ui/InlineMd'
 import { installation } from '../data/subpages'
 
 function Note({ children }: { children: React.ReactNode }) {
@@ -99,17 +100,15 @@ export default function InstallationPage() {
                 <CodeBlock code={m.code} lang={m.lang} />
               </div>
             ))}
-            <Note>{installation.install.nativeNote}</Note>
+            <Note>
+              <InlineMd text={installation.install.nativeNote} />
+            </Note>
             <div className="border-t border-line pt-6">
               <h4 className="mb-3 font-semibold text-ink">{installation.install.homebrew.label}</h4>
               <CodeBlock code={installation.install.homebrew.code} lang={installation.install.homebrew.lang} />
             </div>
             <Note>
-              <strong>Homebrew installations do not auto-update.</strong> Run{' '}
-              <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs text-peach">brew upgrade claude-code</code>{' '}
-              or{' '}
-              <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs text-peach">brew upgrade claude-code@latest</code>{' '}
-              depending on which cask you installed, to get the latest features and security fixes.
+              <InlineMd text={installation.install.homebrewNote} />
             </Note>
           </StepCard>
         </Reveal>
@@ -123,10 +122,7 @@ export default function InstallationPage() {
                 <CodeBlock code={installation.login.runCode} />
               </div>
               <Note>
-                For Claude subscription or Console accounts, follow the prompts to complete
-                authentication in your browser. To switch accounts later or re-authenticate, type{' '}
-                <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs font-semibold text-red-400">/login</code>{' '}
-                inside the running session:
+                <InlineMd text={installation.login.note} />
               </Note>
               <CodeBlock code={installation.login.loginCode} />
             </StepCard>
@@ -135,7 +131,9 @@ export default function InstallationPage() {
           {/* step 3 — first session */}
           <Reveal delay={0.2}>
             <StepCard badge={installation.firstSession.badge} title={installation.firstSession.title} tone="blue">
-              <p className="font-mono text-2xl text-faint">{installation.firstSession.note}</p>
+              <p className={`whitespace-pre-line ${installation.firstSession.note === '…' ? 'font-mono text-2xl text-faint' : 'leading-relaxed text-muted'}`}>
+                {installation.firstSession.note}
+              </p>
             </StepCard>
           </Reveal>
         </div>

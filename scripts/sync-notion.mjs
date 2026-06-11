@@ -84,6 +84,18 @@ async function queryDb(dbId) {
 const text = (rich = []) => rich.map((t) => t.plain_text).join('')
 const blockText = (b) => text(b[b.type]?.rich_text)
 
+/** rich text → light markdown (preserves bold and inline code) */
+const md = (rich = []) =>
+  rich
+    .map((t) => {
+      let s = t.plain_text
+      if (t.annotations?.code) s = `\`${s}\``
+      else if (t.annotations?.bold) s = `**${s}**`
+      return s
+    })
+    .join('')
+    .replace(/\*\*\*\*/g, '') // merge adjacent bold runs
+
 /** Depth-first collect of blocks of a given type, descending into layout blocks. */
 async function collect(blocks, type, depth = 3) {
   const found = []
@@ -306,6 +318,85 @@ async function extract() {
       })
     })
   }
+
+  // ---- Installation & init page ----
+  await attempt('installation', async () => {
+    const PAGE_ID = '377b506b039380ab8bc7f101f2b91988'
+    const top = await children(PAGE_ID)
+    const prevInst = prev.installation ?? {}
+    const result = { ...prevInst }
+
+    // "Before you Begin": lead paragraph + checklist, before the Setup Steps heading
+    const lead = top.find((b) => b.type === 'paragraph' && blockText(b).trim())
+    const items = top.filter((b) => b.type === 'bulleted_list_item').map(blockText)
+    result.before = {
+      heading:
+        top.filter((b) => b.type?.startsWith('heading')).map(blockText)
+          .find((t) => /before/i.test(t))?.replace(/^[-\s]+/, '') ?? prevInst.before?.heading,
+      lead: lead ? blockText(lead) : prevInst.before?.lead,
+      items: items.length ? items : prevInst.before?.items,
+    }
+
+    // the three numbered callouts (1️⃣ install, 2️⃣ login, 3️⃣ first session)
+    const callouts = await collect(top, 'callout')
+    const byBadge = (emoji) => callouts.find((c) => c.callout.icon?.emoji === emoji)
+
+    const install = byBadge('1️⃣')
+    if (install) {
+      const kids = await children(install.id)
+      const methods = []
+      let homebrew = null
+      const notes = []
+      let pastDivider = false
+      for (let i = 0; i < kids.length; i++) {
+        const b = kids[i]
+        if (b.type === 'divider') pastDivider = true
+        if (b.type?.startsWith('heading')) {
+          const code = kids.slice(i + 1).find((k) => k.type === 'code')
+          if (!code) continue
+          const entry = { label: blockText(b), lang: code.code.language, code: text(code.code.rich_text) }
+          if (pastDivider) homebrew = entry
+          else methods.push(entry)
+        }
+        if (b.type === 'callout') notes.push({ pastDivider, text: md(b.callout.rich_text) })
+      }
+      result.install = {
+        ...prevInst.install,
+        title: text(install.callout.rich_text).split('\n')[0] || prevInst.install?.title,
+        methods: methods.length ? methods : prevInst.install?.methods,
+        nativeNote: notes.find((n) => !n.pastDivider)?.text ?? prevInst.install?.nativeNote,
+        homebrew: homebrew ?? prevInst.install?.homebrew,
+        homebrewNote: notes.find((n) => n.pastDivider)?.text ?? prevInst.install?.homebrewNote,
+      }
+    }
+
+    const login = byBadge('2️⃣')
+    if (login) {
+      const kids = await children(login.id)
+      const codes = kids.filter((b) => b.type === 'code')
+      const note = kids.find((b) => b.type === 'callout')
+      result.login = {
+        ...prevInst.login,
+        title: text(login.callout.rich_text).split('\n')[0] || prevInst.login?.title,
+        runLabel: kids.filter((b) => b.type?.startsWith('heading')).map(blockText)[0] ?? prevInst.login?.runLabel,
+        runCode: codes[0] ? text(codes[0].code.rich_text) : prevInst.login?.runCode,
+        note: note ? md(note.callout.rich_text) : prevInst.login?.note,
+        loginCode: codes[1] ? text(codes[1].code.rich_text) : prevInst.login?.loginCode,
+      }
+    }
+
+    const first = byBadge('3️⃣')
+    if (first) {
+      const lines = text(first.callout.rich_text).split('\n').map((l) => l.trim())
+      result.firstSession = {
+        ...prevInst.firstSession,
+        title: lines[0] || prevInst.firstSession?.title,
+        note: lines.slice(1).filter(Boolean).join('\n') || prevInst.firstSession?.note,
+      }
+    }
+
+    return result
+  })
 
   return { next, failures }
 }

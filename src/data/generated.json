@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-06-11T09:22:33.296Z",
+  "syncedAt": "2026-06-11T09:35:36.083Z",
   "hero": {
     "lastUpdated": "🗓️ Last updated: June 2026",
     "intro": "Claude is Anthropic's family of AI assistants, available across a growing range of interfaces and tools — each designed for a different context and workflow."
@@ -191,6 +191,55 @@
       "help build features"
     ],
     "capabilitiesOutro": "all from the command line, without needing to copy-paste code into a chat window."
+  },
+  "installation": {
+    "before": {
+      "heading": "Before you Begin",
+      "lead": "Make sure you have:",
+      "items": [
+        "A terminal or command prompt open",
+        "A code project to work with",
+        "A Claude Subscription (Pro, Max, Team, or Enterprise), Claude console account"
+      ]
+    },
+    "install": {
+      "title": "Install Claude Code",
+      "methods": [
+        {
+          "label": "Macos , Linux , WSL ",
+          "lang": "bash",
+          "code": "curl -fsSL https://claude.ai/install.sh | bash"
+        },
+        {
+          "label": "Windows Power Shell",
+          "lang": "powershell",
+          "code": "irm https://claude.ai/install.ps1 | iex"
+        },
+        {
+          "label": "Windows CMD",
+          "lang": "powershell",
+          "code": "curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd"
+        }
+      ],
+      "nativeNote": "Native installations automatically update in the background to keep you on the latest version.",
+      "homebrew": {
+        "label": "HomeBrew ",
+        "lang": "bash",
+        "code": "brew install --cask claude-code"
+      },
+      "homebrewNote": "**Homebrew installations do not auto-update. \nRun **`brew upgrade claude-code`** or **`brew upgrade claude-code@latest`**\nDepending on which cask you installed, to get the latest features and security fixes.**"
+    },
+    "login": {
+      "title": "Log In to Your Account",
+      "runLabel": "Run",
+      "runCode": "claude",
+      "note": "For Claude subscription or Console accounts, follow the prompts to complete authentication in your browser. To switch accounts later or re-authenticate, type `/login` inside the running session:",
+      "loginCode": "/login"
+    },
+    "firstSession": {
+      "title": "Start your first session",
+      "note": "this is a test to see if the sync works as expected\n…"
+    }
   },
   "codeSections": [
     {

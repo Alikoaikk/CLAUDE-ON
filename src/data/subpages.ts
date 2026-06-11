@@ -103,47 +103,14 @@ export const codeSections: CodeSection[] = gen.codeSections.map((s, i) => {
 export const installation = {
   icon: '🔧',
   title: 'Installation & init',
-  status: 'In progress' as SectionStatus,
+  status: (asSectionStatus(
+    gen.codeSections.find((s) => normalize(s.name) === 'installation init')?.status,
+  ) ?? 'In progress') as SectionStatus,
   notionUrl: 'https://app.notion.com/p/377b506b039380ab8bc7f101f2b91988',
-  before: {
-    heading: 'Before you Begin',
-    lead: 'Make sure you have:',
-    items: [
-      'A terminal or command prompt open',
-      'A code project to work with',
-      'A Claude Subscription (Pro, Max, Team, or Enterprise), Claude console account',
-    ],
-  },
-  install: {
-    badge: '1️⃣',
-    title: 'Install Claude Code',
-    methods: [
-      { label: 'Macos , Linux , WSL', lang: 'bash', code: 'curl -fsSL https://claude.ai/install.sh | bash' },
-      { label: 'Windows Power Shell', lang: 'powershell', code: 'irm https://claude.ai/install.ps1 | iex' },
-      {
-        label: 'Windows CMD',
-        lang: 'powershell',
-        code: 'curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd',
-      },
-    ],
-    nativeNote: 'Native installations automatically update in the background to keep you on the latest version.',
-    homebrew: { label: 'HomeBrew', lang: 'bash', code: 'brew install --cask claude-code' },
-    homebrewNote:
-      'Homebrew installations do not auto-update. Run `brew upgrade claude-code` or `brew upgrade claude-code@latest` depending on which cask you installed, to get the latest features and security fixes.',
-  },
-  login: {
-    badge: '2️⃣',
-    title: 'Log In to Your Account',
-    runLabel: 'Run',
-    runCode: 'claude',
-    note: 'For Claude subscription or Console accounts, follow the prompts to complete authentication in your browser. To switch accounts later or re-authenticate, type /login inside the running session:',
-    loginCode: '/login',
-  },
-  firstSession: {
-    badge: '3️⃣',
-    title: 'Start your first session',
-    note: '…',
-  },
+  before: gen.installation.before,
+  install: { badge: '1️⃣', ...gen.installation.install },
+  login: { badge: '2️⃣', ...gen.installation.login },
+  firstSession: { badge: '3️⃣', ...gen.installation.firstSession },
 }
 
 /* ---------------- Claude Design ---------------- */
