@@ -8,7 +8,8 @@ import Reveal from './ui/Reveal'
 
 gsap.registerPlugin(ScrollTrigger)
 
-interface NodeProps {
+interface NodeDef {
+  id: string
   x: number
   y: number
   w?: number
@@ -16,29 +17,99 @@ interface NodeProps {
   label: string
   sub?: string
   accent?: boolean
+  level: 1 | 2 | 3 | 4
 }
 
-function Node({ x, y, w = 190, h = 58, label, sub, accent = false }: NodeProps) {
+const NODES: NodeDef[] = [
+  { id: 'api', x: 500, y: 70, label: 'Claude API', accent: true, level: 1 },
+  { id: 'ai', x: 250, y: 237, label: 'Claude.ai', level: 2 },
+  { id: 'code', x: 500, y: 237, label: 'Claude Code', level: 2 },
+  { id: 'mythos', x: 750, y: 237, label: 'Claude Mythos', level: 2 },
+  { id: 'design', x: 250, y: 420, label: 'Claude Design', level: 3 },
+  { id: 'build', x: 500, y: 420, h: 66, label: 'Claude Code', sub: '(Build the code)', level: 3 },
+  { id: 'chrome', x: 180, y: 622, w: 200, label: 'Claude in Chrome', level: 4 },
+  { id: 'excel', x: 398, y: 622, w: 190, label: 'Claude in Excel', level: 4 },
+  { id: 'ppt', x: 615, y: 622, w: 200, label: 'Claude in PowerPt', level: 4 },
+  { id: 'cowork', x: 820, y: 622, w: 140, label: 'Cowork', level: 4 },
+]
+
+interface EdgeDef {
+  from: string
+  to: string
+  d: string
+  cls: 'e-l1' | 'e-l2' | 'e-handoff' | 'e-dashed'
+  arrow?: boolean
+  wide?: boolean
+}
+
+const EDGES: EdgeDef[] = [
+  { from: 'api', to: 'ai', d: 'M 500 99 V 160 H 250 V 205', cls: 'e-l1', arrow: true },
+  { from: 'api', to: 'code', d: 'M 500 99 V 205', cls: 'e-l1', arrow: true },
+  { from: 'api', to: 'mythos', d: 'M 500 99 V 160 H 750 V 205', cls: 'e-l1', arrow: true },
+  { from: 'ai', to: 'design', d: 'M 250 269 V 385', cls: 'e-l2', arrow: true },
+  { from: 'code', to: 'build', d: 'M 500 269 V 385', cls: 'e-l2', arrow: true },
+  { from: 'design', to: 'build', d: 'M 348 420 H 395', cls: 'e-handoff', arrow: true, wide: true },
+  { from: 'ai', to: 'chrome', d: 'M 215 269 C 130 360, 120 480, 180 590', cls: 'e-dashed' },
+  { from: 'ai', to: 'excel', d: 'M 240 269 C 230 400, 300 500, 395 590', cls: 'e-dashed' },
+  { from: 'ai', to: 'ppt', d: 'M 265 269 C 330 420, 480 510, 612 590', cls: 'e-dashed' },
+  { from: 'ai', to: 'cowork', d: 'M 285 269 C 420 440, 650 540, 818 590', cls: 'e-dashed' },
+]
+
+// dots travelling along the main flows; begin offsets de-synchronize them
+const FLOWS = [
+  { d: 'M 500 99 V 205', dur: '2.6s', begin: '0s', r: 3.5 },
+  { d: 'M 500 99 V 160 H 250 V 205', dur: '3.6s', begin: '0.6s', r: 3 },
+  { d: 'M 500 99 V 160 H 750 V 205', dur: '3.6s', begin: '1.4s', r: 3 },
+  { d: 'M 250 269 V 385', dur: '2.8s', begin: '0.9s', r: 3 },
+  { d: 'M 500 269 V 385', dur: '2.8s', begin: '2s', r: 3 },
+  { d: 'M 348 420 H 395', dur: '1.6s', begin: '0.3s', r: 3.5 },
+]
+
+function nodeOpacity(id: string, hovered: string | null) {
+  if (!hovered) return 1
+  if (id === hovered) return 1
+  const connected = EDGES.some(
+    (e) => (e.from === hovered && e.to === id) || (e.to === hovered && e.from === id),
+  )
+  return connected ? 1 : 0.18
+}
+
+function edgeOpacity(e: EdgeDef, hovered: string | null) {
+  if (!hovered) return 1
+  return e.from === hovered || e.to === hovered ? 1 : 0.12
+}
+
+function Node({ node, hovered, onHover }: { node: NodeDef; hovered: string | null; onHover: (id: string | null) => void }) {
+  const { x, y, w = 190, h = 58, label, sub, accent } = node
+  const lit = hovered === node.id
   return (
     <g
-      className="eco-node cursor-default transition-transform duration-300 hover:scale-[1.06]"
-      style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+      className={`eco-node n-l${node.level}`}
+      style={{
+        transformBox: 'fill-box',
+        transformOrigin: 'center',
+        opacity: nodeOpacity(node.id, hovered),
+        transition: 'opacity 0.3s ease',
+      }}
+      onMouseEnter={() => onHover(node.id)}
+      onMouseLeave={() => onHover(null)}
     >
       <rect
         x={x - w / 2}
         y={y - h / 2}
         width={w}
         height={h}
-        rx={15}
-        fill={accent ? 'rgba(217,119,87,0.12)' : 'rgba(255,255,255,0.04)'}
-        stroke={accent ? 'rgba(217,119,87,0.55)' : 'rgba(255,255,255,0.12)'}
+        rx={16}
+        fill={accent || lit ? 'rgba(217,119,87,0.13)' : 'rgba(255,255,255,0.04)'}
+        stroke={accent || lit ? 'rgba(217,119,87,0.6)' : 'rgba(255,255,255,0.12)'}
         strokeWidth={1.4}
+        style={{ transition: 'fill 0.3s ease, stroke 0.3s ease' }}
       />
       <text
         x={x}
         y={sub ? y - 4 : y + 5}
         textAnchor="middle"
-        fill={accent ? '#e8a87c' : '#edeae4'}
+        fill={accent ? '#e8a87c' : lit ? '#f2efe9' : '#edeae4'}
         fontSize={17}
         fontWeight={600}
         fontFamily="Inter, sans-serif"
@@ -46,14 +117,7 @@ function Node({ x, y, w = 190, h = 58, label, sub, accent = false }: NodeProps) 
         {label}
       </text>
       {sub && (
-        <text
-          x={x}
-          y={y + 17}
-          textAnchor="middle"
-          fill="#9b958a"
-          fontSize={12.5}
-          fontFamily="JetBrains Mono, monospace"
-        >
+        <text x={x} y={y + 17} textAnchor="middle" fill="#b8b2a6" fontSize={12.5} fontFamily="JetBrains Mono, monospace">
           {sub}
         </text>
       )}
@@ -63,35 +127,47 @@ function Node({ x, y, w = 190, h = 58, label, sub, accent = false }: NodeProps) 
 
 export default function EcosystemMap() {
   const [view, setView] = useState<'map' | 'ascii'>('map')
+  const [hovered, setHovered] = useState<string | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
     if (view !== 'map' || prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      const paths = gsap.utils.toArray<SVGPathElement>('.draw-path')
-      paths.forEach((p) => {
-        const len = p.getTotalLength()
-        gsap.set(p, { strokeDasharray: len, strokeDashoffset: len })
-      })
+      const prep = (sel: string) =>
+        gsap.utils.toArray<SVGPathElement>(sel).forEach((p) => {
+          const len = p.getTotalLength()
+          gsap.set(p, { strokeDasharray: len, strokeDashoffset: len })
+        })
+      // dashed edges keep their dash pattern; reveal them with opacity instead
+      prep('.e-l1')
+      prep('.e-l2')
+      prep('.e-handoff')
+      gsap.set('.e-dashed', { opacity: 0 })
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: rootRef.current,
-          start: 'top 78%',
-          end: 'center 45%',
-          scrub: 0.7,
-        },
-      })
-      tl.from('.eco-node', {
-        scale: 0,
-        opacity: 0,
-        transformOrigin: 'center',
-        stagger: 0.07,
-        ease: 'back.out(1.6)',
-      })
-        .to(paths, { strokeDashoffset: 0, stagger: 0.09, ease: 'none' }, '<0.15')
-        .from('.eco-label', { opacity: 0, y: 10 }, '>-0.2')
-        .from('.flow-dot', { opacity: 0 }, '<')
+      const pop = { scale: 0, opacity: 0, transformOrigin: 'center' }
+
+      gsap
+        .timeline({
+          defaults: { ease: 'power2.out' },
+          scrollTrigger: { trigger: rootRef.current, start: 'top 72%', once: true },
+        })
+        // the source of everything
+        .from('.n-l1', { ...pop, duration: 0.32, ease: 'back.out(1.8)' })
+        .from('.api-glow', { opacity: 0, duration: 0.3 }, '<0.08')
+        // energy flows down to the three products
+        .to('.e-l1', { strokeDashoffset: 0, duration: 0.3, stagger: 0.07, ease: 'power2.inOut' }, '-=0.12')
+        .from('.n-l2', { ...pop, duration: 0.3, stagger: 0.07, ease: 'back.out(1.7)' }, '-=0.3')
+        // second hop: design + build
+        .to('.e-l2', { strokeDashoffset: 0, duration: 0.25, stagger: 0.06, ease: 'power2.inOut' }, '-=0.08')
+        .from('.n-l3', { ...pop, duration: 0.28, stagger: 0.06, ease: 'back.out(1.7)' }, '-=0.22')
+        // the handoff arrow
+        .to('.e-handoff', { strokeDashoffset: 0, duration: 0.22, ease: 'power2.inOut' }, '-=0.08')
+        // Claude.ai ripples out to the apps it powers
+        .from('.eco-label', { opacity: 0, x: -14, duration: 0.25 })
+        .to('.e-dashed', { opacity: 1, duration: 0.35, stagger: 0.05 }, '<')
+        .from('.n-l4', { ...pop, duration: 0.28, stagger: 0.05, ease: 'back.out(1.6)' }, '-=0.3')
+        // then the system comes alive
+        .from('.flow-dots', { opacity: 0, duration: 0.35 }, '-=0.12')
     }, rootRef)
     return () => ctx.revert()
   }, [view])
@@ -151,64 +227,55 @@ export default function EcosystemMap() {
                     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                       <path d="M 0 1 L 9 5 L 0 9 z" fill="#d97757" />
                     </marker>
+                    <filter id="soft-glow" x="-80%" y="-80%" width="260%" height="260%">
+                      <feGaussianBlur stdDeviation="16" />
+                    </filter>
                   </defs>
 
-                  {/* connectors */}
-                  <g stroke="rgba(217,119,87,0.5)" strokeWidth="1.6" fill="none">
-                    <path className="draw-path" d="M 500 99 V 160 H 250 V 205" markerEnd="url(#arrow)" />
-                    <path className="draw-path" d="M 500 99 V 205" markerEnd="url(#arrow)" />
-                    <path className="draw-path" d="M 500 99 V 160 H 750 V 205" markerEnd="url(#arrow)" />
-                    <path className="draw-path" d="M 250 269 V 385" markerEnd="url(#arrow)" />
-                    <path className="draw-path" d="M 500 269 V 385" markerEnd="url(#arrow)" />
-                    <path className="draw-path" d="M 348 420 H 395" markerEnd="url(#arrow)" strokeWidth="2.2" />
-                  </g>
+                  {/* breathing halo behind the API node */}
+                  <ellipse className="api-glow" cx={500} cy={70} rx={125} ry={48} fill="#d97757" filter="url(#soft-glow)" />
 
-                  {/* Claude.ai → "also powers" row, dashed */}
-                  <g stroke="rgba(232,168,124,0.28)" strokeWidth="1.3" fill="none" strokeDasharray="5 6">
-                    <path className="draw-path" d="M 215 269 C 130 360, 120 480, 180 590" />
-                    <path className="draw-path" d="M 240 269 C 230 400, 300 500, 395 590" />
-                    <path className="draw-path" d="M 265 269 C 330 420, 480 510, 612 590" />
-                    <path className="draw-path" d="M 285 269 C 420 440, 650 540, 818 590" />
-                  </g>
+                  {/* connectors */}
+                  {EDGES.map((e) => (
+                    <path
+                      key={`${e.from}-${e.to}`}
+                      className={e.cls}
+                      d={e.d}
+                      fill="none"
+                      stroke={e.cls === 'e-dashed' ? 'rgba(232,168,124,0.3)' : 'rgba(217,119,87,0.5)'}
+                      strokeWidth={e.wide ? 2.2 : e.cls === 'e-dashed' ? 1.3 : 1.6}
+                      strokeDasharray={e.cls === 'e-dashed' ? '5 6' : undefined}
+                      markerEnd={e.arrow ? 'url(#arrow)' : undefined}
+                      style={{ opacity: edgeOpacity(e, hovered), transition: 'opacity 0.3s ease' }}
+                    />
+                  ))}
 
                   {/* travelling flow dots */}
-                  <circle className="flow-dot" r="3.5" fill="#e8a87c">
-                    <animateMotion dur="3.2s" repeatCount="indefinite" path="M 500 99 V 205" />
-                  </circle>
-                  <circle className="flow-dot" r="3.5" fill="#e8a87c">
-                    <animateMotion dur="2.4s" repeatCount="indefinite" path="M 348 420 H 395" />
-                  </circle>
-                  <circle className="flow-dot" r="3" fill="#e8a87c" opacity="0.7">
-                    <animateMotion dur="4s" repeatCount="indefinite" path="M 500 99 V 160 H 250 V 205" />
-                  </circle>
-                  <circle className="flow-dot" r="3" fill="#e8a87c" opacity="0.7">
-                    <animateMotion dur="4s" begin="1s" repeatCount="indefinite" path="M 500 99 V 160 H 750 V 205" />
-                  </circle>
+                  <g className="flow-dots">
+                    {FLOWS.map((f, i) => (
+                      <circle key={i} r={f.r} fill="#e8a87c" opacity={f.r > 3 ? 0.95 : 0.65}>
+                        <animateMotion dur={f.dur} begin={f.begin} repeatCount="indefinite" path={f.d} />
+                      </circle>
+                    ))}
+                  </g>
 
                   {/* nodes */}
-                  <Node x={500} y={70} label="Claude API" accent />
-                  <Node x={250} y={237} label="Claude.ai" />
-                  <Node x={500} y={237} label="Claude Code" />
-                  <Node x={750} y={237} label="Claude Mythos" />
-                  <Node x={250} y={420} label="Claude Design" />
-                  <Node x={500} y={420} h={66} label="Claude Code" sub="(Build the code)" />
+                  {NODES.map((n) => (
+                    <Node key={n.id} node={n} hovered={hovered} onHover={setHovered} />
+                  ))}
 
                   <text
                     className="eco-label"
                     x={70}
                     y={552}
-                    fill="#9b958a"
+                    fill="#b8b2a6"
                     fontSize={14}
                     fontFamily="JetBrains Mono, monospace"
                     letterSpacing="2"
+                    style={{ opacity: hovered && hovered !== 'ai' ? 0.2 : 1, transition: 'opacity 0.3s ease' }}
                   >
                     Claude.ai also powers:
                   </text>
-
-                  <Node x={180} y={622} w={200} label="Claude in Chrome" />
-                  <Node x={398} y={622} w={190} label="Claude in Excel" />
-                  <Node x={615} y={622} w={200} label="Claude in PowerPt" />
-                  <Node x={820} y={622} w={140} label="Cowork" />
                 </svg>
               </motion.div>
             ) : (
