@@ -24,7 +24,20 @@ npm run build     # production build → dist/
 npm run preview   # serve the production build locally
 ```
 
-> The app uses client-side routing — when deploying, rewrite all paths to `index.html`.
+> The app uses client-side routing — when deploying, rewrite all paths to `index.html` (already configured for Vercel in `vercel.json`).
+
+## Notion auto-sync
+
+The editable words live in `src/data/generated.json`. `npm run sync` regenerates that file from the live Notion page, and `.github/workflows/sync-notion.yml` runs it every 30 minutes, committing only when content changed — a connected host (Vercel/Netlify) then redeploys automatically.
+
+One-time setup:
+
+1. Create an internal integration at [notion.so/my-integrations](https://www.notion.so/my-integrations) and copy its secret.
+2. On the Claude-ON Notion page: **••• → Connections → add your integration** (gives it read access to the page and sub-pages).
+3. In the GitHub repo: **Settings → Secrets and variables → Actions → New repository secret**, name `NOTION_TOKEN`, paste the secret.
+4. (Optional) run it immediately from the **Actions** tab → *Sync content from Notion* → *Run workflow*.
+
+What syncs: hero text, both product tables, the ASCII map, gallery cards + statuses, references (real bookmark URLs once synced), the Ideas lists/callout, the Claude Code intro/capabilities, the curriculum table and section statuses. The art-directed sub-pages (Installation, Claude Design) and images stay code-managed. Every parser falls back to the previous value on failure, so a surprising Notion edit can never break the build.
 
 ## Credits
 

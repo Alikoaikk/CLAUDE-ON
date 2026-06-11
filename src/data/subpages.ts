@@ -1,7 +1,15 @@
 // Content mirrored 1:1 from the sub-pages of the "Claude-ON" Notion page.
-import type { Status } from './content'
+// Editable words come from generated.json (refreshed by scripts/sync-notion.mjs);
+// routes, icons and the deep art-directed pages stay defined here.
+import gen from './generated.json'
+import { asStatus, type Status } from './content'
 
 export type SectionStatus = Status | 'Review Needed'
+
+const asSectionStatus = (s: string | null | undefined): SectionStatus | null =>
+  s === 'In progress' || s === 'Done' || s === 'Review Needed' || s === 'Not started'
+    ? s
+    : null
 
 /* ---------------- Claude Code hub ---------------- */
 // Source: https://app.notion.com/p/377b506b0393802aaf3ac4b685117fe4
@@ -9,19 +17,11 @@ export type SectionStatus = Status | 'Review Needed'
 export const claudeCode = {
   icon: '💻',
   title: 'Claude code',
-  status: 'In progress' as Status,
+  status: asStatus(gen.knowledgeCards.find((c) => /claude code/i.test(c.name))?.status),
   notionUrl: 'https://app.notion.com/p/377b506b0393802aaf3ac4b685117fe4',
-  intro:
-    "Claude Code is a command-line tool that lets you use Claude's AI capabilities directly in your terminal to help with coding tasks.",
-  capabilities: [
-    'It can read your actual codeBase',
-    'write and edit files',
-    'run commands',
-    'fix bugs',
-    'help build features',
-  ],
-  capabilitiesOutro:
-    'all from the command line, without needing to copy-paste code into a chat window.',
+  intro: gen.claudeCode.intro,
+  capabilities: gen.claudeCode.capabilities,
+  capabilitiesOutro: gen.claudeCode.capabilitiesOutro,
 }
 
 export interface CodeSection {
@@ -35,99 +35,67 @@ export interface CodeSection {
   notionUrl: string | null
 }
 
-// "What You'll Learn" table + the Sections database rows (status per page).
-export const codeSections: CodeSection[] = [
-  {
-    n: 1,
-    icon: '🔧',
-    name: 'Installation & Init',
-    description: 'How to install Claude Code and set it up in your project for the first time',
+// Routes + Notion page ids per section — static site metadata, keyed by
+// normalized section name so renames in Notion don't break links.
+const SECTION_META: Record<string, { slug: string; notionUrl: string }> = {
+  'installation init': {
     slug: 'installation-init',
-    status: 'In progress',
     notionUrl: 'https://app.notion.com/p/377b506b039380ab8bc7f101f2b91988',
   },
-  {
-    n: 2,
-    icon: '🤖',
-    name: 'Models',
-    description: 'Which Claude models are available and when to use each one',
+  models: {
     slug: 'models',
-    status: 'Not started',
     notionUrl: 'https://app.notion.com/p/377b506b039380f68ab0df074d9355e1',
   },
-  {
-    n: 3,
-    icon: '⚡',
-    name: 'Modes',
-    description: 'The different ways to run Claude Code — interactive, scripted, and headless',
+  modes: {
     slug: 'modes',
-    status: 'Not started',
     notionUrl: 'https://app.notion.com/p/377b506b039380f38026cd61bffa27f8',
   },
-  {
-    n: 4,
-    icon: '🎯',
-    name: 'Effort & Thinking',
-    description: 'How to control how deeply Claude reasons before responding',
+  'effort thinking': {
     slug: 'effort-thinking',
-    status: 'Not started',
     notionUrl: 'https://app.notion.com/p/377b506b03938065a468e0f28fd73412',
   },
-  {
-    n: 5,
-    icon: '📁',
-    name: 'Files & Context',
-    description: 'How Claude Code reads your codebase and how to give it the right context',
-    slug: null,
-    status: null,
-    notionUrl: null,
-  },
-  {
-    n: 6,
-    icon: '🤝',
-    name: 'Agents & Subagents',
-    description: 'How to run multi-agent workflows and let Claude coordinate tasks in parallel',
+  'agents subagents': {
     slug: 'agents-subagents',
-    status: 'Not started',
     notionUrl: 'https://app.notion.com/p/377b506b039380c2a90ada232cb135bd',
   },
-  {
-    n: 7,
-    icon: '🔌',
-    name: 'MCP Servers',
-    description: 'How to connect Claude Code to external tools and services via MCP',
+  'mcp servers': {
     slug: 'mcp-servers',
-    status: 'Not started',
     notionUrl: 'https://app.notion.com/p/377b506b0393805a8458ddab75203466',
   },
-  {
-    n: 8,
-    icon: '🔑',
-    name: 'API & Auth',
-    description: 'How authentication works — API key vs Claude.ai login, and billing',
+  'api auth': {
     slug: 'api-auth',
-    status: 'Not started',
     notionUrl: 'https://app.notion.com/p/377b506b03938022823bfc269885547e',
   },
-  {
-    n: 9,
-    icon: '⚙️',
-    name: 'Config & Permissions',
-    description: 'How to customize Claude Code behavior, permissions, and project settings',
+  'config permissions': {
     slug: 'config-permissions',
-    status: 'Not started',
     notionUrl: 'https://app.notion.com/p/377b506b039380c29651df27486f0577',
   },
-  {
-    n: 10,
-    icon: '💡',
-    name: 'Tips & Notes',
-    description: 'Best practices, common mistakes, and pro tips for getting the most out of Claude Code',
+  'tips notes': {
     slug: 'tips-notes',
-    status: 'Not started',
     notionUrl: 'https://app.notion.com/p/377b506b039380718825f46f7972809f',
   },
-]
+}
+
+const normalize = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/&/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+
+// "What You'll Learn" table + the Sections database rows (status per page).
+export const codeSections: CodeSection[] = gen.codeSections.map((s, i) => {
+  const meta = SECTION_META[normalize(s.name)] ?? null
+  return {
+    n: i + 1,
+    icon: s.icon,
+    name: s.name,
+    description: s.description,
+    slug: meta?.slug ?? null,
+    status: meta ? (asSectionStatus(s.status) ?? 'Not started') : null,
+    notionUrl: meta?.notionUrl ?? null,
+  }
+})
 
 /* ---------------- Installation & init ---------------- */
 // Source: https://app.notion.com/p/377b506b039380ab8bc7f101f2b91988

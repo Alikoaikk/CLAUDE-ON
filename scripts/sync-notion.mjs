@@ -1,0 +1,300 @@
+// Syncs editable content from the Claude-ON Notion page into src/data/generated.json.
+//
+// Usage:  NOTION_TOKEN=secret_xxx node scripts/sync-notion.mjs
+//
+// Requires a Notion internal integration (notion.so/my-integrations) that has
+// been given access to the Claude-ON page (Share → connections → your integration).
+// Each top-level section is parsed independently and falls back to the previous
+// value on failure, so a partial Notion change can never break the site build.
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const TOKEN = process.env.NOTION_TOKEN
+const MAIN_PAGE_ID = '377b506b03938040b54fe3e903799d0b'
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/data/generated.json')
+
+if (!TOKEN) {
+  console.error('NOTION_TOKEN is not set — skipping sync, keeping the committed snapshot.')
+  process.exit(0)
+}
+
+/* ---------------- Notion API helpers ---------------- */
+
+async function api(pathname, init = {}) {
+  const res = await fetch(`https://api.notion.com/v1${pathname}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      'Notion-Version': '2022-06-28',
+      'Content-Type': 'application/json',
+      ...init.headers,
+    },
+  })
+  if (!res.ok) throw new Error(`${pathname} → ${res.status}: ${(await res.text()).slice(0, 200)}`)
+  return res.json()
+}
+
+async function children(blockId) {
+  const out = []
+  let cursor
+  do {
+    const page = await api(
+      `/blocks/${blockId}/children?page_size=100${cursor ? `&start_cursor=${cursor}` : ''}`,
+    )
+    out.push(...page.results)
+    cursor = page.has_more ? page.next_cursor : undefined
+  } while (cursor)
+  return out
+}
+
+async function queryDb(dbId) {
+  const out = []
+  let cursor
+  do {
+    const page = await api(`/databases/${dbId}/query`, {
+      method: 'POST',
+      body: JSON.stringify(cursor ? { start_cursor: cursor } : {}),
+    })
+    out.push(...page.results)
+    cursor = page.has_more ? page.next_cursor : undefined
+  } while (cursor)
+  return out
+}
+
+const text = (rich = []) => rich.map((t) => t.plain_text).join('')
+const blockText = (b) => text(b[b.type]?.rich_text)
+
+/** Depth-first collect of blocks of a given type, descending into layout blocks. */
+async function collect(blocks, type, depth = 3) {
+  const found = []
+  for (const b of blocks) {
+    if (b.type === type) found.push(b)
+    const isLayout = ['column_list', 'column', 'synced_block'].includes(b.type)
+    if (depth > 0 && b.has_children && (isLayout || b.type === type)) {
+      found.push(...(await collect(await children(b.id), type, depth - 1)).filter((x) => x !== b))
+    }
+  }
+  return found
+}
+
+const pageUrl = (id) => `https://app.notion.com/p/${id.replaceAll('-', '')}`
+
+const pageTitle = (page) => {
+  const prop = Object.values(page.properties).find((p) => p.type === 'title')
+  return text(prop?.title)
+}
+
+const pageStatus = (page) => {
+  const prop = Object.values(page.properties).find((p) => p.type === 'status')
+  return prop?.status?.name ?? null
+}
+
+/* ---------------- section extractors ---------------- */
+
+async function tableRows(tableBlock) {
+  const rows = await children(tableBlock.id)
+  return rows.filter((r) => r.type === 'table_row').map((r) => r.table_row.cells.map(text))
+}
+
+async function extract() {
+  const prev = JSON.parse(fs.readFileSync(OUT, 'utf8'))
+  const next = { ...prev, syncedAt: new Date().toISOString() }
+  const blocks = await children(MAIN_PAGE_ID)
+  const failures = []
+
+  const attempt = async (key, fn) => {
+    try {
+      const value = await fn()
+      if (value !== undefined) next[key] = value
+    } catch (err) {
+      failures.push(`${key}: ${err.message}`)
+    }
+  }
+
+  await attempt('hero', async () => {
+    const paragraphs = await collect(blocks, 'paragraph', 1)
+    const lastUpdated = paragraphs.map(blockText).find((t) => t.includes('🗓'))
+    const headingIdx = blocks.findIndex((b) => b.type?.startsWith('heading') && blockText(b).startsWith('What is Claude'))
+    const intro = blocks.slice(headingIdx + 1).find((b) => b.type === 'paragraph' && blockText(b).trim())
+    return {
+      lastUpdated: lastUpdated ?? prev.hero.lastUpdated,
+      intro: intro ? blockText(intro) : prev.hero.intro,
+    }
+  })
+
+  const tables = await collect(blocks, 'table')
+  await attempt('products', async () => {
+    for (const t of tables) {
+      const rows = await tableRows(t)
+      if (rows[0]?.[0]?.trim() === '#') {
+        return rows.slice(1).map((cells, i) => ({
+          n: Number(cells[0]) || i + 1,
+          title: cells[1] ?? '',
+          where: cells[2] ?? '',
+        }))
+      }
+    }
+  })
+
+  await attempt('useCases', async () => {
+    for (const t of tables) {
+      const rows = await tableRows(t)
+      if (rows[0]?.[0]?.startsWith('When I want')) {
+        return rows.slice(1).map((cells) => ({ want: cells[0] ?? '', use: cells[1] ?? '' }))
+      }
+    }
+  })
+
+  await attempt('ascii', async () => {
+    const code = blocks.find((b) => b.type === 'code')
+    return code ? text(code.code.rich_text) : undefined
+  })
+
+  await attempt('knowledgeCards', async () => {
+    const db = blocks.find((b) => b.type === 'child_database' && /what you need/i.test(b.child_database.title))
+    if (!db) return undefined
+    const pages = await queryDb(db.id)
+    pages.sort((a, b) => a.created_time.localeCompare(b.created_time))
+    // keep the snapshot's familiar ordering for cards that already exist
+    const order = (name) => {
+      const i = prev.knowledgeCards.findIndex((c) => c.name === name)
+      return i === -1 ? 99 : i
+    }
+    return pages
+      .map((p) => ({
+        icon: p.icon?.emoji ?? '📄',
+        name: pageTitle(p).trim(),
+        status: pageStatus(p),
+        url: pageUrl(p.id),
+      }))
+      .sort((a, b) => order(a.name) - order(b.name))
+  })
+
+  const toggles = await collect(blocks, 'toggle')
+
+  await attempt('references', async () => {
+    const refToggle = toggles.find((t) => /references/i.test(blockText(t)))
+    if (!refToggle) return undefined
+    const kids = await children(refToggle.id)
+    const bookmarks = kids.filter((b) => b.type === 'bookmark')
+    if (!bookmarks.length) return undefined
+    return bookmarks.map((b, i) => {
+      const caption = text(b.bookmark.caption)
+      let label = caption
+      if (!label) {
+        try {
+          label = new URL(b.bookmark.url).hostname.replace(/^www\./, '')
+        } catch {
+          label = `Reference ${i + 1}`
+        }
+      }
+      return { label, url: b.bookmark.url }
+    })
+  })
+
+  await attempt('ideas', async () => {
+    const ideasToggle = toggles.find((t) => /ideas to do/i.test(blockText(t)))
+    if (!ideasToggle) return undefined
+    const kids = await children(ideasToggle.id)
+    const result = { ...prev.ideas }
+
+    // lists under each heading, in document order
+    let bucket = null
+    const buckets = { tags: [], skills: [], questions: [] }
+    for (const b of kids) {
+      if (b.type?.startsWith('heading')) {
+        const h = blockText(b).toLowerCase()
+        bucket = h.includes('tag') ? 'tags' : h.includes('skill') ? 'skills' : h.includes('question') ? 'questions' : null
+      } else if ((b.type === 'bulleted_list_item' || b.type === 'numbered_list_item') && bucket) {
+        buckets[bucket].push(blockText(b))
+      }
+    }
+    for (const key of Object.keys(buckets)) if (buckets[key].length) result[key] = buckets[key]
+
+    const callout = kids.find((b) => b.type === 'callout')
+    if (callout) {
+      const rich = callout.callout.rich_text
+      const lines = text(rich).split('\n').map((l) => l.replace(/^[-\s]+/, '').trim()).filter(Boolean)
+      const red = rich.find((t) => t.annotations?.color?.includes('red'))
+      const calloutKids = callout.has_children ? await children(callout.id) : []
+      const steps = calloutKids.filter((b) => b.type === 'numbered_list_item').map(blockText)
+      const realIntro = calloutKids
+        .filter((b) => b.type === 'paragraph')
+        .map(blockText)
+        .find((t) => t.includes('really'))
+      result.callout = {
+        title: lines[0] ?? prev.ideas.callout.title,
+        vibe: (red ? text(rich).split(red.plain_text)[0] : lines[1] ?? '')
+          .split('\n').pop().replace(/^[-\s]+/, '').trim() || prev.ideas.callout.vibe,
+        vibeRed: red?.plain_text ?? prev.ideas.callout.vibeRed,
+        realIntro: realIntro?.replace(/^[-\s]+/, '').trim() ?? prev.ideas.callout.realIntro,
+        steps: steps.length ? steps : prev.ideas.callout.steps,
+      }
+    }
+    return result
+  })
+
+  // ---- Claude Code hub page ----
+  const codeCard = next.knowledgeCards?.find?.((c) => /claude code/i.test(c.name)) ??
+    prev.knowledgeCards.find((c) => /claude code/i.test(c.name))
+  const codePageId = codeCard?.url?.split('/p/')[1]
+
+  if (codePageId) {
+    const codeBlocks = await children(codePageId)
+
+    await attempt('claudeCode', async () => {
+      const paragraphs = await collect(codeBlocks, 'paragraph')
+      const bullets = await collect(codeBlocks, 'bulleted_list_item')
+      const intro = paragraphs.map(blockText).find((t) => /command-line tool/i.test(t))
+      const outro = paragraphs.map(blockText).find((t) => /command line/i.test(t) && !/command-line tool/i.test(t))
+      return {
+        intro: intro ?? prev.claudeCode.intro,
+        capabilities: bullets.length ? bullets.map(blockText) : prev.claudeCode.capabilities,
+        capabilitiesOutro: outro ?? prev.claudeCode.capabilitiesOutro,
+      }
+    })
+
+    await attempt('codeSections', async () => {
+      let rows = []
+      for (const t of await collect(codeBlocks, 'table')) {
+        const r = await tableRows(t)
+        if (r[0]?.[1]?.trim() === 'Section') {
+          rows = r.slice(1)
+          break
+        }
+      }
+      if (!rows.length) return undefined
+
+      // statuses live in the Sections database on the same page
+      const statuses = new Map()
+      const db = codeBlocks.find((b) => b.type === 'child_database' && /sections/i.test(b.child_database.title))
+      if (db) {
+        for (const p of await queryDb(db.id)) statuses.set(normalize(pageTitle(p)), pageStatus(p))
+      }
+
+      return rows.map(([, nameCell, description]) => {
+        const m = nameCell.trim().match(/^(\p{Extended_Pictographic}️?\s*)?(.*)$/u)
+        const icon = m?.[1]?.trim() || '📄'
+        const name = (m?.[2] ?? nameCell).trim()
+        return { name, icon, description: description?.trim() ?? '', status: statuses.get(normalize(name)) ?? null }
+      })
+    })
+  }
+
+  return { next, failures }
+}
+
+const normalize = (name) =>
+  name.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
+
+/* ---------------- run ---------------- */
+
+const { next, failures } = await extract()
+fs.writeFileSync(OUT, JSON.stringify(next, null, 2) + '\n')
+console.log(`Synced Notion → ${path.relative(process.cwd(), OUT)}`)
+if (failures.length) {
+  console.warn('Some sections kept their previous values:')
+  for (const f of failures) console.warn('  -', f)
+}
