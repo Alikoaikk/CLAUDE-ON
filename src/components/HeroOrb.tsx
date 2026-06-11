@@ -88,7 +88,7 @@ export default function HeroOrb() {
     }
 
     const orb = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(2.3, 64),
+      new THREE.IcosahedronGeometry(2.3, 48),
       new THREE.ShaderMaterial({
         vertexShader,
         fragmentShader,
@@ -98,7 +98,6 @@ export default function HeroOrb() {
         depthWrite: false,
       }),
     )
-    scene.add(orb)
 
     // wireframe shell for structure
     const shell = new THREE.Mesh(
@@ -110,7 +109,17 @@ export default function HeroOrb() {
         opacity: 0.05,
       }),
     )
-    scene.add(shell)
+
+    const group = new THREE.Group()
+    group.add(orb, shell)
+    scene.add(group)
+
+    // compile shaders up-front so the first visible frame doesn't stall
+    renderer.compile(scene, camera)
+
+    // fade the canvas in instead of popping
+    renderer.domElement.style.opacity = '0'
+    renderer.domElement.style.transition = 'opacity 0.5s ease-out'
 
     const reduced = prefersReducedMotion()
     const mouse = { x: 0, y: 0 }
@@ -126,12 +135,25 @@ export default function HeroOrb() {
     })
     io.observe(mount)
 
+    // grow-in entrance: small → full size, fast ease-out, no overshoot
+    const INTRO_SECONDS = 1.0
+    let introDone = false
+
     const clock = new THREE.Clock()
     let raf = 0
     const render = () => {
       raf = requestAnimationFrame(render)
       if (!visible) return
-      uniforms.uTime.value = clock.getElapsedTime()
+      const t = clock.getElapsedTime()
+      uniforms.uTime.value = t
+
+      if (!introDone) {
+        const k = Math.min(1, t / INTRO_SECONDS)
+        const eased = 1 - Math.pow(1 - k, 4)
+        group.scale.setScalar(0.25 + 0.75 * eased)
+        if (k >= 1) introDone = true
+      }
+
       orb.rotation.y += 0.0016
       orb.rotation.x += 0.0007
       shell.rotation.y -= 0.0009
@@ -144,8 +166,13 @@ export default function HeroOrb() {
 
     if (reduced) {
       renderer.render(scene, camera)
+      renderer.domElement.style.opacity = '1'
     } else {
+      group.scale.setScalar(0.25)
       render()
+      requestAnimationFrame(() => {
+        renderer.domElement.style.opacity = '1'
+      })
     }
 
     const onResize = () => {
