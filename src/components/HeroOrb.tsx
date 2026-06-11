@@ -6,6 +6,7 @@ const vertexShader = /* glsl */ `
   uniform float uTime;
   uniform vec2 uMouse;
   varying float vNoise;
+  varying float vSwell;
   varying vec3 vNormal2;
 
   // simplex-ish 3D noise (gradient noise via hash)
@@ -40,11 +41,11 @@ const vertexShader = /* glsl */ `
     n += 0.45 * noise(normal * 3.4 - vec3(uTime * 0.1));
     vNoise = n;
     vNormal2 = normalize(normalMatrix * normal);
-    // the surface swells gently toward the cursor
+    // the surface swells toward the cursor and remembers how much (for glow)
     vec3 mouseDir = normalize(vec3(uMouse.x, uMouse.y, 0.7));
-    float facing = pow(max(dot(normalize(position), mouseDir), 0.0), 2.5);
-    float swell = facing * length(uMouse) * 0.45;
-    vec3 displaced = position + normal * (n * 0.55 + swell);
+    float facing = pow(max(dot(normalize(position), mouseDir), 0.0), 2.0);
+    vSwell = facing * min(length(uMouse), 1.0);
+    vec3 displaced = position + normal * (n * 0.55 + vSwell * 0.85);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(displaced, 1.0);
   }
 `
@@ -54,13 +55,16 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uPeach;
   uniform vec3 uDeep;
   varying float vNoise;
+  varying float vSwell;
   varying vec3 vNormal2;
 
   void main() {
     float fresnel = pow(1.0 - abs(dot(vNormal2, vec3(0.0, 0.0, 1.0))), 2.0);
     vec3 base = mix(uDeep, uCoral, smoothstep(-0.6, 0.7, vNoise));
     vec3 color = mix(base, uPeach, fresnel * 0.9);
-    float alpha = 0.55 + fresnel * 0.45;
+    // the bulge facing the cursor heats up and glows
+    color = mix(color, uPeach * 1.25, vSwell * 0.75);
+    float alpha = 0.55 + fresnel * 0.45 + vSwell * 0.25;
     gl_FragColor = vec4(color, alpha);
   }
 `
@@ -164,8 +168,8 @@ export default function HeroOrb() {
       orb.rotation.x += 0.0007
       shell.rotation.y -= 0.0009
       // mouse interaction: surface swell + parallax + slight tilt
-      uniforms.uMouse.value.x += (mouse.x - uniforms.uMouse.value.x) * 0.045
-      uniforms.uMouse.value.y += (-mouse.y - uniforms.uMouse.value.y) * 0.045
+      uniforms.uMouse.value.x += (mouse.x - uniforms.uMouse.value.x) * 0.09
+      uniforms.uMouse.value.y += (-mouse.y - uniforms.uMouse.value.y) * 0.09
       orb.rotation.x += (mouse.y * 0.12 - orb.rotation.x) * 0.015
       camera.position.x += (mouse.x * 0.75 - camera.position.x) * 0.035
       camera.position.y += (-mouse.y * 0.35 - camera.position.y) * 0.035
