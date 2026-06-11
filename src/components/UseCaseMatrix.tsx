@@ -10,7 +10,7 @@ export default function UseCaseMatrix() {
           <span className="text-coral">—</span> What Claude should I use for…
         </h3>
         <div className="overflow-hidden rounded-xl border border-line">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-[15px] leading-relaxed">
             <thead>
               <tr className="border-b border-line bg-white/[0.03] font-mono text-[11px] tracking-[0.2em] text-faint uppercase">
                 <th className="px-4 py-3 font-medium">When I want to…</th>
@@ -21,7 +21,7 @@ export default function UseCaseMatrix() {
               {useCases.map((u, i) => (
                 <motion.tr
                   key={u.want}
-                  initial={{ opacity: 0, x: 24 }}
+                  initial={{ opacity: 0, x: 12 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: '-40px' }}
                   transition={{ delay: i * 0.05, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}

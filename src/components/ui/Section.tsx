@@ -14,10 +14,10 @@ export default function Section({ id, kicker, title, children, className = '' }:
   return (
     <section id={id} className={`relative mx-auto w-full max-w-7xl px-6 py-24 md:py-32 ${className}`}>
       <motion.div
-        initial={{ opacity: 0, y: 36 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
         <p className="mb-3 font-mono text-xs tracking-[0.35em] text-coral uppercase">{kicker}</p>
         <h2 className="font-display text-4xl font-medium tracking-tight text-ink md:text-6xl">
