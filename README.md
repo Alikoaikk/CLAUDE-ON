@@ -26,6 +26,10 @@ npm run preview   # serve the production build locally
 
 > The app uses client-side routing — when deploying, rewrite all paths to `index.html`.
 
+## Credits
+
+Built by [Ali Koaik](https://github.com/Alikoaikk) together with **Claude Fable 5** (Anthropic) via Claude Code — design, animation system, and Notion mirroring co-developed in pair.
+
 ## Structure
 
 - `src/data/` — all page content as typed data, mirrored 1:1 from Notion
