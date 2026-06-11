@@ -63,7 +63,7 @@ export default function ClaudeCodePage() {
       <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
         {codeSections.map((s, i) => {
           const inner = (
-            <div className="glass relative flex h-full flex-col rounded-2xl p-7 transition-colors duration-300 hover:border-coral/40">
+            <div className="glass liquid relative flex h-full flex-col rounded-2xl p-7 transition-colors duration-300 hover:border-coral/40">
               <div className="flex items-start justify-between">
                 <span className="text-3xl">{s.icon}</span>
                 <span className="font-mono text-xs text-faint">{String(s.n).padStart(2, '0')}</span>

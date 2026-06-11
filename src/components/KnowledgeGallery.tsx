@@ -27,7 +27,7 @@ export default function KnowledgeGallery() {
             <TiltCard className="h-full">
               <Link
                 to={card.path}
-                className="glass relative flex h-full flex-col overflow-hidden rounded-2xl p-7 transition-colors duration-300 hover:border-coral/40"
+                className="glass liquid relative flex h-full flex-col overflow-hidden rounded-2xl p-7 transition-colors duration-300 hover:border-coral/40"
               >
                 {/* gradient sweep along the top edge on hover */}
                 <span className="absolute inset-x-0 top-0 h-px scale-x-0 bg-gradient-to-r from-transparent via-coral to-transparent transition-transform duration-500 group-hover:scale-x-100" />

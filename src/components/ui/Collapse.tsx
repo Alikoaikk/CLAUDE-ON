@@ -15,7 +15,7 @@ export default function Collapse({ title, icon, children, defaultOpen = false, n
   const [open, setOpen] = useState(defaultOpen)
 
   return (
-    <div className={`glass overflow-hidden rounded-2xl ${nested ? 'bg-white/[0.02]' : ''}`}>
+    <div className={`glass liquid overflow-hidden rounded-2xl ${nested ? 'bg-white/[0.02]' : ''}`}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
