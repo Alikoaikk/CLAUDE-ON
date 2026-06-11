@@ -144,7 +144,8 @@ export default function EcosystemMap() {
       prep('.e-handoff')
       gsap.set('.e-dashed', { opacity: 0 })
 
-      const pop = { scale: 0, opacity: 0, transformOrigin: 'center' }
+      // soft fade-ins only — no scaling or bouncing
+      const fade = { opacity: 0, y: 6 }
 
       gsap
         .timeline({
@@ -152,22 +153,22 @@ export default function EcosystemMap() {
           scrollTrigger: { trigger: rootRef.current, start: 'top 72%', once: true },
         })
         // the source of everything
-        .from('.n-l1', { ...pop, duration: 0.32, ease: 'back.out(1.8)' })
-        .from('.api-glow', { opacity: 0, duration: 0.3 }, '<0.08')
+        .from('.n-l1', { ...fade, duration: 0.4 })
+        .from('.api-glow', { opacity: 0, duration: 0.4 }, '<0.1')
         // energy flows down to the three products
-        .to('.e-l1', { strokeDashoffset: 0, duration: 0.3, stagger: 0.07, ease: 'power2.inOut' }, '-=0.12')
-        .from('.n-l2', { ...pop, duration: 0.3, stagger: 0.07, ease: 'back.out(1.7)' }, '-=0.3')
+        .to('.e-l1', { strokeDashoffset: 0, duration: 0.35, stagger: 0.08, ease: 'power1.inOut' }, '-=0.2')
+        .from('.n-l2', { ...fade, duration: 0.4, stagger: 0.08 }, '-=0.35')
         // second hop: design + build
-        .to('.e-l2', { strokeDashoffset: 0, duration: 0.25, stagger: 0.06, ease: 'power2.inOut' }, '-=0.08')
-        .from('.n-l3', { ...pop, duration: 0.28, stagger: 0.06, ease: 'back.out(1.7)' }, '-=0.22')
+        .to('.e-l2', { strokeDashoffset: 0, duration: 0.3, stagger: 0.07, ease: 'power1.inOut' }, '-=0.12')
+        .from('.n-l3', { ...fade, duration: 0.4, stagger: 0.07 }, '-=0.3')
         // the handoff arrow
-        .to('.e-handoff', { strokeDashoffset: 0, duration: 0.22, ease: 'power2.inOut' }, '-=0.08')
+        .to('.e-handoff', { strokeDashoffset: 0, duration: 0.25, ease: 'power1.inOut' }, '-=0.12')
         // Claude.ai ripples out to the apps it powers
-        .from('.eco-label', { opacity: 0, x: -14, duration: 0.25 })
-        .to('.e-dashed', { opacity: 1, duration: 0.35, stagger: 0.05 }, '<')
-        .from('.n-l4', { ...pop, duration: 0.28, stagger: 0.05, ease: 'back.out(1.6)' }, '-=0.3')
+        .from('.eco-label', { opacity: 0, duration: 0.35 })
+        .to('.e-dashed', { opacity: 1, duration: 0.4, stagger: 0.05 }, '<')
+        .from('.n-l4', { ...fade, duration: 0.4, stagger: 0.06 }, '-=0.35')
         // then the system comes alive
-        .from('.flow-dots', { opacity: 0, duration: 0.35 }, '-=0.12')
+        .from('.flow-dots', { opacity: 0, duration: 0.4 }, '-=0.15')
     }, rootRef)
     return () => ctx.revert()
   }, [view])
