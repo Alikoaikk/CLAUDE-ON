@@ -2,7 +2,7 @@
 // Editable words come from generated.json (refreshed by scripts/sync-notion.mjs);
 // routes, icons and the deep art-directed pages stay defined here.
 import gen from './generated.json'
-import { asStatus, type Status } from './content'
+import { asStatus, slugify, type Status } from './content'
 
 export type SectionStatus = Status | 'Review Needed'
 
@@ -29,14 +29,14 @@ export interface CodeSection {
   icon: string
   name: string
   description: string
-  /** route slug — null when the section has no page in the Sections database */
-  slug: string | null
-  status: SectionStatus | null
-  notionUrl: string | null
+  /** route slug for the section page */
+  slug: string
+  status: SectionStatus
+  notionUrl: string
 }
 
-// Routes + Notion page ids per section — static site metadata, keyed by
-// normalized section name so renames in Notion don't break links.
+// Legacy routes + Notion page ids for pages already hard-coded in the app.
+// Synced data now provides slug + notionUrl for sections, but these act as a fallback.
 const SECTION_META: Record<string, { slug: string; notionUrl: string }> = {
   'installation init': {
     slug: 'installation-init',
@@ -84,16 +84,27 @@ const normalize = (name: string) =>
     .trim()
 
 // "What You'll Learn" table + the Sections database rows (status per page).
-export const codeSections: CodeSection[] = gen.codeSections.map((s, i) => {
+const rawCodeSections = gen.codeSections as Array<{
+  name: string
+  icon: string
+  description: string
+  status: string | null
+  slug?: string
+  notionUrl?: string
+}>
+
+export const codeSections: CodeSection[] = rawCodeSections.map((s, i) => {
   const meta = SECTION_META[normalize(s.name)] ?? null
+  const slug = s.slug ?? meta?.slug ?? slugify(s.name)
+  const notionUrl = s.notionUrl ?? meta?.notionUrl ?? claudeCode.notionUrl
   return {
     n: i + 1,
     icon: s.icon,
     name: s.name,
     description: s.description,
-    slug: meta?.slug ?? null,
-    status: meta ? (asSectionStatus(s.status) ?? 'Not started') : null,
-    notionUrl: meta?.notionUrl ?? null,
+    slug,
+    status: asSectionStatus(s.status) ?? 'Not started',
+    notionUrl,
   }
 })
 
@@ -236,9 +247,7 @@ export interface BlankPage {
 // curriculum sections still need explicit blank routes.
 export const blankPages: BlankPage[] = [
   ...codeSections
-    .filter((s): s is CodeSection & { slug: string; status: SectionStatus; notionUrl: string } =>
-      Boolean(s.slug && s.slug !== 'installation-init'),
-    )
+    .filter((s) => s.slug !== 'installation-init')
     .map((s) => ({
       slug: s.slug,
       icon: s.icon,

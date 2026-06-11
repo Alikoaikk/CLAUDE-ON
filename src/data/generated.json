@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-06-11T10:21:56.362Z",
+  "syncedAt": "2026-06-11T13:31:57.407Z",
   "hero": {
     "lastUpdated": "🗓️ Last updated: June 2026",
     "intro": "Claude is Anthropic's family of AI assistants, available across a growing range of interfaces and tools — each designed for a different context and workflow."
@@ -120,18 +120,6 @@
       "name": "Claude Cowork",
       "status": "Not started",
       "url": "https://app.notion.com/p/377b506b03938066887fff7a5ba013ec"
-    },
-    {
-      "icon": "😇",
-      "name": "Ma hami",
-      "status": "Not started",
-      "url": "https://app.notion.com/p/37cb506b039380d2bd33e347fba7563f"
-    },
-    {
-      "icon": "📄",
-      "name": "achoukeir",
-      "status": "Not started",
-      "url": "https://app.notion.com/p/37cb506b039380c1b1ebf9b568daf543"
     }
   ],
   "references": [
@@ -258,61 +246,105 @@
       "name": "Installation & Init",
       "icon": "🔧",
       "description": "How to install Claude Code and set it up in your project for the first time",
-      "status": "In progress"
+      "status": "In progress",
+      "slug": "installation-init",
+      "notionUrl": "https://app.notion.com/p/377b506b039380ab8bc7f101f2b91988"
     },
     {
       "name": "Models",
       "icon": "🤖",
       "description": "Which Claude models are available and when to use each one",
-      "status": "Not started"
+      "status": "Not started",
+      "slug": "models",
+      "notionUrl": "https://app.notion.com/p/377b506b039380f68ab0df074d9355e1"
     },
     {
       "name": "Modes",
       "icon": "⚡",
       "description": "The different ways to run Claude Code — interactive, scripted, and headless",
-      "status": "Not started"
+      "status": "Not started",
+      "slug": "modes",
+      "notionUrl": "https://app.notion.com/p/377b506b039380f38026cd61bffa27f8"
     },
     {
       "name": "Effort & Thinking",
       "icon": "🎯",
       "description": "How to control how deeply Claude reasons before responding",
-      "status": null
+      "status": null,
+      "slug": "effort-thinking",
+      "notionUrl": null
     },
     {
       "name": "Files & Context",
       "icon": "📁",
       "description": "How Claude Code reads your codebase and how to give it the right context",
-      "status": null
+      "status": null,
+      "slug": "files-context",
+      "notionUrl": null
     },
     {
       "name": "Agents & Subagents",
       "icon": "🤝",
       "description": "How to run multi-agent workflows and let Claude coordinate tasks in parallel",
-      "status": "Not started"
+      "status": "Not started",
+      "slug": "agents-subagents",
+      "notionUrl": "https://app.notion.com/p/377b506b039380c2a90ada232cb135bd"
     },
     {
       "name": "MCP Servers",
       "icon": "🔌",
       "description": "How to connect Claude Code to external tools and services via MCP",
-      "status": "Not started"
+      "status": "Not started",
+      "slug": "mcp-servers",
+      "notionUrl": "https://app.notion.com/p/377b506b0393805a8458ddab75203466"
     },
     {
       "name": "API & Auth",
       "icon": "🔑",
       "description": "How authentication works — API key vs Claude.ai login, and billing",
-      "status": "Not started"
+      "status": "Not started",
+      "slug": "api-auth",
+      "notionUrl": "https://app.notion.com/p/377b506b03938022823bfc269885547e"
     },
     {
       "name": "Config & Permissions",
       "icon": "⚙️",
       "description": "How to customize Claude Code behavior, permissions, and project settings",
-      "status": null
+      "status": null,
+      "slug": "config-permissions",
+      "notionUrl": null
     },
     {
       "name": "Tips & Notes",
       "icon": "💡",
       "description": "Best practices, common mistakes, and pro tips for getting the most out of Claude Code",
-      "status": "Not started"
+      "status": "Not started",
+      "slug": "tips-notes",
+      "notionUrl": "https://app.notion.com/p/377b506b039380718825f46f7972809f"
+    },
+    {
+      "name": "Test page",
+      "icon": "📄",
+      "description": "",
+      "status": "Not started",
+      "slug": "test-page",
+      "notionUrl": "https://app.notion.com/p/37cb506b039380a8b89efd5839b19368"
+    },
+    {
+      "name": "Config - Permission",
+      "icon": "📄",
+      "description": "",
+      "status": "Not started",
+      "slug": "config-permission",
+      "notionUrl": "https://app.notion.com/p/377b506b039380c29651df27486f0577"
+    },
+    {
+      "name": "Effort and thinking",
+      "icon": "📄",
+      "description": "",
+      "status": "Not started",
+      "slug": "effort-and-thinking",
+      "notionUrl": "https://app.notion.com/p/377b506b03938065a468e0f28fd73412"
     }
   ],
   "customPages": {
@@ -335,43 +367,6 @@
       "name": "Claude Cowork",
       "status": "Not started",
       "url": "https://app.notion.com/p/377b506b03938066887fff7a5ba013ec",
-      "blocks": []
-    },
-    "ma-hami": {
-      "icon": "😇",
-      "name": "Ma hami",
-      "status": "Not started",
-      "url": "https://app.notion.com/p/37cb506b039380d2bd33e347fba7563f",
-      "blocks": [
-        {
-          "type": "heading_1",
-          "text": "hal denya 2a5er hami ",
-          "children": []
-        },
-        {
-          "type": "callout",
-          "icon": "💡",
-          "text": "lama enta bt8morni",
-          "children": [
-            {
-              "type": "paragraph",
-              "text": "b7ess 5l2t mn l jdeed ahh ohh ahhhh ",
-              "children": []
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "text": "ya 8aayeebbbbbbbb",
-          "children": []
-        }
-      ]
-    },
-    "achoukeir": {
-      "icon": "📄",
-      "name": "achoukeir",
-      "status": "Not started",
-      "url": "https://app.notion.com/p/37cb506b039380c1b1ebf9b568daf543",
       "blocks": []
     }
   }

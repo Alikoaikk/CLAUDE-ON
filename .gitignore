@@ -25,3 +25,6 @@ dist-ssr
 
 # local screenshots from verification scripts
 shots/
+
+# local make helper files
+.make-dev.pid

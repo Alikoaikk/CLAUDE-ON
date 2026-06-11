@@ -381,19 +381,67 @@ async function extract() {
       }
       if (!rows.length) return undefined
 
-      // statuses live in the Sections database on the same page
-      const statuses = new Map()
-      const db = codeBlocks.find((b) => b.type === 'child_database' && /sections/i.test(b.child_database.title))
-      if (db) {
-        for (const p of await queryDb(db.id)) statuses.set(normalize(pageTitle(p)), pageStatus(p))
-      }
-
-      return rows.map(([, nameCell, description]) => {
+      const tableSections = rows.map(([, nameCell, description]) => {
         const m = nameCell.trim().match(/^(\p{Extended_Pictographic}️?\s*)?(.*)$/u)
         const icon = m?.[1]?.trim() || '📄'
         const name = (m?.[2] ?? nameCell).trim()
-        return { name, icon, description: description?.trim() ?? '', status: statuses.get(normalize(name)) ?? null }
+        return {
+          name,
+          icon,
+          description: description?.trim() ?? '',
+        }
       })
+
+      // statuses and child-page URLs live in the Sections database on the same page.
+      const statuses = new Map()
+      const urls = new Map()
+      const pages = []
+      const db = codeBlocks.find((b) => b.type === 'child_database' && /sections/i.test(b.child_database.title))
+      if (db) {
+        for (const p of await queryDb(db.id)) {
+          const key = normalize(pageTitle(p))
+          statuses.set(key, pageStatus(p))
+          urls.set(key, pageUrl(p.id))
+          pages.push({
+            name: pageTitle(p).trim(),
+            icon: p.icon?.emoji ?? '📄',
+            key,
+          })
+        }
+      }
+
+      const merged = new Map()
+      for (const section of tableSections) {
+        const key = normalize(section.name)
+        merged.set(key, {
+          ...section,
+          status: statuses.get(key) ?? null,
+          slug: slugify(section.name),
+          notionUrl: urls.get(key) ?? null,
+        })
+      }
+
+      for (const page of pages) {
+        if (merged.has(page.key)) {
+          const existing = merged.get(page.key)
+          merged.set(page.key, {
+            ...existing,
+            status: statuses.get(page.key) ?? existing.status ?? null,
+            notionUrl: urls.get(page.key) ?? existing.notionUrl ?? null,
+          })
+          continue
+        }
+        merged.set(page.key, {
+          name: page.name,
+          icon: page.icon,
+          description: '',
+          status: statuses.get(page.key) ?? null,
+          slug: slugify(page.name),
+          notionUrl: urls.get(page.key) ?? null,
+        })
+      }
+
+      return [...merged.values()]
     })
   }
 
