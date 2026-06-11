@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-06-11T13:31:57.407Z",
+  "syncedAt": "2026-06-11T14:27:45.311Z",
   "hero": {
     "lastUpdated": "🗓️ Last updated: June 2026",
     "intro": "Claude is Anthropic's family of AI assistants, available across a growing range of interfaces and tools — each designed for a different context and workflow."
@@ -247,104 +247,330 @@
       "icon": "🔧",
       "description": "How to install Claude Code and set it up in your project for the first time",
       "status": "In progress",
-      "slug": "installation-init",
-      "notionUrl": "https://app.notion.com/p/377b506b039380ab8bc7f101f2b91988"
+      "notionUrl": "https://app.notion.com/p/377b506b039380ab8bc7f101f2b91988",
+      "blocks": [
+        {
+          "type": "heading_1",
+          "text": "- Before you Begin",
+          "children": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Make sure you have:",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "A terminal or command prompt open",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "A code project to work with",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "A Claude Subscription (Pro, Max, Team, or Enterprise), Claude console account",
+          "children": []
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "heading_2",
+          "text": "**Setup Steps**",
+          "children": []
+        },
+        {
+          "type": "callout",
+          "icon": "1️⃣",
+          "text": "**Install Claude Code**",
+          "children": [
+            {
+              "type": "heading_3",
+              "text": "Macos , Linux , WSL ",
+              "children": []
+            },
+            {
+              "type": "code",
+              "text": "curl -fsSL https://claude.ai/install.sh | bash",
+              "lang": "bash"
+            },
+            {
+              "type": "heading_3",
+              "text": "Windows Power Shell",
+              "children": []
+            },
+            {
+              "type": "code",
+              "text": "irm https://claude.ai/install.ps1 | iex",
+              "lang": "powershell"
+            },
+            {
+              "type": "heading_3",
+              "text": "Windows CMD",
+              "children": []
+            },
+            {
+              "type": "code",
+              "text": "curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd",
+              "lang": "powershell"
+            },
+            {
+              "type": "callout",
+              "icon": "❕",
+              "text": "Native installations automatically update in the background to keep you on the latest version.",
+              "children": []
+            },
+            {
+              "type": "divider"
+            },
+            {
+              "type": "heading_2",
+              "text": "HomeBrew ",
+              "children": []
+            },
+            {
+              "type": "code",
+              "text": "brew install --cask claude-code",
+              "lang": "bash"
+            },
+            {
+              "type": "callout",
+              "icon": "❕",
+              "text": "**Homebrew installations do not auto-update. \nRun **`brew upgrade claude-code`** or **`brew upgrade claude-code@latest`**\nDepending on which cask you installed, to get the latest features and security fixes.**",
+              "children": []
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "icon": "2️⃣",
+          "text": "**Log In to Your Account**",
+          "children": [
+            {
+              "type": "heading_3",
+              "text": "Run",
+              "children": []
+            },
+            {
+              "type": "code",
+              "text": "claude",
+              "lang": "bash"
+            },
+            {
+              "type": "callout",
+              "icon": "❕",
+              "text": "For Claude subscription or Console accounts, follow the prompts to complete authentication in your browser. To switch accounts later or re-authenticate, type `/login` inside the running session:",
+              "children": []
+            },
+            {
+              "type": "code",
+              "text": "/login",
+              "lang": "bash"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "icon": "3️⃣",
+          "text": "**Start your first session\n\n\n\n\n\n\nthis is a test to see if the sync works as expected\n\nthis is another test\n\n\n\n\n\n…**",
+          "children": []
+        }
+      ],
+      "slug": "installation-init"
     },
     {
       "name": "Models",
       "icon": "🤖",
       "description": "Which Claude models are available and when to use each one",
       "status": "Not started",
-      "slug": "models",
-      "notionUrl": "https://app.notion.com/p/377b506b039380f68ab0df074d9355e1"
+      "notionUrl": "https://app.notion.com/p/377b506b039380f68ab0df074d9355e1",
+      "blocks": [],
+      "slug": "models"
     },
     {
       "name": "Modes",
       "icon": "⚡",
       "description": "The different ways to run Claude Code — interactive, scripted, and headless",
       "status": "Not started",
-      "slug": "modes",
-      "notionUrl": "https://app.notion.com/p/377b506b039380f38026cd61bffa27f8"
+      "notionUrl": "https://app.notion.com/p/377b506b039380f38026cd61bffa27f8",
+      "blocks": [],
+      "slug": "modes"
     },
     {
       "name": "Effort & Thinking",
       "icon": "🎯",
       "description": "How to control how deeply Claude reasons before responding",
-      "status": null,
-      "slug": "effort-thinking",
-      "notionUrl": null
+      "status": "Not started",
+      "notionUrl": "https://app.notion.com/p/377b506b03938065a468e0f28fd73412",
+      "blocks": [],
+      "slug": "effort-thinking"
     },
     {
       "name": "Files & Context",
       "icon": "📁",
       "description": "How Claude Code reads your codebase and how to give it the right context",
       "status": null,
-      "slug": "files-context",
-      "notionUrl": null
+      "notionUrl": null,
+      "blocks": [],
+      "slug": "files-context"
     },
     {
       "name": "Agents & Subagents",
       "icon": "🤝",
       "description": "How to run multi-agent workflows and let Claude coordinate tasks in parallel",
       "status": "Not started",
-      "slug": "agents-subagents",
-      "notionUrl": "https://app.notion.com/p/377b506b039380c2a90ada232cb135bd"
+      "notionUrl": "https://app.notion.com/p/377b506b039380c2a90ada232cb135bd",
+      "blocks": [],
+      "slug": "agents-subagents"
     },
     {
       "name": "MCP Servers",
       "icon": "🔌",
       "description": "How to connect Claude Code to external tools and services via MCP",
       "status": "Not started",
-      "slug": "mcp-servers",
-      "notionUrl": "https://app.notion.com/p/377b506b0393805a8458ddab75203466"
+      "notionUrl": "https://app.notion.com/p/377b506b0393805a8458ddab75203466",
+      "blocks": [],
+      "slug": "mcp-servers"
     },
     {
       "name": "API & Auth",
       "icon": "🔑",
       "description": "How authentication works — API key vs Claude.ai login, and billing",
       "status": "Not started",
-      "slug": "api-auth",
-      "notionUrl": "https://app.notion.com/p/377b506b03938022823bfc269885547e"
+      "notionUrl": "https://app.notion.com/p/377b506b03938022823bfc269885547e",
+      "blocks": [],
+      "slug": "api-auth"
     },
     {
       "name": "Config & Permissions",
-      "icon": "⚙️",
+      "icon": "🗄️",
       "description": "How to customize Claude Code behavior, permissions, and project settings",
-      "status": null,
-      "slug": "config-permissions",
-      "notionUrl": null
+      "status": "Not started",
+      "notionUrl": "https://app.notion.com/p/377b506b039380c29651df27486f0577",
+      "blocks": [],
+      "slug": "config-permissions"
     },
     {
       "name": "Tips & Notes",
       "icon": "💡",
       "description": "Best practices, common mistakes, and pro tips for getting the most out of Claude Code",
       "status": "Not started",
-      "slug": "tips-notes",
-      "notionUrl": "https://app.notion.com/p/377b506b039380718825f46f7972809f"
+      "notionUrl": "https://app.notion.com/p/377b506b039380718825f46f7972809f",
+      "blocks": [],
+      "slug": "tips-notes"
     },
     {
       "name": "Test page",
       "icon": "📄",
       "description": "",
       "status": "Not started",
-      "slug": "test-page",
-      "notionUrl": "https://app.notion.com/p/37cb506b039380a8b89efd5839b19368"
-    },
-    {
-      "name": "Config - Permission",
-      "icon": "📄",
-      "description": "",
-      "status": "Not started",
-      "slug": "config-permission",
-      "notionUrl": "https://app.notion.com/p/377b506b039380c29651df27486f0577"
-    },
-    {
-      "name": "Effort and thinking",
-      "icon": "📄",
-      "description": "",
-      "status": "Not started",
-      "slug": "effort-and-thinking",
-      "notionUrl": "https://app.notion.com/p/377b506b03938065a468e0f28fd73412"
+      "notionUrl": "https://app.notion.com/p/37cb506b039380a8b89efd5839b19368",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This is a test",
+          "children": []
+        },
+        {
+          "type": "table",
+          "cells": [
+            [
+              "first row",
+              "second row",
+              "third row"
+            ],
+            [
+              "123",
+              "12345",
+              "Just text"
+            ],
+            [
+              "nothing ",
+              "nothing ",
+              "😂🫣🫣"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "icon": "🔥",
+          "text": "this is on fire\n\nI will make here a code block ",
+          "children": [
+            {
+              "type": "code",
+              "text": "ls -la > file",
+              "lang": "javascript"
+            },
+            {
+              "type": "divider"
+            },
+            {
+              "type": "heading_3",
+              "text": "this is heade",
+              "children": []
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "icon": "⚠️",
+          "text": "",
+          "children": [
+            {
+              "type": "heading_2",
+              "text": "this will be a warning read message",
+              "children": []
+            },
+            {
+              "type": "paragraph",
+              "text": "jest text jest textjest textjest textjest textjest textjest textjest textjest textjest text",
+              "children": []
+            },
+            {
+              "type": "paragraph",
+              "text": "jest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest textjest text",
+              "children": []
+            }
+          ]
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "paragraph",
+          "text": "i just want to see how this page will be after fetching it from the script and make it a html page",
+          "children": []
+        },
+        {
+          "type": "to_do",
+          "text": "is the to do list ",
+          "children": []
+        },
+        {
+          "type": "to_do",
+          "text": "supported by the script ",
+          "children": []
+        },
+        {
+          "type": "to_do",
+          "text": "or not",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "the bulleit point",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "what about it",
+          "children": []
+        }
+      ],
+      "slug": "test-page"
     }
   ],
   "customPages": {

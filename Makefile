@@ -1,7 +1,10 @@
-.PHONY: up sync down
+.PHONY: setup up sync down
 
 DEV_PID_FILE ?= .make-dev.pid
 DEV_LOG_FILE ?= .make-dev.log
+
+setup:
+	@npm ci
 
 up:
 	@nohup npm run dev > "$(DEV_LOG_FILE)" 2>&1 & echo $$! > "$(DEV_PID_FILE)"

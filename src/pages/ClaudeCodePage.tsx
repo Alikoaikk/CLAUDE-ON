@@ -62,6 +62,7 @@ export default function ClaudeCodePage() {
 
       <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
         {codeSections.map((s, i) => {
+          const hasPage = Boolean(s.notionUrl)
           const inner = (
             <div className="glass relative flex h-full flex-col rounded-2xl p-7 transition-colors duration-300 hover:border-coral/40">
               <div className="flex items-start justify-between">
@@ -78,7 +79,7 @@ export default function ClaudeCodePage() {
                     table entry — no page yet
                   </span>
                 )}
-                {s.slug && (
+                {hasPage && (
                   <span className="text-faint transition-all duration-300 group-hover:translate-x-1 group-hover:text-coral">
                     <ArrowRight size={17} />
                   </span>
@@ -95,7 +96,7 @@ export default function ClaudeCodePage() {
               viewport={{ once: true, margin: '-50px' }}
               transition={{ type: 'spring', stiffness: 130, damping: 18, delay: (i % 2) * 0.08 }}
             >
-              {s.slug ? (
+              {hasPage ? (
                 <TiltCard className="group h-full">
                   <Link to={`/claude-code/${s.slug}`} className="block h-full">
                     {inner}

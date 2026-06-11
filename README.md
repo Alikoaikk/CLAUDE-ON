@@ -15,7 +15,7 @@ A field guide to Anthropic's Claude family — products, use-cases, ecosystem ma
 ## Run it
 
 ```bash
-npm install
+make setup        # install project dependencies
 npm run dev       # local dev server
 ```
 

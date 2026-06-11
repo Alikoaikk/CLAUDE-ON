@@ -2,7 +2,7 @@
 // Editable words come from generated.json (refreshed by scripts/sync-notion.mjs);
 // routes, icons and the deep art-directed pages stay defined here.
 import gen from './generated.json'
-import { asStatus, slugify, type Status } from './content'
+import { asStatus, slugify, type NBlock, type Status } from './content'
 
 export type SectionStatus = Status | 'Review Needed'
 
@@ -31,49 +31,10 @@ export interface CodeSection {
   description: string
   /** route slug for the section page */
   slug: string
-  status: SectionStatus
-  notionUrl: string
-}
-
-// Legacy routes + Notion page ids for pages already hard-coded in the app.
-// Synced data now provides slug + notionUrl for sections, but these act as a fallback.
-const SECTION_META: Record<string, { slug: string; notionUrl: string }> = {
-  'installation init': {
-    slug: 'installation-init',
-    notionUrl: 'https://app.notion.com/p/377b506b039380ab8bc7f101f2b91988',
-  },
-  models: {
-    slug: 'models',
-    notionUrl: 'https://app.notion.com/p/377b506b039380f68ab0df074d9355e1',
-  },
-  modes: {
-    slug: 'modes',
-    notionUrl: 'https://app.notion.com/p/377b506b039380f38026cd61bffa27f8',
-  },
-  'effort thinking': {
-    slug: 'effort-thinking',
-    notionUrl: 'https://app.notion.com/p/377b506b03938065a468e0f28fd73412',
-  },
-  'agents subagents': {
-    slug: 'agents-subagents',
-    notionUrl: 'https://app.notion.com/p/377b506b039380c2a90ada232cb135bd',
-  },
-  'mcp servers': {
-    slug: 'mcp-servers',
-    notionUrl: 'https://app.notion.com/p/377b506b0393805a8458ddab75203466',
-  },
-  'api auth': {
-    slug: 'api-auth',
-    notionUrl: 'https://app.notion.com/p/377b506b03938022823bfc269885547e',
-  },
-  'config permissions': {
-    slug: 'config-permissions',
-    notionUrl: 'https://app.notion.com/p/377b506b039380c29651df27486f0577',
-  },
-  'tips notes': {
-    slug: 'tips-notes',
-    notionUrl: 'https://app.notion.com/p/377b506b039380718825f46f7972809f',
-  },
+  /** null when the section is a table entry with no page in the Sections db */
+  status: SectionStatus | null
+  notionUrl: string | null
+  blocks: NBlock[]
 }
 
 const normalize = (name: string) =>
@@ -83,30 +44,31 @@ const normalize = (name: string) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 
-// "What You'll Learn" table + the Sections database rows (status per page).
+// "What You'll Learn" table merged with the Sections database (status + content
+// per page) — the sync script produces one entry per section, deduplicated.
 const rawCodeSections = gen.codeSections as Array<{
   name: string
   icon: string
   description: string
   status: string | null
   slug?: string
-  notionUrl?: string
+  notionUrl?: string | null
+  blocks?: NBlock[]
 }>
 
-export const codeSections: CodeSection[] = rawCodeSections.map((s, i) => {
-  const meta = SECTION_META[normalize(s.name)] ?? null
-  const slug = s.slug ?? meta?.slug ?? slugify(s.name)
-  const notionUrl = s.notionUrl ?? meta?.notionUrl ?? claudeCode.notionUrl
-  return {
-    n: i + 1,
-    icon: s.icon,
-    name: s.name,
-    description: s.description,
-    slug,
-    status: asSectionStatus(s.status) ?? 'Not started',
-    notionUrl,
-  }
-})
+export const codeSections: CodeSection[] = rawCodeSections.map((s, i) => ({
+  n: i + 1,
+  icon: s.icon,
+  name: s.name,
+  description: s.description,
+  slug: s.slug ?? slugify(s.name),
+  status: asSectionStatus(s.status),
+  notionUrl: s.notionUrl ?? null,
+  blocks: (s.blocks ?? []) as NBlock[],
+}))
+
+export const codeSectionBySlug = (slug: string) =>
+  codeSections.find((s) => s.slug === slug)
 
 /* ---------------- Installation & init ---------------- */
 // Source: https://app.notion.com/p/377b506b039380ab8bc7f101f2b91988
@@ -233,6 +195,7 @@ export const claudeDesign = {
 
 /* ---------------- blank pages ---------------- */
 
+// Shape consumed by the BlankPage component for empty Notion pages.
 export interface BlankPage {
   slug: string
   icon: string
@@ -241,19 +204,3 @@ export interface BlankPage {
   notionUrl: string
   parent: 'home' | 'claude-code'
 }
-
-// Home-level pages (Claude.ai, Chrome, Cowork, anything new in the database)
-// are rendered by DynamicPage from synced content; only the Claude Code
-// curriculum sections still need explicit blank routes.
-export const blankPages: BlankPage[] = [
-  ...codeSections
-    .filter((s) => s.slug !== 'installation-init')
-    .map((s) => ({
-      slug: s.slug,
-      icon: s.icon,
-      title: s.name,
-      status: s.status,
-      notionUrl: s.notionUrl,
-      parent: 'claude-code' as const,
-    })),
-]

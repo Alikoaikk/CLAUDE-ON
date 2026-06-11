@@ -371,6 +371,7 @@ async function extract() {
     })
 
     await attempt('codeSections', async () => {
+      // 1. the "What You'll Learn" reference table (curated names + descriptions)
       let rows = []
       for (const t of await collect(codeBlocks, 'table')) {
         const r = await tableRows(t)
@@ -379,69 +380,66 @@ async function extract() {
           break
         }
       }
-      if (!rows.length) return undefined
 
       const tableSections = rows.map(([, nameCell, description]) => {
         const m = nameCell.trim().match(/^(\p{Extended_Pictographic}️?\s*)?(.*)$/u)
-        const icon = m?.[1]?.trim() || '📄'
-        const name = (m?.[2] ?? nameCell).trim()
         return {
-          name,
-          icon,
+          name: (m?.[2] ?? nameCell).trim(),
+          icon: m?.[1]?.trim() || '📄',
           description: description?.trim() ?? '',
         }
       })
 
-      // statuses and child-page URLs live in the Sections database on the same page.
-      const statuses = new Map()
-      const urls = new Map()
-      const pages = []
-      const db = codeBlocks.find((b) => b.type === 'child_database' && /sections/i.test(b.child_database.title))
+      // 2. the Sections database (status + clickable page + content per section)
+      const dbPages = []
+      const db = codeBlocks.find(
+        (b) => b.type === 'child_database' && /sections/i.test(b.child_database.title),
+      )
       if (db) {
         for (const p of await queryDb(db.id)) {
-          const key = normalize(pageTitle(p))
-          statuses.set(key, pageStatus(p))
-          urls.set(key, pageUrl(p.id))
-          pages.push({
+          dbPages.push({
+            id: p.id,
             name: pageTitle(p).trim(),
-            icon: p.icon?.emoji ?? '📄',
-            key,
+            icon: p.icon?.emoji ?? null,
+            status: pageStatus(p),
           })
         }
       }
 
-      const merged = new Map()
-      for (const section of tableSections) {
-        const key = normalize(section.name)
-        merged.set(key, {
-          ...section,
-          status: statuses.get(key) ?? null,
-          slug: slugify(section.name),
-          notionUrl: urls.get(key) ?? null,
-        })
-      }
-
-      for (const page of pages) {
-        if (merged.has(page.key)) {
-          const existing = merged.get(page.key)
-          merged.set(page.key, {
-            ...existing,
-            status: statuses.get(page.key) ?? existing.status ?? null,
-            notionUrl: urls.get(page.key) ?? existing.notionUrl ?? null,
-          })
-          continue
+      // 3. merge: one card per section, keyed loosely so & / and / plural align.
+      //    Table row provides curated name + description; the DB page provides
+      //    status, the clickable URL, and the serialized page content.
+      const order = []
+      const byKey = new Map()
+      const upsert = (key) => {
+        if (!byKey.has(key)) {
+          byKey.set(key, { name: '', icon: '📄', description: '', status: null, notionUrl: null, blocks: [] })
+          order.push(key)
         }
-        merged.set(page.key, {
-          name: page.name,
-          icon: page.icon,
-          description: '',
-          status: statuses.get(page.key) ?? null,
-          slug: slugify(page.name),
-          notionUrl: urls.get(page.key) ?? null,
-        })
+        return byKey.get(key)
       }
 
-      return [...merged.values()]
+      for (const s of tableSections) {
+        const e = upsert(fuzzyKey(s.name))
+        e.name = s.name
+        e.icon = s.icon
+        e.description = s.description
+      }
+
+      for (const p of dbPages) {
+        const e = upsert(fuzzyKey(p.name))
+        if (!e.name) e.name = p.name // DB-only page (e.g. "Test page")
+        if (p.icon) e.icon = p.icon
+        e.status = p.status
+        e.notionUrl = pageUrl(p.id)
+        e.blocks = await serializeBlocks(p.id)
+      }
+
+      const result = order.map((k) => {
+        const e = byKey.get(k)
+        return { ...e, slug: slugify(e.name) }
+      })
+      return result.length ? result : undefined
     })
   }
 
@@ -529,6 +527,22 @@ async function extract() {
 
 const normalize = (name) =>
   name.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
+
+// Loose key for matching a "What You'll Learn" table row to its Sections
+// database page: treats & / and / punctuation as the same and ignores
+// singular-vs-plural, so "Effort & Thinking" === "Effort and thinking" and
+// "Config & Permissions" === "Config - Permission".
+const STOPWORDS = new Set(['and', 'the', 'of', 'a', 'to', 'in', 'with'])
+const fuzzyKey = (name) =>
+  name
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .split(' ')
+    .filter((w) => w && !STOPWORDS.has(w))
+    .map((w) => w.replace(/s$/, '')) // crude singularize
+    .sort()
+    .join(' ')
 
 // must match routeFor() in src/data/content.ts
 const slugify = (name) =>

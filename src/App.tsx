@@ -6,9 +6,8 @@ import Home from './pages/Home'
 import ClaudeCodePage from './pages/ClaudeCodePage'
 import InstallationPage from './pages/InstallationPage'
 import ClaudeDesignPage from './pages/ClaudeDesignPage'
-import BlankPage from './pages/BlankPage'
 import DynamicPage from './pages/DynamicPage'
-import { blankPages } from './data/subpages'
+import CodeSectionPage from './pages/CodeSectionPage'
 
 /**
  * Scroll handling per route change:
@@ -65,15 +64,11 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/claude-code" element={<ClaudeCodePage />} />
+          {/* bespoke design takes precedence over the generic section renderer */}
           <Route path="/claude-code/installation-init" element={<InstallationPage />} />
+          {/* every other Claude Code curriculum section, rendered from synced content */}
+          <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
           <Route path="/claude-design" element={<ClaudeDesignPage />} />
-          {blankPages.map((page) => (
-            <Route
-              key={page.slug}
-              path={page.parent === 'claude-code' ? `/claude-code/${page.slug}` : `/${page.slug}`}
-              element={<BlankPage page={page} />}
-            />
-          ))}
           {/* any page synced from the "what you need" database */}
           <Route path="/:slug" element={<DynamicPage />} />
           <Route path="*" element={<Home />} />
