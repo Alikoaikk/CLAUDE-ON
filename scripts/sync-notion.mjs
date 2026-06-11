@@ -208,6 +208,84 @@ async function extract() {
       .sort((a, b) => order(a.name) - order(b.name))
   })
 
+  // generic block serialization for pages rendered by the NotionBlocks component
+  async function serializeBlocks(id, depth = 0) {
+    if (depth > 3) return []
+    const out = []
+    for (const b of await children(id)) {
+      const rich = b[b.type]?.rich_text
+      const kids = async () => (b.has_children ? serializeBlocks(b.id, depth + 1) : [])
+      switch (b.type) {
+        case 'column_list': {
+          for (const col of await children(b.id)) {
+            if (col.type === 'column') out.push(...(await serializeBlocks(col.id, depth + 1)))
+          }
+          break
+        }
+        case 'table':
+          out.push({ type: 'table', cells: await tableRows(b) })
+          break
+        case 'code':
+          out.push({ type: 'code', text: text(b.code.rich_text), lang: b.code.language })
+          break
+        case 'callout':
+          out.push({ type: 'callout', icon: b.callout.icon?.emoji, text: md(rich), children: await kids() })
+          break
+        case 'toggle':
+          out.push({ type: 'toggle', text: md(rich), children: await kids() })
+          break
+        case 'bookmark':
+          out.push({ type: 'bookmark', url: b.bookmark.url, text: text(b.bookmark.caption) })
+          break
+        case 'image': {
+          const url = b.image?.external?.url
+          if (url) out.push({ type: 'image', url, text: text(b.image.caption) })
+          break // Notion-hosted file URLs expire hourly — skipped
+        }
+        case 'child_page':
+          out.push({ type: 'child_page', text: b.child_page.title, url: pageUrl(b.id) })
+          break
+        case 'heading_1':
+        case 'heading_2':
+        case 'heading_3':
+        case 'paragraph':
+        case 'quote':
+        case 'bulleted_list_item':
+        case 'numbered_list_item':
+        case 'to_do':
+          if (md(rich).trim() || b.type.startsWith('heading')) {
+            out.push({ type: b.type, text: md(rich), children: await kids() })
+          }
+          break
+        case 'divider':
+          out.push({ type: 'divider' })
+          break
+        default:
+          break
+      }
+    }
+    return out
+  }
+
+  await attempt('customPages', async () => {
+    const cards = next.knowledgeCards ?? prev.knowledgeCards
+    const pages = {}
+    for (const card of cards) {
+      // pages with bespoke designs are synced by their own extractors
+      if (/^claude code$/i.test(card.name.trim()) || /^claude design$/i.test(card.name.trim())) continue
+      const slug = slugify(card.name)
+      const id = card.url.split('/p/')[1]
+      pages[slug] = {
+        icon: card.icon,
+        name: card.name.trim(),
+        status: card.status,
+        url: card.url,
+        blocks: await serializeBlocks(id),
+      }
+    }
+    return pages
+  })
+
   const toggles = await collect(blocks, 'toggle')
 
   await attempt('references', async () => {
@@ -403,6 +481,10 @@ async function extract() {
 
 const normalize = (name) =>
   name.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
+
+// must match routeFor() in src/data/content.ts
+const slugify = (name) =>
+  name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
 /* ---------------- run ---------------- */
 

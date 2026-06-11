@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-06-11T09:35:36.083Z",
+  "syncedAt": "2026-06-11T10:21:56.362Z",
   "hero": {
     "lastUpdated": "🗓️ Last updated: June 2026",
     "intro": "Claude is Anthropic's family of AI assistants, available across a growing range of interfaces and tools — each designed for a different context and workflow."
@@ -120,6 +120,18 @@
       "name": "Claude Cowork",
       "status": "Not started",
       "url": "https://app.notion.com/p/377b506b03938066887fff7a5ba013ec"
+    },
+    {
+      "icon": "😇",
+      "name": "Ma hami",
+      "status": "Not started",
+      "url": "https://app.notion.com/p/37cb506b039380d2bd33e347fba7563f"
+    },
+    {
+      "icon": "📄",
+      "name": "achoukeir",
+      "status": "Not started",
+      "url": "https://app.notion.com/p/37cb506b039380c1b1ebf9b568daf543"
     }
   ],
   "references": [
@@ -238,7 +250,7 @@
     },
     "firstSession": {
       "title": "Start your first session",
-      "note": "this is a test to see if the sync works as expected\n…"
+      "note": "this is a test to see if the sync works as expected\nthis is another test\n…"
     }
   },
   "codeSections": [
@@ -302,5 +314,65 @@
       "description": "Best practices, common mistakes, and pro tips for getting the most out of Claude Code",
       "status": "Not started"
     }
-  ]
+  ],
+  "customPages": {
+    "claude-ai": {
+      "icon": "🤖",
+      "name": "Claude.ai",
+      "status": "Not started",
+      "url": "https://app.notion.com/p/377b506b039380e5b5a4d9327723721c",
+      "blocks": []
+    },
+    "claude-chrome": {
+      "icon": "🌐",
+      "name": "Claude Chrome",
+      "status": "Not started",
+      "url": "https://app.notion.com/p/377b506b03938040ac00f882b087bcc2",
+      "blocks": []
+    },
+    "claude-cowork": {
+      "icon": "⚡",
+      "name": "Claude Cowork",
+      "status": "Not started",
+      "url": "https://app.notion.com/p/377b506b03938066887fff7a5ba013ec",
+      "blocks": []
+    },
+    "ma-hami": {
+      "icon": "😇",
+      "name": "Ma hami",
+      "status": "Not started",
+      "url": "https://app.notion.com/p/37cb506b039380d2bd33e347fba7563f",
+      "blocks": [
+        {
+          "type": "heading_1",
+          "text": "hal denya 2a5er hami ",
+          "children": []
+        },
+        {
+          "type": "callout",
+          "icon": "💡",
+          "text": "lama enta bt8morni",
+          "children": [
+            {
+              "type": "paragraph",
+              "text": "b7ess 5l2t mn l jdeed ahh ohh ahhhh ",
+              "children": []
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "ya 8aayeebbbbbbbb",
+          "children": []
+        }
+      ]
+    },
+    "achoukeir": {
+      "icon": "📄",
+      "name": "achoukeir",
+      "status": "Not started",
+      "url": "https://app.notion.com/p/37cb506b039380c1b1ebf9b568daf543",
+      "blocks": []
+    }
+  }
 }

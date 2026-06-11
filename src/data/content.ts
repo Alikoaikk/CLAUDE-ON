@@ -58,9 +58,11 @@ const KNOWN_ROUTES: Record<string, string> = {
   'claude cowork': '/claude-cowork',
 }
 
-const routeFor = (name: string) =>
-  KNOWN_ROUTES[name.trim().toLowerCase()] ??
-  `/${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+// must match slugify() in scripts/sync-notion.mjs
+export const slugify = (name: string) =>
+  name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+
+const routeFor = (name: string) => KNOWN_ROUTES[name.trim().toLowerCase()] ?? `/${slugify(name)}`
 
 export const knowledgeHeading = 'What we should know'
 export const knowledgeDbName = 'what you need'
@@ -74,6 +76,36 @@ export const knowledgeCards: KnowledgeCard[] = gen.knowledgeCards.map((c) => ({
 }))
 
 export const references = gen.references
+
+/* ---- generic synced pages (anything added to the "what you need" db) ---- */
+
+export interface NBlock {
+  type: string
+  text?: string
+  lang?: string
+  icon?: string
+  url?: string
+  cells?: string[][]
+  children?: NBlock[]
+}
+
+export interface CustomPage {
+  icon: string
+  name: string
+  status: Status
+  url: string
+  blocks: NBlock[]
+}
+
+const rawCustomPages = (gen as { customPages?: Record<string, Omit<CustomPage, 'status'> & { status: string | null }> })
+  .customPages ?? {}
+
+export const customPages: Record<string, CustomPage> = Object.fromEntries(
+  Object.entries(rawCustomPages).map(([slug, page]) => [
+    slug,
+    { ...page, status: asStatus(page.status) },
+  ]),
+)
 
 export const ideas = {
   tags: gen.ideas.tags,

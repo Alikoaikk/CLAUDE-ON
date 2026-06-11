@@ -231,31 +231,10 @@ export interface BlankPage {
   parent: 'home' | 'claude-code'
 }
 
+// Home-level pages (Claude.ai, Chrome, Cowork, anything new in the database)
+// are rendered by DynamicPage from synced content; only the Claude Code
+// curriculum sections still need explicit blank routes.
 export const blankPages: BlankPage[] = [
-  {
-    slug: 'claude-ai',
-    icon: '🤖',
-    title: 'Claude.ai',
-    status: 'Not started',
-    notionUrl: 'https://app.notion.com/p/377b506b039380e5b5a4d9327723721c',
-    parent: 'home',
-  },
-  {
-    slug: 'claude-chrome',
-    icon: '🌐',
-    title: 'Claude Chrome',
-    status: 'Not started',
-    notionUrl: 'https://app.notion.com/p/377b506b03938040ac00f882b087bcc2',
-    parent: 'home',
-  },
-  {
-    slug: 'claude-cowork',
-    icon: '⚡',
-    title: 'Claude Cowork',
-    status: 'Not started',
-    notionUrl: 'https://app.notion.com/p/377b506b03938066887fff7a5ba013ec',
-    parent: 'home',
-  },
   ...codeSections
     .filter((s): s is CodeSection & { slug: string; status: SectionStatus; notionUrl: string } =>
       Boolean(s.slug && s.slug !== 'installation-init'),

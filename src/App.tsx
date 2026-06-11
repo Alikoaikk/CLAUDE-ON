@@ -7,6 +7,7 @@ import ClaudeCodePage from './pages/ClaudeCodePage'
 import InstallationPage from './pages/InstallationPage'
 import ClaudeDesignPage from './pages/ClaudeDesignPage'
 import BlankPage from './pages/BlankPage'
+import DynamicPage from './pages/DynamicPage'
 import { blankPages } from './data/subpages'
 
 /**
@@ -73,6 +74,8 @@ export default function App() {
               element={<BlankPage page={page} />}
             />
           ))}
+          {/* any page synced from the "what you need" database */}
+          <Route path="/:slug" element={<DynamicPage />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </div>
