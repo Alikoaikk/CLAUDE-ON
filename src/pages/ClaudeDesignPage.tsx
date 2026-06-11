@@ -22,7 +22,7 @@ function OptionGrid({ options, cols = 3 }: { options: Option[]; cols?: 2 | 3 | 4
           viewport={{ once: true, margin: '-40px' }}
           transition={{ type: 'spring', stiffness: 160, damping: 18, delay: i * 0.07 }}
           whileHover={{ y: -4 }}
-          className="glass liquid rounded-2xl p-5 transition-colors hover:border-coral/35"
+          className="glass rounded-2xl p-5 transition-colors hover:border-coral/35"
         >
           <span className="text-2xl">{o.icon}</span>
           <h4 className="mt-3 font-semibold text-ink">{o.name}</h4>
