@@ -11,12 +11,30 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const TOKEN = process.env.NOTION_TOKEN
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const MAIN_PAGE_ID = '377b506b03938040b54fe3e903799d0b'
-const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/data/generated.json')
+const OUT = path.join(ROOT, 'src/data/generated.json')
+
+// token from the environment, or from a git-ignored .env.local in the project root
+function readToken() {
+  if (process.env.NOTION_TOKEN) return process.env.NOTION_TOKEN
+  try {
+    const env = fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8')
+    return env.match(/^NOTION_TOKEN\s*=\s*["']?([^"'\n]+)/m)?.[1]?.trim()
+  } catch {
+    return undefined
+  }
+}
+
+const TOKEN = readToken()
 
 if (!TOKEN) {
-  console.error('NOTION_TOKEN is not set — skipping sync, keeping the committed snapshot.')
+  console.error(
+    'NOTION_TOKEN is not set — skipping sync, keeping the committed snapshot.\n' +
+      'Create an integration at https://www.notion.so/my-integrations, connect it\n' +
+      'to the Claude-ON page (••• → Connections), then put the secret in .env.local:\n' +
+      '  NOTION_TOKEN=ntn_xxx',
+  )
   process.exit(0)
 }
 
