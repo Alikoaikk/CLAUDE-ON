@@ -41,6 +41,13 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   line-height: 1.65;
+  /* black arrow with orange outline */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 3.2v17.6c0 .45.54.67.85.35l4.86-4.86a.5.5 0 0 1 .35-.15h6.87c.45 0 .67-.54.35-.85L6.35 2.85a.5.5 0 0 0-.85.35Z' fill='%230B0B0D' stroke='%23D97757' stroke-width='1.6'/%3E%3C/svg%3E") 5 3, auto;
+}
+
+/* orange arrow with black outline on anything clickable */
+a, button, [role='button'], summary, label, select {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 3.2v17.6c0 .45.54.67.85.35l4.86-4.86a.5.5 0 0 1 .35-.15h6.87c.45 0 .67-.54.35-.85L6.35 2.85a.5.5 0 0 0-.85.35Z' fill='%23D97757' stroke='%230B0B0D' stroke-width='1.6'/%3E%3C/svg%3E") 5 3, pointer;
 }
 
 ::selection {
