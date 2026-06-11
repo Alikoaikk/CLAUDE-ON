@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLenis, getLenis } from './hooks/useLenis'
@@ -9,18 +9,43 @@ import ClaudeDesignPage from './pages/ClaudeDesignPage'
 import BlankPage from './pages/BlankPage'
 import { blankPages } from './data/subpages'
 
-/** Jump to the top instantly on every route change, then re-measure triggers. */
+/**
+ * Scroll handling per route change:
+ * - going deeper (hub → sub-page) starts at the top;
+ * - coming back to a parent (sub-page → hub) restores where you left it,
+ *   e.g. returning from Claude Code lands back on "What we should know".
+ */
 function ScrollReset() {
   const { pathname } = useLocation()
+  const positions = useRef(new Map<string, number>())
+  const prevPath = useRef<string | null>(null)
+
+  // continuously remember the scroll position of the page being viewed
   useEffect(() => {
+    const remember = () => positions.current.set(window.location.pathname, window.scrollY)
+    window.addEventListener('scroll', remember, { passive: true })
+    return () => window.removeEventListener('scroll', remember)
+  }, [])
+
+  useEffect(() => {
+    const cameFromChild =
+      prevPath.current !== null &&
+      prevPath.current !== pathname &&
+      prevPath.current.startsWith(pathname === '/' ? '/' : `${pathname}/`)
+
+    const target = cameFromChild ? (positions.current.get(pathname) ?? 0) : 0
     const lenis = getLenis()
     if (lenis) {
-      lenis.scrollTo(0, { immediate: true })
+      // re-measure first — Lenis clamps scrollTo against the previous page's height
+      lenis.resize()
+      lenis.scrollTo(target, { immediate: true })
     } else {
-      window.scrollTo(0, 0)
+      window.scrollTo(0, target)
     }
+    prevPath.current = pathname
     ScrollTrigger.refresh()
   }, [pathname])
+
   return null
 }
 
