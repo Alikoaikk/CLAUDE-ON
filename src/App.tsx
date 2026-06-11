@@ -22,6 +22,11 @@ function ScrollReset() {
 
   // continuously remember the scroll position of the page being viewed
   useEffect(() => {
+    // the browser's own restoration would re-scroll sub-pages on back/forward;
+    // we decide ourselves (top when entering, restore only child → parent).
+    // Must go through ScrollTrigger — it re-applies its own remembered value
+    // on every refresh(), which would undo a plain assignment.
+    ScrollTrigger.clearScrollMemory('manual')
     const remember = () => positions.current.set(window.location.pathname, window.scrollY)
     window.addEventListener('scroll', remember, { passive: true })
     return () => window.removeEventListener('scroll', remember)
