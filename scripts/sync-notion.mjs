@@ -167,7 +167,13 @@ async function extract() {
 
   await attempt('ascii', async () => {
     const code = blocks.find((b) => b.type === 'code')
-    return code ? text(code.code.rich_text) : undefined
+    if (!code) return undefined
+    // strip the common left margin so the diagram doesn't scroll sideways
+    const lines = text(code.code.rich_text).replace(/\s+$/, '').split('\n')
+    const margin = Math.min(
+      ...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length),
+    )
+    return lines.map((l) => l.slice(margin).replace(/\s+$/, '')).join('\n')
   })
 
   await attempt('knowledgeCards', async () => {
