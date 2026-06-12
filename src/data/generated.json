@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-06-11T14:27:45.311Z",
+  "syncedAt": "2026-06-11T23:47:29.731Z",
   "hero": {
     "lastUpdated": "🗓️ Last updated: June 2026",
     "intro": "Claude is Anthropic's family of AI assistants, available across a growing range of interfaces and tools — each designed for a different context and workflow."
@@ -192,55 +192,6 @@
     ],
     "capabilitiesOutro": "all from the command line, without needing to copy-paste code into a chat window."
   },
-  "installation": {
-    "before": {
-      "heading": "Before you Begin",
-      "lead": "Make sure you have:",
-      "items": [
-        "A terminal or command prompt open",
-        "A code project to work with",
-        "A Claude Subscription (Pro, Max, Team, or Enterprise), Claude console account"
-      ]
-    },
-    "install": {
-      "title": "Install Claude Code",
-      "methods": [
-        {
-          "label": "Macos , Linux , WSL ",
-          "lang": "bash",
-          "code": "curl -fsSL https://claude.ai/install.sh | bash"
-        },
-        {
-          "label": "Windows Power Shell",
-          "lang": "powershell",
-          "code": "irm https://claude.ai/install.ps1 | iex"
-        },
-        {
-          "label": "Windows CMD",
-          "lang": "powershell",
-          "code": "curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd"
-        }
-      ],
-      "nativeNote": "Native installations automatically update in the background to keep you on the latest version.",
-      "homebrew": {
-        "label": "HomeBrew ",
-        "lang": "bash",
-        "code": "brew install --cask claude-code"
-      },
-      "homebrewNote": "**Homebrew installations do not auto-update. \nRun **`brew upgrade claude-code`** or **`brew upgrade claude-code@latest`**\nDepending on which cask you installed, to get the latest features and security fixes.**"
-    },
-    "login": {
-      "title": "Log In to Your Account",
-      "runLabel": "Run",
-      "runCode": "claude",
-      "note": "For Claude subscription or Console accounts, follow the prompts to complete authentication in your browser. To switch accounts later or re-authenticate, type `/login` inside the running session:",
-      "loginCode": "/login"
-    },
-    "firstSession": {
-      "title": "Start your first session",
-      "note": "this is a test to see if the sync works as expected\nthis is another test\n…"
-    }
-  },
   "codeSections": [
     {
       "name": "Installation & Init",
@@ -339,8 +290,14 @@
             {
               "type": "callout",
               "icon": "❕",
-              "text": "**Homebrew installations do not auto-update. \nRun **`brew upgrade claude-code`** or **`brew upgrade claude-code@latest`**\nDepending on which cask you installed, to get the latest features and security fixes.**",
-              "children": []
+              "text": "",
+              "children": [
+                {
+                  "type": "paragraph",
+                  "text": "**Homebrew installations do not auto-update. \nRun **`brew upgrade claude-code`** or **`brew upgrade claude-code@latest`**\nDepending on which cask you installed, to get the latest features and security fixes.**",
+                  "children": []
+                }
+              ]
             }
           ]
         },
@@ -369,13 +326,150 @@
               "type": "code",
               "text": "/login",
               "lang": "bash"
+            },
+            {
+              "type": "paragraph",
+              "text": "~ continue step by step with claude code to login",
+              "children": []
             }
           ]
         },
         {
           "type": "callout",
           "icon": "3️⃣",
-          "text": "**Start your first session\n\n\n\n\n\n\nthis is a test to see if the sync works as expected\n\nthis is another test\n\n\n\n\n\n…**",
+          "text": "**Start your first session\n**",
+          "children": [
+            {
+              "type": "paragraph",
+              "text": "Open your terminal in any project directory and start Claude Code:",
+              "children": []
+            },
+            {
+              "type": "code",
+              "text": "cd /path/to/your/project\nclaude",
+              "lang": "bash"
+            },
+            {
+              "type": "paragraph",
+              "text": "You’ll see the Claude Code prompt with the version, current model, and working directory shown above it. Type",
+              "children": []
+            },
+            {
+              "type": "code",
+              "text": "/help",
+              "lang": "plain text"
+            },
+            {
+              "type": "paragraph",
+              "text": "for available commands or",
+              "children": []
+            },
+            {
+              "type": "code",
+              "text": "/resume      // to continue a previous conversation.\n\n\n\nAli choukeir mtl l wardeh ",
+              "lang": "plain text"
+            }
+          ]
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "heading_1",
+          "text": "- I**nitialize **",
+          "children": []
+        },
+        {
+          "type": "heading_2",
+          "text": "Purpose : ",
+          "children": []
+        },
+        {
+          "type": "paragraph",
+          "text": "The purpose of `/init` is to give Claude a persistent understanding of your project. Instead of explaining your project’s structure, tools, conventions, and workflows in every session, Claude stores this information in a project memory file called `CLAUDE.md`.",
+          "children": []
+        },
+        {
+          "type": "paragraph",
+          "text": "When `/init` is executed, Claude analyzes the repository and attempts to understand:",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "Programming languages",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "Frameworks and libraries",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "Build commands",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "Existing documentation",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "Test commands",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "Project structure",
+          "children": []
+        },
+        {
+          "type": "bulleted_list_item",
+          "text": "Development workflows",
+          "children": []
+        },
+        {
+          "type": "heading_3",
+          "text": "**BUT 👹 **",
+          "children": []
+        },
+        {
+          "type": "paragraph",
+          "text": "In fact, the biggest mistake people make is treating `CLAUDE.md` as something generated once by `/init` and then forgotten. The most powerful use of `CLAUDE.md` is to treat it as a **project operating manual for Claude**.",
+          "children": []
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "heading_1",
+          "text": "Usage : ",
+          "children": []
+        },
+        {
+          "type": "heading_2",
+          "text": "1. Project conventions ",
+          "children": []
+        },
+        {
+          "type": "code",
+          "text": "# Coding Standards\n\n- Use camelCase variables.\n\n- Use PascalCase for React components.\n\n- Prefer functional components.\n\n- Avoid class-based React components.\n\n- Use TypeScript strict mode.",
+          "lang": "markdown"
+        },
+        {
+          "type": "heading_2",
+          "text": "2. **Architecture rules**",
+          "children": []
+        },
+        {
+          "type": "code",
+          "text": "# Architecture\n\n- All business logic must live in services/.\n\n- Controllers should only handle HTTP requests.\n\n- Database access must go through repositories.\n\n- Never call the database directly from controllers.",
+          "lang": "markdown"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Claude will then naturally generate code that follows these rules.**",
           "children": []
         }
       ],

@@ -37,13 +37,6 @@ export interface CodeSection {
   blocks: NBlock[]
 }
 
-const normalize = (name: string) =>
-  name
-    .toLowerCase()
-    .replace(/&/g, ' ')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-
 // "What You'll Learn" table merged with the Sections database (status + content
 // per page) — the sync script produces one entry per section, deduplicated.
 const rawCodeSections = gen.codeSections as Array<{
@@ -69,22 +62,6 @@ export const codeSections: CodeSection[] = rawCodeSections.map((s, i) => ({
 
 export const codeSectionBySlug = (slug: string) =>
   codeSections.find((s) => s.slug === slug)
-
-/* ---------------- Installation & init ---------------- */
-// Source: https://app.notion.com/p/377b506b039380ab8bc7f101f2b91988
-
-export const installation = {
-  icon: '🔧',
-  title: 'Installation & init',
-  status: (asSectionStatus(
-    gen.codeSections.find((s) => normalize(s.name) === 'installation init')?.status,
-  ) ?? 'In progress') as SectionStatus,
-  notionUrl: 'https://app.notion.com/p/377b506b039380ab8bc7f101f2b91988',
-  before: gen.installation.before,
-  install: { badge: '1️⃣', ...gen.installation.install },
-  login: { badge: '2️⃣', ...gen.installation.login },
-  firstSession: { badge: '3️⃣', ...gen.installation.firstSession },
-}
 
 /* ---------------- Claude Design ---------------- */
 // Source: https://app.notion.com/p/377b506b0393807e9093e8bd0f3e8ed4

@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLenis, getLenis } from './hooks/useLenis'
 import Home from './pages/Home'
 import ClaudeCodePage from './pages/ClaudeCodePage'
-import InstallationPage from './pages/InstallationPage'
 import ClaudeDesignPage from './pages/ClaudeDesignPage'
 import DynamicPage from './pages/DynamicPage'
 import CodeSectionPage from './pages/CodeSectionPage'
@@ -64,9 +63,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/claude-code" element={<ClaudeCodePage />} />
-          {/* bespoke design takes precedence over the generic section renderer */}
-          <Route path="/claude-code/installation-init" element={<InstallationPage />} />
-          {/* every other Claude Code curriculum section, rendered from synced content */}
+          {/* every Claude Code curriculum section, rendered from synced content */}
           <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
           <Route path="/claude-design" element={<ClaudeDesignPage />} />
           {/* any page synced from the "what you need" database */}

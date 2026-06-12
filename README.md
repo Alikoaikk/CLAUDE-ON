@@ -37,7 +37,7 @@ One-time setup:
 3. In the GitHub repo: **Settings → Secrets and variables → Actions → New repository secret**, name `NOTION_TOKEN`, paste the secret.
 4. (Optional) run it immediately from the **Actions** tab → *Sync content from Notion* → *Run workflow*.
 
-What syncs: hero text, both product tables, the ASCII map, gallery cards + statuses, references (real bookmark URLs once synced), the Ideas lists/callout, the Claude Code intro/capabilities, the curriculum table and section statuses. The art-directed sub-pages (Installation, Claude Design) and images stay code-managed. Every parser falls back to the previous value on failure, so a surprising Notion edit can never break the build.
+What syncs: hero text, both product tables, the ASCII map, gallery cards + statuses and their full page content (new database pages become real pages automatically), references (real bookmark URLs), the Ideas lists/callout, the Claude Code intro/capabilities, and every curriculum section — name, status, and full page content, including Installation & init. Only the art-directed Claude Design page and uploaded images stay code-managed (Notion file URLs expire hourly). Every parser falls back to the previous value on failure, so a surprising Notion edit can never break the build.
 
 ## Credits
 
@@ -46,6 +46,6 @@ Built by [Ali Koaik](https://github.com/Alikoaikk) together with **Claude Fable 
 ## Structure
 
 - `src/data/` — all page content as typed data, mirrored 1:1 from Notion
-- `src/pages/` — Home + sub-pages (Claude Code hub, Installation & init, Claude Design, blank-page placeholders)
+- `src/pages/` — Home + sub-pages (Claude Code hub, synced section/database pages, Claude Design, blank-page placeholders)
 - `src/components/` — sections and `ui/` primitives (TiltCard, Collapse, StatusPill, CodeBlock, …)
 - `scripts/` — headless-Chrome screenshot scripts used for visual verification
