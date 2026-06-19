@@ -55,9 +55,37 @@ export default function ClaudeCodePage() {
       {/* what you'll learn — sections grid */}
       <Reveal className="mt-24">
         <p className="mb-3 font-mono text-xs tracking-[0.35em] text-coral uppercase">curriculum</p>
-        <h2 className="font-display text-4xl font-medium tracking-tight text-ink md:text-5xl">
-          What You'll Learn
-        </h2>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <h2 className="font-display text-4xl font-medium tracking-tight text-ink md:text-5xl">
+            What You'll Learn
+          </h2>
+          {(() => {
+            const total = codeSections.length
+            const ready = codeSections.filter((s) => s.blocks.length).length
+            const pct = Math.round((ready / total) * 100)
+            return (
+              <div className="w-full sm:w-60">
+                <div className="mb-2 flex items-center justify-between font-mono text-xs text-faint">
+                  <span>{ready} of {total} sections ready</span>
+                  <span className="text-coral">{pct}%</span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    whileInView={{ width: `${pct}%` }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full rounded-full bg-gradient-to-r from-coral to-peach"
+                  />
+                </div>
+              </div>
+            )
+          })()}
+        </div>
+        <p className="mt-5 max-w-prose leading-relaxed text-muted">
+          Work through it top to bottom, or jump to whatever you need. Each card opens its own page —
+          start with <span className="text-ink">Installation &amp; Init</span> if you're new.
+        </p>
       </Reveal>
 
       <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">

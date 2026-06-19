@@ -95,6 +95,16 @@ export default function Hero() {
         >
           {hero.intro}
         </motion.p>
+
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.25, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto mt-7 max-w-xl text-sm leading-relaxed text-faint"
+        >
+          A friendly field guide to the Claude family. Scroll to explore top to bottom, or jump
+          straight to a tool from the menu above.
+        </motion.p>
       </div>
 
       {/* scroll cue */}

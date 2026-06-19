@@ -28,3 +28,6 @@ shots/
 
 # local make helper files
 .make-dev.pid
+
+# Claude Code local settings
+.claude/settings.local.json

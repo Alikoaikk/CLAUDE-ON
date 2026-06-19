@@ -20,6 +20,8 @@ interface SubpageLayoutProps {
   notionUrl: string
   crumbs: Crumb[]
   children: ReactNode
+  /** widen the content column (used by pages with a far-right table of contents) */
+  wide?: boolean
 }
 
 /** Shared shell for every sub-page: breadcrumb nav, animated header, footer. */
@@ -31,7 +33,9 @@ export default function SubpageLayout({
   notionUrl,
   crumbs,
   children,
+  wide = false,
 }: SubpageLayoutProps) {
+  const container = wide ? 'max-w-7xl' : 'max-w-5xl'
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 })
 
@@ -85,7 +89,7 @@ export default function SubpageLayout({
       <div className="relative overflow-hidden">
         <div className="glow-blob animate-float-slow top-[-40%] left-[-10%] h-[45vmax] w-[45vmax] bg-coral/12" />
         <div className="glow-blob animate-float-slow right-[-20%] bottom-[-50%] h-[35vmax] w-[35vmax] bg-peach/8 [animation-delay:-7s]" />
-        <div className="relative mx-auto max-w-5xl px-6 pt-40 pb-16">
+        <div className={`relative mx-auto ${container} px-6 pt-40 pb-16`}>
           <motion.div
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -116,10 +120,10 @@ export default function SubpageLayout({
         </div>
       </div>
 
-      <main className="relative mx-auto max-w-5xl px-6 pb-32">{children}</main>
+      <main className={`relative mx-auto ${container} px-6 pb-32`}>{children}</main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-10">
+        <div className={`mx-auto flex ${container} items-center justify-between px-6 py-10`}>
           <p className="text-sm text-faint">
             Mirrored from{' '}
             <a

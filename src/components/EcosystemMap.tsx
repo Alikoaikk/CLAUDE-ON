@@ -55,14 +55,14 @@ const EDGES: EdgeDef[] = [
   { from: 'ai', to: 'cowork', d: 'M 285 269 C 420 440, 650 540, 818 590', cls: 'e-dashed' },
 ]
 
-// dots travelling along the main flows; begin offsets de-synchronize them
+// dots drifting slowly along the main flows; begin offsets de-synchronize them
 const FLOWS = [
-  { d: 'M 500 99 V 205', dur: '2.6s', begin: '0s', r: 3.5 },
-  { d: 'M 500 99 V 160 H 250 V 205', dur: '3.6s', begin: '0.6s', r: 3 },
-  { d: 'M 500 99 V 160 H 750 V 205', dur: '3.6s', begin: '1.4s', r: 3 },
-  { d: 'M 250 269 V 385', dur: '2.8s', begin: '0.9s', r: 3 },
-  { d: 'M 500 269 V 385', dur: '2.8s', begin: '2s', r: 3 },
-  { d: 'M 348 420 H 395', dur: '1.6s', begin: '0.3s', r: 3.5 },
+  { d: 'M 500 99 V 205', dur: '4.2s', begin: '0s', r: 3.5 },
+  { d: 'M 500 99 V 160 H 250 V 205', dur: '5.8s', begin: '0.6s', r: 3 },
+  { d: 'M 500 99 V 160 H 750 V 205', dur: '5.8s', begin: '1.4s', r: 3 },
+  { d: 'M 250 269 V 385', dur: '4.6s', begin: '0.9s', r: 3 },
+  { d: 'M 500 269 V 385', dur: '4.6s', begin: '2s', r: 3 },
+  { d: 'M 348 420 H 395', dur: '2.6s', begin: '0.3s', r: 3.5 },
 ]
 
 function nodeOpacity(id: string, hovered: string | null) {
@@ -181,8 +181,32 @@ export default function EcosystemMap() {
         </blockquote>
       </Reveal>
 
+      <Reveal delay={0.05}>
+        {/* how to read the map */}
+        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-muted">
+          <span className="font-mono text-[11px] tracking-[0.25em] text-faint uppercase">how to read it</span>
+          <span className="flex items-center gap-2.5">
+            <svg width="34" height="8" aria-hidden>
+              <line x1="0" y1="4" x2="26" y2="4" stroke="#d97757" strokeWidth="1.8" />
+              <path d="M26 1 L33 4 L26 7 z" fill="#d97757" />
+            </svg>
+            powers / builds on
+          </span>
+          <span className="flex items-center gap-2.5">
+            <svg width="34" height="8" aria-hidden>
+              <line x1="0" y1="4" x2="34" y2="4" stroke="rgba(232,168,124,0.6)" strokeWidth="1.4" strokeDasharray="5 5" />
+            </svg>
+            also powers
+          </span>
+          <span className="flex items-center gap-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-coral shadow-[0_0_10px_rgba(217,119,87,0.7)]" />
+            the shared engine (API)
+          </span>
+        </div>
+      </Reveal>
+
       <Reveal delay={0.1}>
-        <div className="mt-10 flex justify-end">
+        <div className="mt-8 flex justify-end">
           <div className="glass inline-flex rounded-full p-1 font-mono text-xs">
             {(['map', 'ascii'] as const).map((v) => (
               <button
