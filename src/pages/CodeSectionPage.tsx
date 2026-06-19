@@ -62,7 +62,7 @@ function Toc({ items }: { items: { id: string; label: string; level: 1 | 2 }[] }
 }
 
 function SectionNav({ slug }: { slug: string }) {
-  const withPages = codeSections.filter((s) => s.blocks.length)
+  const withPages = codeSections.filter((s) => s.blocks.length && !/test/i.test(s.slug))
   const idx = withPages.findIndex((s) => s.slug === slug)
   const prev = idx > 0 ? withPages[idx - 1] : null
   const next = idx >= 0 && idx < withPages.length - 1 ? withPages[idx + 1] : null
@@ -143,7 +143,7 @@ export default function CodeSectionPage() {
   return (
     <SubpageLayout
       icon={section.icon}
-      title={section.name}
+      title={isInstall ? 'Installation' : section.name}
       status={section.status ?? 'Not started'}
       notionUrl={section.notionUrl ?? claudeCode.notionUrl}
       crumbs={crumbs}

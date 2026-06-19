@@ -4,16 +4,16 @@ import { ArrowRight, Check, Terminal } from 'lucide-react'
 import SubpageLayout from '../components/SubpageLayout'
 import Reveal from '../components/ui/Reveal'
 import StatusPill from '../components/ui/StatusPill'
-import { claudeCode, codeSections, type CodeSection } from '../data/subpages'
+import { claudeCode, codeSections, type SectionStatus } from '../data/subpages'
 
 /* The curriculum, grouped into a guided learning path. Sections are matched by
-   slug; anything synced but ungrouped falls into "More topics". The throwaway
-   "Test page" is hidden so the path stays clean. */
+   slug; the special "__init__" key is a curated, code-managed page that sits
+   right after Installation. The throwaway "Test page" is hidden. */
 const PHASES: { label: string; hint: string; slugs: string[] }[] = [
   {
     label: 'Start here',
-    hint: 'Get Claude Code running and teach it about your project.',
-    slugs: ['installation-init'],
+    hint: 'Get Claude Code running, then teach it about your project.',
+    slugs: ['installation-init', '__init__'],
   },
   {
     label: 'Core concepts',
@@ -32,7 +32,30 @@ const PHASES: { label: string; hint: string; slugs: string[] }[] = [
   },
 ]
 
-type Lesson = CodeSection & { num: number }
+// Code-managed display overrides (installation now covers only install/sign-in)
+const OVERRIDES: Record<string, { name?: string; description?: string }> = {
+  'installation-init': { name: 'Installation', description: 'Install Claude Code and open it in your project.' },
+}
+
+// The curated init page lives outside the synced sections.
+const INIT_LESSON = {
+  icon: '🚀',
+  name: 'Initialize your project',
+  description: 'Run /init so Claude learns how your codebase works.',
+  status: 'In progress' as SectionStatus,
+  ready: true,
+  to: '/claude-code/init',
+}
+
+interface Lesson {
+  num: number
+  icon: string
+  name: string
+  description: string
+  status: SectionStatus | null
+  ready: boolean
+  to: string
+}
 
 function buildPhases() {
   const visible = codeSections.filter((s) => !/test/i.test(s.slug))
@@ -40,18 +63,32 @@ function buildPhases() {
   const used = new Set<string>()
   let n = 0
 
-  const phases = PHASES.map((ph) => {
-    const items: Lesson[] = []
-    for (const slug of ph.slugs) {
-      const s = bySlug.get(slug)
-      if (!s) continue
-      used.add(slug)
-      items.push({ ...s, num: ++n })
+  const make = (slug: string): Lesson | null => {
+    if (slug === '__init__') return { num: ++n, ...INIT_LESSON }
+    const s = bySlug.get(slug)
+    if (!s) return null
+    used.add(slug)
+    const ov = OVERRIDES[slug]
+    return {
+      num: ++n,
+      icon: s.icon,
+      name: ov?.name ?? s.name,
+      description: ov?.description ?? s.description,
+      status: s.status,
+      ready: s.blocks.length > 0,
+      to: `/claude-code/${s.slug}`,
     }
-    return { ...ph, items }
-  }).filter((ph) => ph.items.length)
+  }
 
-  const leftovers = visible.filter((s) => !used.has(s.slug)).map((s) => ({ ...s, num: ++n }))
+  const phases = PHASES.map((ph) => ({
+    ...ph,
+    items: ph.slugs.map(make).filter((x): x is Lesson => x !== null),
+  })).filter((ph) => ph.items.length)
+
+  const leftovers = visible
+    .filter((s) => !used.has(s.slug))
+    .map((s) => make(s.slug))
+    .filter((x): x is Lesson => x !== null)
   if (leftovers.length) {
     phases.push({ label: 'More topics', hint: 'Everything else in the guide.', slugs: [], items: leftovers })
   }
@@ -59,10 +96,10 @@ function buildPhases() {
 }
 
 function LessonRow({ lesson }: { lesson: Lesson }) {
-  const ready = lesson.blocks.length > 0
+  const ready = lesson.ready
   return (
     <Link
-      to={`/claude-code/${lesson.slug}`}
+      to={lesson.to}
       className="card card-hover group flex items-center gap-4 rounded-2xl p-5 sm:gap-5"
     >
       <span
@@ -101,7 +138,7 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
 export default function ClaudeCodePage() {
   const phases = buildPhases()
   const all = phases.flatMap((p) => p.items)
-  const ready = all.filter((s) => s.blocks.length).length
+  const ready = all.filter((s) => s.ready).length
   const pct = Math.round((ready / all.length) * 100)
 
   return (
@@ -209,7 +246,7 @@ export default function ClaudeCodePage() {
             <p className="mb-6 max-w-prose text-sm leading-relaxed text-muted">{ph.hint}</p>
             <div className="space-y-3">
               {ph.items.map((lesson) => (
-                <LessonRow key={lesson.slug} lesson={lesson} />
+                <LessonRow key={lesson.to} lesson={lesson} />
               ))}
             </div>
           </Reveal>

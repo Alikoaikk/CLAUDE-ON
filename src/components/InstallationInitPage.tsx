@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Check, Terminal } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, Terminal } from 'lucide-react'
 import Reveal from './ui/Reveal'
 import CodeBlock from './ui/CodeBlock'
 
@@ -33,18 +34,6 @@ const STEPS: Step[] = [
     title: 'Open your project',
     body: 'Move into the folder you want to work in, then launch Claude Code there.',
     commands: [{ lang: 'bash', code: 'cd my-project\nclaude' }],
-  },
-  {
-    title: 'Let it learn your project',
-    body: (
-      <>
-        Run <code className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[0.85em] text-peach">/init</code> once.
-        Claude looks through your code and writes a short <code className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[0.85em] text-peach">CLAUDE.md</code> file
-        so it remembers how your project works.
-      </>
-    ),
-    commands: [{ lang: 'bash', code: '/init' }],
-    note: 'CLAUDE.md is just a notes file — open it and tweak it whenever you like.',
   },
 ]
 
@@ -105,20 +94,27 @@ export default function InstallationInitPage() {
         ))}
       </ol>
 
-      {/* done */}
+      {/* next up — initialize */}
       <Reveal delay={0.05}>
-        <div className="mt-8 flex items-start gap-4 rounded-3xl border border-coral/25 bg-gradient-to-br from-coral/[0.1] to-transparent p-6 md:p-7">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-coral/15 text-coral">
-            <Check size={20} strokeWidth={3} />
-          </span>
-          <div>
-            <h3 className="font-display text-xl font-medium text-ink">You're all set</h3>
+        <Link
+          to="/claude-code/init"
+          className="card card-hover group mt-8 flex items-center gap-4 rounded-3xl p-6 md:p-7"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="font-mono text-[11px] tracking-[0.25em] text-coral uppercase">next up</p>
+            <h3 className="mt-1.5 font-display text-xl font-medium text-ink">
+              Initialize your project
+            </h3>
             <p className="mt-1.5 leading-relaxed text-muted">
-              Claude Code is installed and knows your project. Try asking it to fix a bug, write a
-              test, or explain a file — just type what you want in plain English.
+              Claude Code is installed. Next, run <code className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[0.85em] text-peach">/init</code> so
+              it learns how your project works.
             </p>
           </div>
-        </div>
+          <ArrowRight
+            size={22}
+            className="shrink-0 text-faint transition-all duration-300 group-hover:translate-x-1 group-hover:text-coral"
+          />
+        </Link>
       </Reveal>
     </div>
   )

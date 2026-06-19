@@ -7,6 +7,7 @@ import ClaudeCodePage from './pages/ClaudeCodePage'
 import ClaudeDesignPage from './pages/ClaudeDesignPage'
 import DynamicPage from './pages/DynamicPage'
 import CodeSectionPage from './pages/CodeSectionPage'
+import InitPage from './pages/InitPage'
 
 /**
  * Scroll handling per route change:
@@ -63,6 +64,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/claude-code" element={<ClaudeCodePage />} />
+          {/* curated "init" starter page (more specific than :slug) */}
+          <Route path="/claude-code/init" element={<InitPage />} />
           {/* every Claude Code curriculum section, rendered from synced content */}
           <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
           <Route path="/claude-design" element={<ClaudeDesignPage />} />
