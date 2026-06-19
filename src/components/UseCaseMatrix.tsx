@@ -5,9 +5,9 @@ import Reveal from './ui/Reveal'
 export default function UseCaseMatrix() {
   return (
     <Reveal delay={0.12} className="h-full">
-      <div className="glass h-full rounded-3xl p-6 md:p-8">
-        <h3 className="mb-6 font-display text-2xl font-medium text-ink">
-          <span className="text-coral">—</span> What Claude should I use for…
+      <div className="card h-full rounded-3xl p-6 md:p-8">
+        <h3 className="mb-6 flex items-center gap-3 font-display text-2xl font-medium text-ink">
+          <span className="h-2 w-2 rounded-full bg-peach" /> What Claude should I use for…
         </h3>
         <div className="overflow-hidden rounded-xl border border-line">
           <table className="w-full text-left text-[15px] leading-relaxed">

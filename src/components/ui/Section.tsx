@@ -11,8 +11,13 @@ interface SectionProps {
   className?: string
 }
 
-/** Shared section shell: mono kicker, serif headline, optional guiding lead. */
+/** Shared section shell: editorial chapter marker, serif headline, guiding lead.
+ *  `kicker` is "NN — words"; the number becomes a large chapter index. */
 export default function Section({ id, kicker, title, lead, children, className = '' }: SectionProps) {
+  const [num, ...rest] = kicker.split('—')
+  const chapter = num.trim()
+  const label = rest.join('—').trim()
+
   return (
     <section id={id} className={`relative mx-auto w-full max-w-7xl px-6 py-24 md:py-32 ${className}`}>
       <motion.div
@@ -21,8 +26,14 @@ export default function Section({ id, kicker, title, lead, children, className =
         viewport={{ once: true, margin: '-80px' }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       >
-        <p className="mb-3 font-mono text-xs tracking-[0.35em] text-coral uppercase">{kicker}</p>
-        <h2 className="font-display text-4xl font-medium tracking-tight text-ink md:text-6xl">
+        <div className="mb-6 flex items-center gap-4">
+          <span className="font-display text-2xl font-semibold text-coral tabular-nums">{chapter}</span>
+          <span className="h-px w-10 bg-coral/50" />
+          {label && (
+            <span className="font-mono text-xs tracking-[0.3em] text-faint uppercase">{label}</span>
+          )}
+        </div>
+        <h2 className="font-display text-[2.5rem] leading-[1.05] font-semibold tracking-tight text-ink md:text-6xl">
           {title}
         </h2>
         {lead && (

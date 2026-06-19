@@ -109,7 +109,7 @@ function DefList({ items }: { items: { term: ReactNode; desc: ReactNode }[] }) {
 /** A full-width numbered setup step. */
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <div className="glass rounded-2xl p-6 md:p-8">
+    <div className="card rounded-3xl p-6 md:p-8">
       <div className="flex items-center gap-4">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-coral to-peach font-mono text-lg font-semibold text-bg shadow-[0_6px_18px_rgba(217,119,87,0.4)]">
           {n}

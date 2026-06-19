@@ -1,24 +1,26 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-bg: #0b0b0d;
-  --color-surface: #141417;
-  --color-ink: #f2efe9;
-  --color-muted: #b8b2a6;
-  --color-faint: #8b8577;
+  /* warm, layered dark — a learning-hub palette, not flat black */
+  --color-bg: #0c0a09;
+  --color-surface: #16120e;
+  --color-elevated: #1e1812;
+  --color-ink: #f6f2ea;
+  --color-muted: #beb5a7;
+  --color-faint: #8d8376;
   --color-coral: #d97757;
+  --color-coral-bright: #f08a5d;
   --color-peach: #e8a87c;
-  --color-line: rgba(255, 255, 255, 0.08);
-  --color-glass: rgba(255, 255, 255, 0.04);
+  --color-line: rgba(245, 235, 220, 0.1);
 
   --font-display: 'Fraunces', 'Georgia', serif;
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Apple-style generous corner radii */
-  --radius-xl: 1rem;
-  --radius-2xl: 1.375rem;
-  --radius-3xl: 1.75rem;
+  /* generous bento corner radii */
+  --radius-xl: 1.1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
 }
 
 html {
@@ -35,7 +37,13 @@ html.lenis body {
 }
 
 body {
+  /* warm ambient wash baked into the base so the whole page feels lit */
   background-color: var(--color-bg);
+  background-image:
+    radial-gradient(1100px 700px at 12% -5%, rgba(217, 119, 87, 0.1), transparent 60%),
+    radial-gradient(1000px 800px at 100% 8%, rgba(232, 168, 124, 0.07), transparent 55%),
+    radial-gradient(900px 900px at 50% 120%, rgba(217, 119, 87, 0.06), transparent 60%);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
@@ -71,27 +79,64 @@ a, button, [role='button'], summary, label, select {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0b0d;
+  background: #0c0a09;
 }
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, #d97757, #8a4a36);
   border-radius: 8px;
-  border: 2px solid #0b0b0d;
+  border: 2px solid #0c0a09;
 }
 
 /* ----- shared surfaces ----- */
 
-/* calm glass surface: quiet flat fill, clear hairline border, soft depth.
-   Less sheen than a glossy card so the content stays the focus. */
-.glass {
+/* solid bento panel — the primary card surface of the redesign.
+   Warm, opaque-feeling, clearly bordered so content reads as a "module". */
+.card {
   position: relative;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  backdrop-filter: blur(18px) saturate(125%);
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  background:
+    linear-gradient(180deg, rgba(245, 235, 220, 0.045), rgba(245, 235, 220, 0.012)),
+    var(--color-surface);
+  border: 1px solid var(--color-line);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 8px 24px rgba(0, 0, 0, 0.22);
+    0 14px 36px rgba(0, 0, 0, 0.3);
+}
+
+/* hover = light up (no movement — calmer, and stable layout) */
+.card-hover {
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, background-color 0.35s ease;
+}
+.card-hover:hover {
+  border-color: rgba(217, 119, 87, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 48px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(217, 119, 87, 0.12);
+}
+
+/* lighter translucent surface kept for the nav / floating chrome */
+.glass {
+  position: relative;
+  background: rgba(22, 18, 14, 0.66);
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 8px 28px rgba(0, 0, 0, 0.32);
+}
+
+/* faint dot-grid texture — a quiet "platform" feel under the content */
+.dotgrid::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image: radial-gradient(rgba(245, 235, 220, 0.05) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: radial-gradient(ellipse 100% 70% at 50% 0%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 100% 70% at 50% 0%, #000 30%, transparent 80%);
 }
 
 .text-gradient {

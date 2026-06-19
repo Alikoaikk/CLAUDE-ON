@@ -230,7 +230,7 @@ export default function EcosystemMap() {
           </div>
         </div>
 
-        <div className="glass relative mt-4 overflow-hidden rounded-3xl">
+        <div className="card relative mt-4 overflow-hidden rounded-3xl">
           <div className="glow-blob animate-float-slow top-[-30%] left-[20%] h-[40vmax] w-[40vmax] bg-coral/8" />
           <AnimatePresence mode="wait">
             {view === 'map' ? (

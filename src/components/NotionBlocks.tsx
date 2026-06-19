@@ -97,7 +97,7 @@ function List({ blocks, ordered }: { blocks: NBlock[]; ordered: boolean }) {
 
 function StepCard({ b, n }: { b: NBlock; n: number }) {
   return (
-    <div className="glass min-w-0 rounded-2xl p-6">
+    <div className="card min-w-0 rounded-3xl p-6">
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-coral to-peach font-mono text-sm font-semibold text-bg shadow-[0_4px_14px_rgba(217,119,87,0.35)]">
           {n}
@@ -177,7 +177,7 @@ function Block({ b, id }: { b: NBlock; id?: string }): ReactNode {
       return <CodeBlock code={b.text ?? ''} lang={b.lang} />
     case 'callout':
       return (
-        <div className="glass rounded-2xl p-7">
+        <div className="card rounded-3xl p-7">
           <div className="flex items-start gap-4">
             {b.icon && <span className="text-2xl">{b.icon}</span>}
             <div className="w-full space-y-4">

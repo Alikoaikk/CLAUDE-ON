@@ -21,7 +21,7 @@ function OptionGrid({ options, cols = 3 }: { options: Option[]; cols?: 2 | 3 | 4
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ type: 'spring', stiffness: 160, damping: 18, delay: i * 0.07 }}
-          className="glass rounded-2xl p-5 transition-colors hover:border-coral/35"
+          className="card card-hover rounded-2xl p-5"
         >
           <span className="text-2xl">{o.icon}</span>
           <h4 className="mt-3 font-semibold text-ink">{o.name}</h4>
@@ -69,7 +69,7 @@ export default function ClaudeDesignPage() {
     >
       {/* what is it */}
       <Reveal>
-        <div className="glass rounded-3xl p-8 md:p-10">
+        <div className="card rounded-3xl p-8 md:p-10">
           <h2 className="font-display text-2xl font-medium text-ink">{d.what.heading}</h2>
           <p className="mt-4 text-lg leading-relaxed text-muted">{d.what.text}</p>
         </div>

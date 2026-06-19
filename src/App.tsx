@@ -59,7 +59,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollReset />
-      <div className="grain relative">
+      <div className="grain dotgrid relative">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/claude-code" element={<ClaudeCodePage />} />

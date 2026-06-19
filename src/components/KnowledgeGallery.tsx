@@ -3,7 +3,6 @@ import { motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import { knowledgeCards, knowledgeDbName } from '../data/content'
 import StatusPill from './ui/StatusPill'
-import TiltCard from './ui/TiltCard'
 import Reveal from './ui/Reveal'
 
 export default function KnowledgeGallery() {
@@ -15,36 +14,36 @@ export default function KnowledgeGallery() {
         </p>
       </Reveal>
 
-      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {knowledgeCards.map((card, i) => (
           <motion.div
             key={card.name}
-            initial={{ opacity: 0, y: 44 }}
+            initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-60px' }}
-            transition={{ type: 'spring', stiffness: 120, damping: 18, delay: i * 0.08 }}
+            transition={{ duration: 0.6, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }}
+            className="h-full"
           >
-            <TiltCard className="h-full">
-              <Link
-                to={card.path}
-                className="glass relative flex h-full flex-col overflow-hidden rounded-2xl p-7 transition-colors duration-300 hover:border-coral/40"
-              >
-                {/* gradient sweep along the top edge on hover */}
-                <span className="absolute inset-x-0 top-0 h-px scale-x-0 bg-gradient-to-r from-transparent via-coral to-transparent transition-transform duration-500 group-hover:scale-x-100" />
-
-                <span className="text-4xl">{card.icon}</span>
-                <h3 className="mt-5 font-display text-2xl font-medium text-ink">
-                  {card.name}
-                </h3>
-
-                <div className="mt-auto flex items-center justify-between pt-7">
-                  <StatusPill status={card.status} />
-                  <span className="text-faint transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-coral">
-                    <ArrowUpRight size={18} />
-                  </span>
-                </div>
-              </Link>
-            </TiltCard>
+            <Link
+              to={card.path}
+              className="card card-hover group relative flex h-full flex-col rounded-3xl p-7"
+            >
+              <div className="flex items-start justify-between">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-elevated text-3xl ring-1 ring-line">
+                  {card.icon}
+                </span>
+                <span className="text-faint transition-colors duration-300 group-hover:text-coral">
+                  <ArrowUpRight size={20} />
+                </span>
+              </div>
+              <h3 className="mt-6 font-display text-2xl font-medium text-ink">{card.name}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Open the hands-on guide for {card.name}.
+              </p>
+              <div className="mt-auto pt-7">
+                <StatusPill status={card.status} />
+              </div>
+            </Link>
           </motion.div>
         ))}
       </div>

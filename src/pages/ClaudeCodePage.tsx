@@ -19,7 +19,7 @@ export default function ClaudeCodePage() {
       {/* intro + capabilities */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
         <Reveal className="lg:col-span-2">
-          <div className="glass h-full rounded-3xl p-8">
+          <div className="card h-full rounded-3xl p-8">
             <Terminal className="text-coral" size={26} />
             <p className="mt-5 text-lg leading-relaxed text-ink">
               <strong>Claude Code</strong> is a command-line tool that lets you use Claude's AI
@@ -29,7 +29,7 @@ export default function ClaudeCodePage() {
         </Reveal>
 
         <Reveal delay={0.12} className="lg:col-span-3">
-          <div className="glass h-full rounded-3xl p-8">
+          <div className="card h-full rounded-3xl p-8">
             <ul className="space-y-3">
               {claudeCode.capabilities.map((cap, i) => (
                 <motion.li
@@ -92,7 +92,7 @@ export default function ClaudeCodePage() {
         {codeSections.map((s, i) => {
           const hasPage = Boolean(s.notionUrl)
           const inner = (
-            <div className="glass relative flex h-full flex-col rounded-2xl p-7 transition-colors duration-300 hover:border-coral/40">
+            <div className="card card-hover relative flex h-full flex-col rounded-3xl p-7">
               <div className="flex items-start justify-between">
                 <span className="text-3xl">{s.icon}</span>
                 <span className="font-mono text-xs text-faint">{String(s.n).padStart(2, '0')}</span>

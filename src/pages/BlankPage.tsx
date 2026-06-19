@@ -25,7 +25,7 @@ export default function BlankPage({ page }: { page: BlankPageData }) {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="glass relative overflow-hidden rounded-3xl p-12 text-center md:p-20"
+        className="card relative overflow-hidden rounded-3xl p-12 text-center md:p-20"
       >
         <div className="glow-blob animate-float-slow top-[-60%] left-[25%] h-[30vmax] w-[30vmax] bg-coral/10" />
 

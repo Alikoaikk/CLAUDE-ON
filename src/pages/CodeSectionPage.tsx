@@ -73,7 +73,7 @@ function SectionNav({ slug }: { slug: string }) {
       {prev ? (
         <Link
           to={`/claude-code/${prev.slug}`}
-          className="group glass flex items-center gap-4 rounded-2xl p-5 transition-colors duration-300 hover:border-coral/40"
+          className="group card card-hover flex items-center gap-4 rounded-2xl p-5"
         >
           <ArrowLeft size={18} className="shrink-0 text-faint transition-all group-hover:-translate-x-0.5 group-hover:text-coral" />
           <span className="min-w-0">
@@ -89,7 +89,7 @@ function SectionNav({ slug }: { slug: string }) {
       {next && (
         <Link
           to={`/claude-code/${next.slug}`}
-          className="group glass flex items-center gap-4 rounded-2xl p-5 text-right transition-colors duration-300 hover:border-coral/40 sm:justify-end"
+          className="group card card-hover flex items-center gap-4 rounded-2xl p-5 text-right sm:justify-end"
         >
           <span className="min-w-0">
             <span className="block font-mono text-[10px] tracking-[0.25em] text-faint uppercase">Next</span>
