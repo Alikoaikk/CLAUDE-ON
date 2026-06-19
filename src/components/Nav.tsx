@@ -36,40 +36,38 @@ export default function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <motion.div
-        animate={{
-          backgroundColor: scrolled ? 'rgba(12,10,9,0.72)' : 'rgba(12,10,9,0)',
-          borderColor: scrolled ? 'rgba(245,235,220,0.1)' : 'rgba(245,235,220,0)',
-        }}
-        transition={{ duration: 0.3 }}
-        className="border-b backdrop-blur-xl"
-      >
-        <nav className="mx-auto flex max-w-7xl items-center gap-6 px-5 py-3.5 md:px-8">
+        style={{ scaleX: progress }}
+        className="h-[2px] origin-left bg-gradient-to-r from-coral to-peach"
+      />
+      <div className="flex justify-center px-4">
+        <motion.nav
+          animate={{ marginTop: scrolled ? 10 : 20, scale: scrolled ? 0.97 : 1 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 26 }}
+          className="glass flex items-center gap-1 rounded-full py-2 pr-2 pl-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)]"
+        >
           <button
             type="button"
             onClick={() => scrollToTarget(0)}
-            className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-ink"
+            className="mr-3 font-display text-lg font-semibold tracking-tight text-ink"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-coral to-peach text-sm font-bold text-bg">
-              C
-            </span>
             Claude<span className="text-coral">-ON</span>
           </button>
 
-          <ul className="ml-2 hidden items-center gap-1 md:flex">
+          <ul className="hidden items-center gap-1 md:flex">
             {navLinks.map(({ id, label }) => (
               <li key={id} className="relative">
                 <button
                   type="button"
                   onClick={() => scrollToTarget(`#${id}`)}
-                  className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                  className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
                     active === id ? 'text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >
                   {active === id && (
                     <motion.span
                       layoutId="nav-pill"
-                      transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-                      className="absolute inset-0 rounded-lg bg-white/[0.06] ring-1 ring-coral/25"
+                      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                      className="absolute inset-0 rounded-full bg-white/[0.07] ring-1 ring-coral/30"
                     />
                   )}
                   <span className="relative">{label}</span>
@@ -82,16 +80,12 @@ export default function Nav() {
             href={NOTION_PAGE_URL}
             target="_blank"
             rel="noreferrer"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-coral to-peach px-4 py-2 text-sm font-semibold text-bg shadow-[0_6px_20px_rgba(217,119,87,0.3)] transition-shadow hover:shadow-[0_8px_28px_rgba(217,119,87,0.45)]"
+            className="ml-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-coral to-peach px-4 py-2 text-sm font-semibold text-bg transition-transform hover:scale-105"
           >
-            Open in Notion <ArrowUpRight size={15} />
+            Notion <ArrowUpRight size={15} />
           </a>
-        </nav>
-        <motion.div
-          style={{ scaleX: progress }}
-          className="h-px origin-left bg-gradient-to-r from-coral to-peach"
-        />
-      </motion.div>
+        </motion.nav>
+      </div>
     </header>
   )
 }

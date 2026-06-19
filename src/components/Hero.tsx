@@ -1,10 +1,9 @@
 import { useLayoutEffect, useRef, lazy, Suspense } from 'react'
 import { motion } from 'motion/react'
-import { ArrowRight } from 'lucide-react'
 import gsap from 'gsap'
 import SplitType from 'split-type'
-import { hero, navLinks } from '../data/content'
-import { prefersReducedMotion, scrollToTarget } from '../hooks/useLenis'
+import { hero } from '../data/content'
+import { prefersReducedMotion } from '../hooks/useLenis'
 
 const HeroOrb = lazy(() => import('./HeroOrb'))
 
@@ -97,45 +96,6 @@ export default function Hero() {
           {hero.intro}
         </motion.p>
 
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.25, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto mt-7 max-w-xl text-sm leading-relaxed text-faint"
-        >
-          A friendly field guide to the Claude family — scroll to explore top to bottom, or jump
-          straight to a topic.
-        </motion.p>
-
-        {/* primary CTA + quick-jump chips */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.4, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-9 flex flex-col items-center gap-5"
-        >
-          <button
-            type="button"
-            onClick={() => scrollToTarget('#products')}
-            className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-coral to-peach px-6 py-3 text-sm font-semibold text-bg shadow-[0_10px_30px_rgba(217,119,87,0.35)] transition-shadow hover:shadow-[0_14px_40px_rgba(217,119,87,0.5)]"
-          >
-            Start the guide
-            <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
-          </button>
-
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {navLinks.slice(1).map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => scrollToTarget(`#${id}`)}
-                className="rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-coral/40 hover:text-ink"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </motion.div>
       </div>
 
       {/* scroll cue */}
