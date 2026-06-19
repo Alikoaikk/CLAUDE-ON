@@ -3,7 +3,7 @@ import { useParams, Navigate, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, List as ListIcon } from 'lucide-react'
 import SubpageLayout from '../components/SubpageLayout'
 import NotionBlocks, { headingList } from '../components/NotionBlocks'
-import InstallationInitPage, { installInitToc } from '../components/InstallationInitPage'
+import InstallationInitPage from '../components/InstallationInitPage'
 import BlankPage from './BlankPage'
 import { codeSectionBySlug, codeSections, claudeCode } from '../data/subpages'
 import { scrollToTarget } from '../hooks/useLenis'
@@ -135,10 +135,10 @@ export default function CodeSectionPage() {
     )
   }
 
-  // The Installation & Init page is curated in code for a clean, non-redundant
-  // flow; every other section renders straight from synced Notion content.
+  // The Installation & Init page is curated in code as a short, simple
+  // walkthrough (no TOC); every other section renders from synced Notion content.
   const isInstall = section.slug === 'installation-init'
-  const toc = isInstall ? installInitToc : headingList(section.blocks)
+  const toc = isInstall ? [] : headingList(section.blocks)
 
   return (
     <SubpageLayout
