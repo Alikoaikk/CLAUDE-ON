@@ -1,5 +1,4 @@
-import { ArrowUp, ArrowUpRight } from 'lucide-react'
-import { NOTION_PAGE_URL } from '../data/content'
+import { ArrowUp } from 'lucide-react'
 import { scrollToTarget } from '../hooks/useLenis'
 
 export default function Footer() {
@@ -20,17 +19,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 pb-12 md:flex-row">
-        <p className="text-sm text-faint">
-          Built from the{' '}
-          <a
-            href={NOTION_PAGE_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-muted underline decoration-coral/50 underline-offset-4 transition-colors hover:text-coral"
-          >
-            Claude-ON Notion page <ArrowUpRight size={13} />
-          </a>
-        </p>
+        <p className="text-sm text-faint">Claude-ON</p>
         <p className="font-mono text-xs tracking-widest text-faint">🗓️ LAST UPDATED — JUNE 2026</p>
         <button
           type="button"

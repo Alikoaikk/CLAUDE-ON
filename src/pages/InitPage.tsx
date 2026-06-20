@@ -39,7 +39,7 @@ export default function InitPage() {
 
         <Reveal delay={0.05}>
           <div className="card mt-10 rounded-3xl p-6 md:p-8">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-coral to-peach text-bg shadow-[0_6px_18px_rgba(217,119,87,0.4)]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-coral text-bg shadow-[0_6px_18px_rgba(217,119,87,0.4)]">
               <Rocket size={20} />
             </span>
             <h2 className="mt-5 font-display text-2xl font-medium text-ink md:text-3xl">

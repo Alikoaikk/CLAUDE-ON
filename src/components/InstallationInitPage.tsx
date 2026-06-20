@@ -47,7 +47,11 @@ export default function InstallationInitPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <Reveal>
-        <p className="text-lg leading-relaxed text-muted">
+        <ModuleProgressCard moduleId="installation-init" showLink />
+      </Reveal>
+
+      <Reveal delay={0.04}>
+        <p className="mt-8 text-lg leading-relaxed text-muted">
           Claude Code lives in your terminal. Here's how to install it and point it at your first
           project — about three minutes, no setup headaches.
         </p>
@@ -60,23 +64,17 @@ export default function InstallationInitPage() {
         </div>
       </Reveal>
 
-      <Reveal delay={0.04}>
-        <div className="mt-6">
-          <ModuleProgressCard moduleId="installation-init" showLink />
-        </div>
-      </Reveal>
-
       <ol className="mt-10 space-y-5">
         {STEPS.map((step, i) => (
           <Reveal key={step.title} delay={i === 0 ? 0 : 0.05}>
             <li className="flex gap-5">
               {/* number + connecting line */}
               <div className="flex flex-col items-center">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-coral to-peach font-display text-lg font-semibold text-bg shadow-[0_6px_18px_rgba(217,119,87,0.4)]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-coral font-display text-lg font-semibold text-bg shadow-[0_6px_18px_rgba(217,119,87,0.4)]">
                   {i + 1}
                 </span>
                 {i < STEPS.length - 1 && (
-                  <span className="mt-2 w-px flex-1 bg-gradient-to-b from-coral/40 to-transparent" />
+                  <span className="mt-2 w-px flex-1 bg-coral/40" />
                 )}
               </div>
 

@@ -221,7 +221,7 @@ export default function EcosystemMap() {
                   <motion.span
                     layoutId="eco-toggle"
                     transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                    className="absolute inset-0 rounded-full bg-gradient-to-r from-coral to-peach"
+                    className="absolute inset-0 rounded-full bg-coral"
                   />
                 )}
                 <span className="relative">{v}</span>
@@ -244,7 +244,7 @@ export default function EcosystemMap() {
               >
                 <svg
                   viewBox="0 0 1000 700"
-                  className="mx-auto block h-auto w-full min-w-[720px] max-w-5xl p-4 md:p-8"
+                  className="mx-auto block h-auto w-full min-w-[560px] max-w-3xl p-4 md:p-8"
                   role="img"
                   aria-label="Diagram of how Claude products connect: Claude API powers Claude.ai, Claude Code and Claude Mythos; Claude.ai leads to Claude Design which hands off to Claude Code to build the code; Claude.ai also powers Claude in Chrome, Excel, PowerPoint and Cowork."
                 >

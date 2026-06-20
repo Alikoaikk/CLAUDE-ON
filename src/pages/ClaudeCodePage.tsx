@@ -239,7 +239,7 @@ export default function ClaudeCodePage() {
                 whileInView={{ width: `${pct}%` }}
                 viewport={{ once: true }}
                 transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full rounded-full bg-gradient-to-r from-coral to-peach"
+                className="h-full rounded-full bg-coral"
               />
             </div>
           </div>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'motion/react'
-import { ArrowLeft, ArrowUpRight, UserRound } from 'lucide-react'
+import { ArrowLeft, UserRound } from 'lucide-react'
 import StatusPill from './ui/StatusPill'
 import type { SectionStatus } from '../data/subpages'
 import { scrollToTarget } from '../hooks/useLenis'
@@ -31,7 +31,6 @@ export default function SubpageLayout({
   title,
   subtitle,
   status,
-  notionUrl,
   crumbs,
   children,
   wide = false,
@@ -52,7 +51,7 @@ export default function SubpageLayout({
       <header className="fixed inset-x-0 top-0 z-50">
         <motion.div
           style={{ scaleX: progress }}
-          className="h-[2px] origin-left bg-gradient-to-r from-coral to-peach"
+          className="h-[2px] origin-left bg-coral"
         />
         <div className="flex justify-center px-4">
           <nav className="glass mt-4 flex w-full max-w-4xl items-center gap-2 rounded-full px-3 py-2 shadow-[0_8px_40px_rgba(0,0,0,0.45)]">
@@ -75,17 +74,9 @@ export default function SubpageLayout({
               ))}
               <span className="truncate text-muted">{title}</span>
             </div>
-            <a
-              href={notionUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-coral transition-colors hover:bg-coral/10"
-            >
-              Notion <ArrowUpRight size={13} />
-            </a>
             <Link
               to={user ? '/profile' : '/login'}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-white/[0.05] hover:text-ink"
+              className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-white/[0.05] hover:text-ink"
             >
               {user ? 'Profile' : 'Login'} <UserRound size={13} />
             </Link>
@@ -131,18 +122,7 @@ export default function SubpageLayout({
       <main className={`relative mx-auto ${container} px-6 pb-32`}>{children}</main>
 
       <footer className="border-t border-line">
-        <div className={`mx-auto flex ${container} items-center justify-between px-6 py-10`}>
-          <p className="text-sm text-faint">
-            Mirrored from{' '}
-            <a
-              href={notionUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-muted underline decoration-coral/50 underline-offset-4 transition-colors hover:text-coral"
-            >
-              this Notion page
-            </a>
-          </p>
+        <div className={`mx-auto flex ${container} items-center justify-end px-6 py-10`}>
           <button
             type="button"
             onClick={() => scrollToTarget(0)}

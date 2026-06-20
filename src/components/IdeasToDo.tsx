@@ -77,11 +77,9 @@ export default function IdeasToDo() {
                 <p className="mt-4 text-muted">
                   - {ideas.callout.vibe}{' '}
                   <motion.span
-                    initial={{ backgroundSize: '0% 2px' }}
-                    whileInView={{ backgroundSize: '100% 2px' }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.5, duration: 0.8, ease: 'easeOut' }}
-                    className="font-mono font-semibold text-red-400 [background:linear-gradient(currentColor,currentColor)_no-repeat_left_60%]"
+                    className="font-mono font-semibold text-red-400 underline decoration-2 underline-offset-4"
                   >
                     {ideas.callout.vibeRed}
                   </motion.span>

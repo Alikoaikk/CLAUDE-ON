@@ -99,7 +99,7 @@ function StepCard({ b, n }: { b: NBlock; n: number }) {
   return (
     <div className="card min-w-0 rounded-3xl p-6">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-coral to-peach font-mono text-sm font-semibold text-bg shadow-[0_4px_14px_rgba(217,119,87,0.35)]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-coral font-mono text-sm font-semibold text-bg shadow-[0_4px_14px_rgba(217,119,87,0.35)]">
           {n}
         </span>
         {b.icon && <span className="text-xl leading-none">{b.icon}</span>}
@@ -136,7 +136,7 @@ function Block({ b, id }: { b: NBlock; id?: string }): ReactNode {
         <div id={id} className="scroll-mt-28 pt-8">
           <div className="flex items-center gap-3">
             <span className="h-2 w-2 rounded-full bg-coral shadow-[0_0_12px_rgba(217,119,87,0.7)]" />
-            <span className="h-px flex-1 bg-gradient-to-r from-coral/50 to-transparent" />
+            <span className="h-px flex-1 bg-coral/40" />
           </div>
           <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight text-ink md:text-5xl">
             <InlineMd text={cleanHeading(b.text ?? '')} />
@@ -149,7 +149,7 @@ function Block({ b, id }: { b: NBlock; id?: string }): ReactNode {
           <h3 className="font-display text-2xl font-medium tracking-tight text-ink md:text-3xl">
             <InlineMd text={cleanHeading(b.text ?? '')} />
           </h3>
-          <span className="mt-3 block h-px w-20 bg-gradient-to-r from-coral to-transparent" />
+          <span className="mt-3 block h-px w-20 bg-coral/40" />
         </div>
       )
     case 'heading_3':
@@ -242,7 +242,7 @@ function Block({ b, id }: { b: NBlock; id?: string }): ReactNode {
         </figure>
       )
     case 'divider':
-      return <hr className="border-0 bg-gradient-to-r from-coral/40 via-line to-transparent" style={{ height: 1 }} />
+      return <hr className="border-0 bg-coral/30" style={{ height: 1 }} />
     default:
       return null
   }

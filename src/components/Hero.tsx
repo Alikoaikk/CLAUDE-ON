@@ -59,15 +59,6 @@ export default function Hero() {
       </Suspense>
 
       <div className="hero-content relative z-10 mx-auto max-w-5xl px-6 text-center">
-        <motion.p
-          initial={{ opacity: 0, y: -16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.7, ease: 'easeOut' }}
-          className="glass mb-8 inline-flex rounded-full px-5 py-2 font-mono text-xs tracking-widest text-muted"
-        >
-          {hero.lastUpdated}
-        </motion.p>
-
         <h1
           ref={titleRef}
           className="font-display text-[clamp(4rem,14vw,11rem)] leading-[0.95] font-semibold tracking-tight opacity-0 [&_.char]:inline-block"
@@ -106,7 +97,7 @@ export default function Hero() {
         className="absolute bottom-10 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3"
       >
         <span className="font-mono text-[10px] tracking-[0.4em] text-faint uppercase">scroll</span>
-        <span className="animate-scroll-cue block h-12 w-px bg-gradient-to-b from-coral to-transparent" />
+        <span className="animate-scroll-cue block h-12 w-px bg-coral/40" />
       </motion.div>
     </div>
   )

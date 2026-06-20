@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'motion/react'
-import { navLinks, NOTION_PAGE_URL } from '../data/content'
+import { navLinks } from '../data/content'
 import { scrollToTarget } from '../hooks/useLenis'
-import { ArrowUpRight, UserRound } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { useProgress } from '../context/ProgressContext'
 
 export default function Nav() {
@@ -40,7 +40,7 @@ export default function Nav() {
     <header className="fixed inset-x-0 top-0 z-50">
       <motion.div
         style={{ scaleX: progress }}
-        className="h-[2px] origin-left bg-gradient-to-r from-coral to-peach"
+        className="h-[2px] origin-left bg-coral"
       />
       <div className="flex justify-center px-4">
         <motion.nav
@@ -79,17 +79,9 @@ export default function Nav() {
             ))}
           </ul>
 
-          <a
-            href={NOTION_PAGE_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="ml-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-coral to-peach px-4 py-2 text-sm font-semibold text-bg transition-transform hover:scale-105"
-          >
-            Notion <ArrowUpRight size={15} />
-          </a>
           <Link
             to={user ? '/profile' : '/login'}
-            className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold text-muted transition-colors hover:border-coral/40 hover:text-ink"
+            className="ml-3 inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold text-muted transition-colors hover:border-coral/40 hover:text-ink"
           >
             {user ? 'Profile' : 'Login'} <UserRound size={15} />
           </Link>

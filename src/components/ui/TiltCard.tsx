@@ -35,11 +35,11 @@ export default function TiltCard({ children, className = '' }: TiltCardProps) {
       onMouseLeave={onLeave}
       className={`group relative ${className}`}
     >
+      {children}
       <motion.div
         style={{ background: glow }}
-        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 z-10 rounded-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       />
-      {children}
     </motion.div>
   )
 }

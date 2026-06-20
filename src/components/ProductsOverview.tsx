@@ -5,7 +5,7 @@ import Reveal from './ui/Reveal'
 export default function ProductsOverview() {
   return (
     <Reveal className="h-full">
-      <div className="card h-full rounded-3xl p-6 md:p-8">
+      <div className="card h-full rounded-3xl p-5 md:p-6">
         <h3 className="mb-6 flex items-center gap-3 font-display text-2xl font-medium text-ink">
           <span className="h-2 w-2 rounded-full bg-coral" /> Claude Products Overview
         </h3>

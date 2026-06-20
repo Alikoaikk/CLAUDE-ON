@@ -52,7 +52,7 @@ function SubHeading({ icon, children }: { icon?: string; children: React.ReactNo
         {icon && <span>{icon}</span>}
         {children}
       </h2>
-      <span className="mt-4 block h-px w-24 bg-gradient-to-r from-coral to-transparent" />
+      <span className="mt-4 block h-px w-24 bg-coral/40" />
     </Reveal>
   )
 }

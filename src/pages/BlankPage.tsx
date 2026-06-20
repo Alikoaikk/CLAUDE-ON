@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { ArrowUpRight, FileText } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import SubpageLayout from '../components/SubpageLayout'
 import type { BlankPage as BlankPageData } from '../data/subpages'
 
@@ -44,15 +44,6 @@ export default function BlankPage({ page }: { page: BlankPageData }) {
           The "{page.title}" page exists in the knowledge base but its notes haven't been written
           yet. Once the Notion page gets content, it can be mirrored here.
         </p>
-
-        <a
-          href={page.notionUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="relative mt-9 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-coral to-peach px-6 py-3 text-sm font-semibold text-bg transition-transform hover:scale-105"
-        >
-          Write it in Notion <ArrowUpRight size={16} />
-        </a>
       </motion.div>
     </SubpageLayout>
   )
