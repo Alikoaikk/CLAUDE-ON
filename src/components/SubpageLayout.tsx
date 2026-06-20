@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'motion/react'
-import { ArrowLeft, UserRound } from 'lucide-react'
+import { ArrowLeft, UserRound, Sun, Moon } from 'lucide-react'
 import StatusPill from './ui/StatusPill'
 import type { SectionStatus } from '../data/subpages'
 import { scrollToTarget } from '../hooks/useLenis'
 import { ArrowUp } from 'lucide-react'
 import { useProgress } from '../context/ProgressContext'
+import { useTheme } from '../context/ThemeProvider'
 
 interface Crumb {
   label: string
@@ -36,6 +37,7 @@ export default function SubpageLayout({
   wide = false,
 }: SubpageLayoutProps) {
   const { user } = useProgress()
+  const { theme, toggleTheme } = useTheme()
   const container = wide ? 'max-w-7xl' : 'max-w-5xl'
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 })
@@ -54,10 +56,10 @@ export default function SubpageLayout({
           className="h-[2px] origin-left bg-coral"
         />
         <div className="flex justify-center px-4">
-          <nav className="glass mt-4 flex w-full max-w-4xl items-center gap-2 rounded-full px-3 py-2 shadow-[0_8px_40px_rgba(0,0,0,0.45)]">
+          <nav className="glass mt-4 flex w-full max-w-4xl items-center gap-2 rounded-full px-3 py-2 shadow-[var(--shadow-float)]">
             <Link
               to={crumbs[crumbs.length - 1].to}
-              className="group flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-white/[0.05] hover:text-ink"
+              className="group flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-tint-2 hover:text-ink"
             >
               <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-0.5" />
               Back
@@ -74,9 +76,18 @@ export default function SubpageLayout({
               ))}
               <span className="truncate text-muted">{title}</span>
             </div>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="ml-auto inline-flex shrink-0 items-center justify-center rounded-full p-1.5 text-muted transition-colors hover:bg-tint-2 hover:text-ink"
+            >
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
             <Link
               to={user ? '/profile' : '/login'}
-              className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-white/[0.05] hover:text-ink"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-tint-2 hover:text-ink"
             >
               {user ? 'Profile' : 'Login'} <UserRound size={13} />
             </Link>
@@ -84,38 +95,50 @@ export default function SubpageLayout({
         </div>
       </header>
 
-      {/* page header */}
+      {/* page header — horizontal editorial layout, flows straight into content */}
       <div className="relative overflow-hidden">
-        <div className="glow-blob animate-float-slow top-[-40%] left-[-10%] h-[45vmax] w-[45vmax] bg-coral/12" />
-        <div className="glow-blob animate-float-slow right-[-20%] bottom-[-50%] h-[35vmax] w-[35vmax] bg-peach/8 [animation-delay:-7s]" />
-        <div className={`relative mx-auto ${container} px-6 pt-40 pb-16`}>
+        {/* structured backdrop: a quiet vertical wash + a glowing top hairline.
+            no floating blobs. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute inset-0 bg-gradient-to-b from-coral/[0.07] via-transparent to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral/40 to-transparent" />
+        </div>
+        <div className={`relative mx-auto ${container} px-6 pt-36 pb-14`}>
+          {/* eyebrow: breadcrumb path on the left, status pulled up to the right */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 16, delay: 0.15 }}
-            className="text-6xl"
-          >
-            {icon}
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 font-display text-5xl font-semibold tracking-tight text-ink md:text-7xl"
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-center justify-between gap-4"
           >
-            {title}
-            {subtitle && <span className="text-gradient block text-3xl italic md:text-4xl">{subtitle}</span>}
-          </motion.h1>
-          {status && (
+            <span className="truncate font-mono text-[11px] tracking-[0.3em] text-faint uppercase">
+              {crumbs.map((c) => c.label).join(' / ')}
+            </span>
+            {status && <StatusPill status={status} />}
+          </motion.div>
+
+          {/* title row: icon beside the title, not stacked above it */}
+          <div className="mt-8 flex items-center gap-5">
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.35 }}
-              className="mt-6"
+              initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }}
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-coral/25 to-coral/[0.05] text-[2rem] leading-none ring-1 ring-coral/30 shadow-[0_10px_30px_rgba(217,119,87,0.18)] md:h-20 md:w-20 md:text-4xl"
             >
-              <StatusPill status={status} />
+              <span aria-hidden>{icon}</span>
             </motion.div>
-          )}
+            <motion.h1
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="min-w-0 font-display text-4xl font-semibold tracking-tight text-ink md:text-6xl"
+            >
+              {title}
+              {subtitle && (
+                <span className="text-gradient block text-2xl italic md:text-3xl">{subtitle}</span>
+              )}
+            </motion.h1>
+          </div>
         </div>
       </div>
 

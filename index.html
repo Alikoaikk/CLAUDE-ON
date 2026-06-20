@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- theme FOUC guard: resolve theme before first paint -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('claude-on-theme')
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
+          document.documentElement.dataset.theme = theme
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark'
+        }
+      })()
+    </script>
     <meta name="description" content="Claude-ON — a field guide to Anthropic's Claude family: products, use-cases, ecosystem map and learning notes." />
     <title>Claude-ON — The Claude Ecosystem, Mapped</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

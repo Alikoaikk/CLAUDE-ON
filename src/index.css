@@ -1,10 +1,14 @@
 @import 'tailwindcss';
 
 @theme {
-  /* warm, layered dark — a learning-hub palette, not flat black */
-  --color-bg: #0c0a09;
-  --color-surface: #16120e;
-  --color-elevated: #1e1812;
+  /* warm, layered dark — a learning-hub palette, not flat black.
+     Slightly lifted from near-black so the page feels lit, not muddy.
+     These are the DARK defaults; an explicit :root[data-theme='dark']
+     block below mirrors them so the toggle is deterministic, and
+     :root[data-theme='light'] supplies the light palette. */
+  --color-bg: #151210;
+  --color-surface: #211b16;
+  --color-elevated: #2b231c;
   --color-ink: #f6f2ea;
   --color-muted: #beb5a7;
   --color-faint: #8d8376;
@@ -12,6 +16,13 @@
   --color-coral-bright: #f08a5d;
   --color-peach: #e8a87c;
   --color-line: rgba(245, 235, 220, 0.1);
+
+  /* theme-aware surface tints + code color (dark defaults; overridden per theme
+     below). These replace hardcoded bg-white/[x] / text-peach so they don't
+     vanish or lose contrast on the light background. */
+  --color-tint-1: rgba(255, 255, 255, 0.03);
+  --color-tint-2: rgba(255, 255, 255, 0.07);
+  --color-code: #e8a87c;
 
   --font-display: 'Fraunces', 'Georgia', serif;
   --font-sans: 'Inter', system-ui, sans-serif;
@@ -21,6 +32,48 @@
   --radius-xl: 1.1rem;
   --radius-2xl: 1.5rem;
   --radius-3xl: 2rem;
+}
+
+/* explicit dark palette — keeps the toggle deterministic regardless of
+   how the @theme defaults are resolved */
+:root,
+:root[data-theme='dark'] {
+  --color-bg: #151210;
+  --color-surface: #211b16;
+  --color-elevated: #2b231c;
+  --color-ink: #f6f2ea;
+  --color-muted: #beb5a7;
+  --color-faint: #8d8376;
+  --color-line: rgba(245, 235, 220, 0.1);
+  --color-tint-1: rgba(255, 255, 255, 0.03);
+  --color-tint-2: rgba(255, 255, 255, 0.07);
+  --color-code: #e8a87c;
+  --shadow-float: 0 8px 40px rgba(0, 0, 0, 0.45);
+  --shadow-lift: 0 24px 60px -20px rgba(0, 0, 0, 0.55);
+  --node-fill: rgba(255, 255, 255, 0.04);
+  --node-stroke: rgba(255, 255, 255, 0.12);
+  --color-code-bg: rgba(0, 0, 0, 0.45);
+}
+
+/* warm light palette — cream/off-white surfaces, dark warm ink.
+   Coral/peach accents are shared across both themes. */
+:root[data-theme='light'] {
+  --color-bg: #f7f2ea;
+  --color-surface: #fdfaf4;
+  --color-elevated: #ffffff;
+  --color-ink: #2a211b;
+  --color-muted: #6c6056;
+  --color-faint: #9a8e80;
+  --color-line: rgba(60, 42, 28, 0.12);
+  /* dark, warm overlays so tints are visible on cream; readable code color */
+  --color-tint-1: rgba(60, 42, 28, 0.05);
+  --color-tint-2: rgba(60, 42, 28, 0.09);
+  --color-code: #a8491f;
+  --shadow-float: 0 10px 34px rgba(60, 42, 28, 0.13);
+  --shadow-lift: 0 24px 60px -22px rgba(60, 42, 28, 0.16);
+  --node-fill: rgba(60, 42, 28, 0.05);
+  --node-stroke: rgba(60, 42, 28, 0.18);
+  --color-code-bg: #f1e7d8;
 }
 
 html {
@@ -37,12 +90,13 @@ html.lenis body {
 }
 
 body {
-  /* warm ambient wash baked into the base so the whole page feels lit */
+  /* warm ambient wash baked into the base so the whole page feels lit.
+     Tuned a touch brighter to suit the lifted dark palette. */
   background-color: var(--color-bg);
   background-image:
-    radial-gradient(1100px 700px at 12% -5%, rgba(217, 119, 87, 0.1), transparent 60%),
-    radial-gradient(1000px 800px at 100% 8%, rgba(232, 168, 124, 0.07), transparent 55%),
-    radial-gradient(900px 900px at 50% 120%, rgba(217, 119, 87, 0.06), transparent 60%);
+    radial-gradient(1100px 700px at 12% -5%, rgba(217, 119, 87, 0.13), transparent 60%),
+    radial-gradient(1000px 800px at 100% 8%, rgba(232, 168, 124, 0.09), transparent 55%),
+    radial-gradient(900px 900px at 50% 120%, rgba(217, 119, 87, 0.08), transparent 60%);
   background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -58,9 +112,22 @@ a, button, [role='button'], summary, label, select {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 3.2v17.6c0 .45.54.67.85.35l4.86-4.86a.5.5 0 0 1 .35-.15h6.87c.45 0 .67-.54.35-.85L6.35 2.85a.5.5 0 0 0-.85.35Z' fill='%23D97757' stroke='%230B0B0D' stroke-width='1.6'/%3E%3C/svg%3E") 5 3, pointer;
 }
 
+/* light theme: a softer warm wash so the cream base stays bright, not washed-out */
+:root[data-theme='light'] body {
+  background-image:
+    radial-gradient(1100px 700px at 12% -5%, rgba(217, 119, 87, 0.1), transparent 60%),
+    radial-gradient(1000px 800px at 100% 8%, rgba(232, 168, 124, 0.08), transparent 55%),
+    radial-gradient(900px 900px at 50% 120%, rgba(217, 119, 87, 0.06), transparent 60%);
+}
+
 ::selection {
   background: rgba(217, 119, 87, 0.35);
   color: #fff;
+}
+
+:root[data-theme='light'] ::selection {
+  background: rgba(217, 119, 87, 0.28);
+  color: #2a211b;
 }
 
 /* keyboard focus — on-brand coral ring, shown only for tab navigation.
@@ -79,12 +146,12 @@ a, button, [role='button'], summary, label, select {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0c0a09;
+  background: var(--color-bg);
 }
 ::-webkit-scrollbar-thumb {
   background: #d97757;
   border-radius: 8px;
-  border: 2px solid #0c0a09;
+  border: 2px solid var(--color-bg);
 }
 
 /* ----- shared surfaces ----- */
@@ -112,16 +179,88 @@ a, button, [role='button'], summary, label, select {
     0 0 0 1px rgba(217, 119, 87, 0.12);
 }
 
-/* lighter translucent surface kept for the nav / floating chrome */
+/* light theme: soften the baked-in dark drop shadow + white specular inset */
+:root[data-theme='light'] .card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 14px 36px rgba(60, 42, 28, 0.1);
+}
+:root[data-theme='light'] .card-hover:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 18px 48px rgba(60, 42, 28, 0.14),
+    0 0 0 1px rgba(217, 119, 87, 0.18);
+}
+
+/* ----- liquid glass: frosted, floating Apple-style chrome -----
+   high transparency + strong blur/saturate, a specular top hairline,
+   a faint layered sheen, a soft hairline border and drop shadow. */
 .glass {
   position: relative;
-  background: rgba(22, 18, 14, 0.66);
-  border: 1px solid var(--color-line);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  isolation: isolate;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 40%,
+      rgba(22, 18, 14, 0.12) 100%
+    ),
+    rgba(28, 23, 18, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 8px 28px rgba(0, 0, 0, 0.32);
+    /* specular inner highlight along the top edge */
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    /* faint inner base shade for depth */
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    /* soft floating drop shadow */
+    0 10px 30px rgba(0, 0, 0, 0.32),
+    0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* a second, very faint sheen layer riding over the blur for the "liquid" read */
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0) 35%,
+    rgba(255, 255, 255, 0) 70%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+}
+
+/* light theme: keep it legible — brighter milky glass, dark hairline shadow */
+:root[data-theme='light'] .glass {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.7) 0%,
+      rgba(255, 255, 255, 0.4) 45%,
+      rgba(255, 255, 255, 0.3) 100%
+    ),
+    rgba(253, 250, 244, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(60, 42, 28, 0.06),
+    0 10px 30px rgba(60, 42, 28, 0.12),
+    0 2px 8px rgba(60, 42, 28, 0.08);
+}
+:root[data-theme='light'] .glass::after {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 70%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
 }
 
 /* faint dot-grid texture — a quiet "platform" feel under the content */
@@ -135,6 +274,11 @@ a, button, [role='button'], summary, label, select {
   background-size: 30px 30px;
   mask-image: radial-gradient(ellipse 100% 70% at 50% 0%, #000 30%, transparent 80%);
   -webkit-mask-image: radial-gradient(ellipse 100% 70% at 50% 0%, #000 30%, transparent 80%);
+}
+
+/* light theme: dark dots on the cream base */
+:root[data-theme='light'] .dotgrid::before {
+  background-image: radial-gradient(rgba(60, 42, 28, 0.06) 1px, transparent 1px);
 }
 
 .text-gradient {
@@ -153,6 +297,11 @@ a, button, [role='button'], summary, label, select {
   opacity: 0.022;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* static grain — the shifting version tires the eyes on long reads */
+}
+
+/* light theme: dial the dark-noise grain back so it doesn't dirty the cream */
+:root[data-theme='light'] .grain::after {
+  opacity: 0.015;
 }
 
 /* blinking terminal cursor used in the hero */
@@ -240,6 +389,10 @@ a, button, [role='button'], summary, label, select {
 .outline-text {
   -webkit-text-stroke: 1px rgba(237, 234, 228, 0.14);
   color: transparent;
+}
+
+:root[data-theme='light'] .outline-text {
+  -webkit-text-stroke: 1px rgba(42, 33, 27, 0.18);
 }
 
 @media (prefers-reduced-motion: reduce) {

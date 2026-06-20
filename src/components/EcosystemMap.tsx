@@ -100,8 +100,8 @@ function Node({ node, hovered, onHover }: { node: NodeDef; hovered: string | nul
         width={w}
         height={h}
         rx={16}
-        fill={accent || lit ? 'rgba(217,119,87,0.13)' : 'rgba(255,255,255,0.04)'}
-        stroke={accent || lit ? 'rgba(217,119,87,0.6)' : 'rgba(255,255,255,0.12)'}
+        fill={accent || lit ? 'rgba(217,119,87,0.13)' : 'var(--node-fill)'}
+        stroke={accent || lit ? 'rgba(217,119,87,0.6)' : 'var(--node-stroke)'}
         strokeWidth={1.4}
         style={{ transition: 'fill 0.3s ease, stroke 0.3s ease' }}
       />
@@ -109,7 +109,7 @@ function Node({ node, hovered, onHover }: { node: NodeDef; hovered: string | nul
         x={x}
         y={sub ? y - 4 : y + 5}
         textAnchor="middle"
-        fill={accent ? '#e8a87c' : lit ? '#f2efe9' : '#edeae4'}
+        fill={accent ? 'var(--color-coral)' : 'var(--color-ink)'}
         fontSize={17}
         fontWeight={600}
         fontFamily="Inter, sans-serif"
@@ -117,7 +117,7 @@ function Node({ node, hovered, onHover }: { node: NodeDef; hovered: string | nul
         {label}
       </text>
       {sub && (
-        <text x={x} y={y + 17} textAnchor="middle" fill="#b8b2a6" fontSize={12.5} fontFamily="JetBrains Mono, monospace">
+        <text x={x} y={y + 17} textAnchor="middle" fill="var(--color-muted)" fontSize={12.5} fontFamily="JetBrains Mono, monospace">
           {sub}
         </text>
       )}
@@ -293,7 +293,7 @@ export default function EcosystemMap() {
                     className="eco-label"
                     x={70}
                     y={552}
-                    fill="#b8b2a6"
+                    fill="var(--color-muted)"
                     fontSize={14}
                     fontFamily="JetBrains Mono, monospace"
                     letterSpacing="2"
@@ -312,7 +312,7 @@ export default function EcosystemMap() {
                 transition={{ duration: 0.4, ease: 'easeOut' }}
                 className="overflow-x-auto p-6 md:p-10"
               >
-                <pre className="font-mono text-[11px] leading-relaxed text-peach/90 md:text-[13px]">
+                <pre className="font-mono text-[11px] leading-relaxed text-code/90 md:text-[13px]">
                   {ecosystem.ascii}
                 </pre>
               </motion.div>

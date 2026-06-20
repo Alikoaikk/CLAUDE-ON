@@ -61,7 +61,7 @@ function ProgressRing({ percent, size = 156 }: { percent: number; size?: number 
           fill="none"
           stroke="currentColor"
           strokeWidth={stroke}
-          className="text-white/[0.06]"
+          className="text-tint-2"
         />
         <circle
           cx={size / 2}
@@ -102,7 +102,7 @@ function BreakdownBar({ label, percent }: { label: string; percent: number }) {
 function ProgressBar({ percent, className = '' }: { percent: number; className?: string }) {
   return (
     <div
-      className={`h-2 w-full overflow-hidden rounded-full bg-white/[0.06] ${className}`.trim()}
+      className={`h-2 w-full overflow-hidden rounded-full bg-tint-2 ${className}`.trim()}
       role="progressbar"
       aria-valuenow={percent}
       aria-valuemin={0}
@@ -150,7 +150,7 @@ function ModuleCard({ module, states, hasUser, setModuleState }: ModuleCardProps
         />
         <Link
           to={module.path}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-coral transition-colors hover:text-peach"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-coral transition-colors hover:text-code"
         >
           Open module <ArrowUpRight size={15} />
         </Link>

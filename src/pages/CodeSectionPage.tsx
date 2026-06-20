@@ -145,7 +145,6 @@ export default function CodeSectionPage() {
     <SubpageLayout
       icon={section.icon}
       title={isInstall ? 'Installation' : section.name}
-      status={section.status ?? 'Not started'}
       notionUrl={section.notionUrl ?? claudeCode.notionUrl}
       crumbs={crumbs}
       wide={toc.length > 1}

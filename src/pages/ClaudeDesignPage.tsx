@@ -63,7 +63,6 @@ export default function ClaudeDesignPage() {
       icon={d.icon}
       title={d.title}
       subtitle={`— ${d.subtitle}`}
-      status={d.status}
       notionUrl={d.notionUrl}
       crumbs={[{ label: 'Claude-ON', to: '/' }]}
     >

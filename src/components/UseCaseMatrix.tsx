@@ -12,7 +12,7 @@ export default function UseCaseMatrix() {
         <div className="overflow-hidden rounded-xl border border-line">
           <table className="w-full text-left text-[15px] leading-relaxed">
             <thead>
-              <tr className="border-b border-line bg-white/[0.03] font-mono text-[11px] tracking-[0.2em] text-faint uppercase">
+              <tr className="border-b border-line bg-tint-1 font-mono text-[11px] tracking-[0.2em] text-faint uppercase">
                 <th className="px-4 py-3 font-medium">When I want to…</th>
                 <th className="px-4 py-3 font-medium">Use</th>
               </tr>
@@ -30,7 +30,7 @@ export default function UseCaseMatrix() {
                   <td className="px-4 py-3.5 text-muted transition-colors group-hover:text-ink">
                     {u.want}
                   </td>
-                  <td className="px-4 py-3.5 font-medium whitespace-nowrap text-peach">
+                  <td className="px-4 py-3.5 font-medium whitespace-nowrap text-code">
                     <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
                       {u.use}
                     </span>

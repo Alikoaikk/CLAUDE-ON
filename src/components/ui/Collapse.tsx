@@ -15,12 +15,12 @@ export default function Collapse({ title, icon, children, defaultOpen = false, n
   const [open, setOpen] = useState(defaultOpen)
 
   return (
-    <div className={`glass overflow-hidden rounded-2xl ${nested ? 'bg-white/[0.02]' : ''}`}>
+    <div className={`glass overflow-hidden rounded-2xl ${nested ? 'bg-tint-1' : ''}`}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="group flex w-full items-center gap-3 px-6 py-5 text-left transition-colors hover:bg-white/[0.03]"
+        className="group flex w-full items-center gap-3 px-6 py-5 text-left transition-colors hover:bg-tint-1"
       >
         <motion.span
           animate={{ rotate: open ? 90 : 0 }}

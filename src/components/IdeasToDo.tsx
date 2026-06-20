@@ -69,7 +69,7 @@ export default function IdeasToDo() {
           </div>
 
           {/* Agentic transformation callout */}
-          <div className="rounded-2xl border border-line bg-white/[0.03] p-7">
+          <div className="rounded-2xl border border-line bg-tint-1 p-7">
             <div className="flex items-start gap-4">
               <span className="text-2xl">{ideas.callout.icon}</span>
               <div className="w-full">

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { prefersReducedMotion } from '../hooks/useLenis'
+import { useTheme } from '../context/ThemeProvider'
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
@@ -48,6 +49,7 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uCoral;
   uniform vec3 uPeach;
   uniform vec3 uDeep;
+  uniform float uAlphaScale;
   varying float vNoise;
   varying vec3 vNormal2;
 
@@ -55,7 +57,7 @@ const fragmentShader = /* glsl */ `
     float fresnel = pow(1.0 - abs(dot(vNormal2, vec3(0.0, 0.0, 1.0))), 2.0);
     vec3 base = mix(uDeep, uCoral, smoothstep(-0.6, 0.7, vNoise));
     vec3 color = mix(base, uPeach, fresnel * 0.9);
-    float alpha = 0.55 + fresnel * 0.45;
+    float alpha = clamp((0.55 + fresnel * 0.45) * uAlphaScale, 0.0, 1.0);
     gl_FragColor = vec4(color, alpha);
   }
 `
@@ -66,10 +68,15 @@ const fragmentShader = /* glsl */ `
  */
 export default function HeroOrb() {
   const mountRef = useRef<HTMLDivElement>(null)
+  const { theme } = useTheme()
 
   useEffect(() => {
     const mount = mountRef.current
     if (!mount) return
+    // Additive blending glows beautifully on the dark background but washes out
+    // to white on a light one; switch to normal blending + deeper, more opaque
+    // colors so the orb reads as a solid coral sphere in light mode.
+    const light = theme === 'light'
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
@@ -82,9 +89,12 @@ export default function HeroOrb() {
 
     const uniforms = {
       uTime: { value: 0 },
-      uCoral: { value: new THREE.Color('#d97757') },
-      uPeach: { value: new THREE.Color('#e8a87c') },
-      uDeep: { value: new THREE.Color('#3a1d14') },
+      // light mode keeps the whole orb pale + translucent so the dark hero text
+      // stays readable on top of it; dark mode keeps the rich glowing original.
+      uCoral: { value: new THREE.Color(light ? '#eaa078' : '#d97757') },
+      uPeach: { value: new THREE.Color(light ? '#f3d2b6' : '#e8a87c') },
+      uDeep: { value: new THREE.Color(light ? '#e8a481' : '#3a1d14') },
+      uAlphaScale: { value: light ? 0.5 : 1.0 },
     }
 
     const orb = new THREE.Mesh(
@@ -94,7 +104,7 @@ export default function HeroOrb() {
         fragmentShader,
         uniforms,
         transparent: true,
-        blending: THREE.AdditiveBlending,
+        blending: light ? THREE.NormalBlending : THREE.AdditiveBlending,
         depthWrite: false,
       }),
     )
@@ -106,7 +116,7 @@ export default function HeroOrb() {
         color: '#d97757',
         wireframe: true,
         transparent: true,
-        opacity: 0.05,
+        opacity: light ? 0.08 : 0.05,
       }),
     )
 
@@ -194,7 +204,7 @@ export default function HeroOrb() {
       renderer.dispose()
       mount.removeChild(renderer.domElement)
     }
-  }, [])
+  }, [theme])
 
   return <div ref={mountRef} aria-hidden className="absolute inset-0" />
 }

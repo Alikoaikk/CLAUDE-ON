@@ -102,7 +102,7 @@ export default function LoginPage() {
         <motion.div
           layout
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden rounded-3xl border border-line bg-surface p-7 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/[0.04] md:p-9"
+          className="relative overflow-hidden rounded-3xl border border-line bg-surface p-7 shadow-[var(--shadow-lift)] ring-1 ring-tint-1 md:p-9"
         >
           {/* subtle coral top hairline */}
           <div
@@ -342,7 +342,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => switchMode(isSignIn ? 'sign-up' : 'sign-in')}
-                    className="font-medium text-coral transition-colors hover:text-peach"
+                    className="font-medium text-coral transition-colors hover:text-code"
                   >
                     {isSignIn ? 'Sign up' : 'Sign in'}
                   </button>

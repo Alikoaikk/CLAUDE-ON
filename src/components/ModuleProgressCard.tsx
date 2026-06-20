@@ -140,7 +140,7 @@ export default function ModuleProgressCard({
       {showLink && (
         <Link
           to={module.path}
-          className="relative mt-5 inline-flex items-center gap-2 text-sm font-semibold text-coral transition-colors hover:text-peach"
+          className="relative mt-5 inline-flex items-center gap-2 text-sm font-semibold text-coral transition-colors hover:text-code"
         >
           Open module <ArrowRight size={15} />
         </Link>

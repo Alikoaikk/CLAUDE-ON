@@ -18,7 +18,7 @@ export default function CodeBlock({ code, lang = 'bash' }: CodeBlockProps) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-black/50">
+    <div className="overflow-hidden rounded-xl border border-line bg-[var(--color-code-bg)]">
       <div className="flex items-center gap-1.5 border-b border-line px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
@@ -29,12 +29,12 @@ export default function CodeBlock({ code, lang = 'bash' }: CodeBlockProps) {
           onClick={copy}
           whileTap={{ scale: 0.85 }}
           aria-label="Copy command"
-          className="ml-auto rounded-md p-1.5 text-faint transition-colors hover:bg-white/[0.06] hover:text-coral"
+          className="ml-auto rounded-md p-1.5 text-faint transition-colors hover:bg-tint-2 hover:text-coral"
         >
           {copied ? <Check size={14} className="text-green-400" /> : <Copy size={14} />}
         </motion.button>
       </div>
-      <pre className="overflow-x-auto px-4 py-3.5 font-mono text-sm leading-relaxed text-peach">
+      <pre className="overflow-x-auto px-4 py-3.5 font-mono text-sm leading-relaxed text-code">
         <span className="select-none text-faint">$ </span>
         {code}
       </pre>

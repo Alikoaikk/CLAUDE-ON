@@ -55,7 +55,7 @@ export default function InstallationInitPage() {
           Claude Code lives in your terminal. Here's how to install it and point it at your first
           project — about three minutes, no setup headaches.
         </p>
-        <div className="mt-5 flex items-start gap-3 rounded-xl border border-line bg-white/[0.02] px-5 py-4 text-sm leading-relaxed text-muted">
+        <div className="mt-5 flex items-start gap-3 rounded-xl border border-line bg-tint-1 px-5 py-4 text-sm leading-relaxed text-muted">
           <Terminal size={16} className="mt-0.5 shrink-0 text-coral" />
           <span>
             You'll need a <span className="text-ink">terminal</span> and a{' '}
@@ -117,7 +117,7 @@ export default function InstallationInitPage() {
             </h3>
             <p className="mt-1.5 leading-relaxed text-muted">
               Claude Code is installed. Next, run{' '}
-              <code className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[0.85em] text-peach">
+              <code className="rounded bg-tint-2 px-1.5 py-0.5 font-mono text-[0.85em] text-code">
                 /init
               </code>{' '}
               so it learns how your project works.

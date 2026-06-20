@@ -23,9 +23,15 @@ export default function Home() {
           title="Claude, everywhere you work"
           lead="Claude shows up as many different tools — a chat app, a terminal, a browser helper, and more. Here's the whole lineup on the left, and a quick “which one do I use for…” guide on the right."
         >
-          <div className="mt-14 grid grid-cols-1 items-stretch gap-8 xl:grid-cols-2">
-            <ProductsOverview />
-            <UseCaseMatrix />
+          {/* Widen these two tables beyond the section's max-w-7xl column.
+              The parent Section is centered at max-w-7xl (80rem); this breaks
+              out to a wider centered band on large screens via 50vw centering,
+              clamped so it never exceeds the viewport (no horizontal overflow). */}
+          <div className="mt-14 mx-auto w-full max-w-[88rem] 2xl:w-[min(96rem,calc(100vw-3rem))] 2xl:max-w-none 2xl:relative 2xl:left-1/2 2xl:-translate-x-1/2">
+            <div className="grid grid-cols-1 items-stretch gap-8 xl:grid-cols-2">
+              <ProductsOverview />
+              <UseCaseMatrix />
+            </div>
           </div>
         </Section>
 

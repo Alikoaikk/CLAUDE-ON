@@ -205,7 +205,7 @@ function Block({ b, id }: { b: NBlock; id?: string }): ReactNode {
                   key={ri}
                   className={
                     ri === 0
-                      ? 'border-b border-line bg-white/[0.03] font-mono text-[11px] tracking-[0.2em] text-faint uppercase'
+                      ? 'border-b border-line bg-tint-1 font-mono text-[11px] tracking-[0.2em] text-faint uppercase'
                       : 'border-b border-line/60 transition-colors last:border-0 hover:bg-coral/[0.06]'
                   }
                 >
@@ -227,7 +227,7 @@ function Block({ b, id }: { b: NBlock; id?: string }): ReactNode {
           href={b.url}
           target="_blank"
           rel="noreferrer"
-          className="group flex items-center gap-3 rounded-xl border border-line bg-white/[0.02] px-5 py-4 transition-all duration-300 hover:translate-x-1 hover:border-coral/35 hover:bg-coral/[0.05]"
+          className="group flex items-center gap-3 rounded-xl border border-line bg-tint-1 px-5 py-4 transition-all duration-300 hover:translate-x-1 hover:border-coral/35 hover:bg-coral/[0.05]"
         >
           <span className="font-medium text-ink">
             {b.text || (b.url ? new URL(b.url).hostname.replace(/^www\./, '') : 'Link')}

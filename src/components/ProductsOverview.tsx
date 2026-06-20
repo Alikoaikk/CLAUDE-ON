@@ -12,7 +12,7 @@ export default function ProductsOverview() {
         <div className="overflow-hidden rounded-xl border border-line">
           <table className="w-full text-left text-[15px] leading-relaxed">
             <thead>
-              <tr className="border-b border-line bg-white/[0.03] font-mono text-[11px] tracking-[0.2em] text-faint uppercase">
+              <tr className="border-b border-line bg-tint-1 font-mono text-[11px] tracking-[0.2em] text-faint uppercase">
                 <th className="px-4 py-3 font-medium">#</th>
                 <th className="px-4 py-3 font-medium">Page Title</th>
                 <th className="px-4 py-3 font-medium">Where</th>

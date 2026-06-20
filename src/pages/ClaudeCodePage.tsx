@@ -1,6 +1,17 @@
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowRight, Check, Circle, Terminal } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import {
+  ArrowRight,
+  Check,
+  Circle,
+  Terminal,
+  FolderSearch,
+  FilePen,
+  TerminalSquare,
+  Bug,
+  Sparkles,
+} from 'lucide-react'
 import { useProgress } from '../context/ProgressContext'
 import SubpageLayout from '../components/SubpageLayout'
 import Reveal from '../components/ui/Reveal'
@@ -9,9 +20,22 @@ import { progressStateToPercent, type ProgressState } from '../data/claudeCodePr
 
 const STATUS_PILL: Record<ProgressState, string> = {
   Done: 'bg-coral/15 text-coral border border-coral/30',
-  'In progress': 'bg-peach/15 text-peach border border-peach/30',
+  'In progress': 'bg-peach/15 text-code border border-peach/30',
   'Not started': 'bg-elevated text-faint border border-line',
 }
+
+/* Visual icons for the "what it can do" feature tiles. Matched loosely by
+   keyword so a Notion copy edit can't break the mapping — anything unmatched
+   falls back to a generic spark. */
+const CAPABILITY_ICONS: { test: RegExp; icon: LucideIcon }[] = [
+  { test: /read|codebase|context/i, icon: FolderSearch },
+  { test: /write|edit|file/i, icon: FilePen },
+  { test: /run|command|terminal/i, icon: TerminalSquare },
+  { test: /fix|bug|debug/i, icon: Bug },
+  { test: /build|feature|help/i, icon: Sparkles },
+]
+const capabilityIcon = (cap: string): LucideIcon =>
+  CAPABILITY_ICONS.find((c) => c.test.test(cap))?.icon ?? Sparkles
 
 /* The curriculum, grouped into a guided learning path. Sections are matched by
    slug. The throwaway "Test page" is hidden. */
@@ -106,12 +130,17 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
       className="card card-hover group flex cursor-pointer flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-5"
     >
       <span
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl font-display text-lg font-semibold tabular-nums ring-1 ${
-          progressStateToPercent(state) ? 'bg-coral/12 text-coral ring-coral/30' : 'bg-elevated text-faint ring-line'
+        aria-hidden
+        className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-display text-3xl font-bold tabular-nums leading-none ring-1 transition-colors ${
+          progressStateToPercent(state)
+            ? 'bg-coral/15 text-coral ring-coral/45 shadow-[0_0_0_1px_rgba(217,119,87,0.15),0_6px_20px_-6px_rgba(217,119,87,0.5)]'
+            : 'bg-elevated text-ink ring-line group-hover:ring-coral/40 group-hover:text-coral'
         }`}
       >
+        <span className="font-mono text-xs font-semibold tracking-tight text-faint">#</span>
         {String(lesson.num).padStart(2, '0')}
       </span>
+      <span className="sr-only">Section {lesson.num}.</span>
       <span className="hidden text-2xl sm:block" aria-hidden>
         {lesson.icon}
       </span>
@@ -156,62 +185,97 @@ export default function ClaudeCodePage() {
     <SubpageLayout
       icon={claudeCode.icon}
       title={claudeCode.title}
-      status={claudeCode.status}
       notionUrl={claudeCode.notionUrl}
       crumbs={[{ label: 'Claude-ON', to: '/' }]}
     >
-      {/* ---------------- intro ---------------- */}
+      {/* ---------------- hero ---------------- */}
       <Reveal>
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 font-mono text-xs tracking-widest text-coral uppercase">
-              <Terminal size={13} /> the tool
-            </span>
-            <h2 className="mt-5 font-display text-3xl leading-tight font-semibold text-ink md:text-4xl">
-              Your terminal, with Claude living inside it.
-            </h2>
-            <p className="mt-4 max-w-prose text-lg leading-relaxed text-muted">{claudeCode.intro}</p>
-          </div>
-
-          {/* terminal motif */}
-          <div className="card overflow-hidden rounded-2xl">
-            <div className="flex items-center gap-1.5 border-b border-line px-4 py-3">
-              <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-              <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-              <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-              <span className="ml-3 font-mono text-[10px] tracking-widest text-faint uppercase">claude code</span>
-            </div>
-            <div className="space-y-2 p-5 font-mono text-sm leading-relaxed">
-              <p>
-                <span className="text-faint">$ </span>
-                <span className="text-ink">claude</span>
+        <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-elevated/40 px-6 py-10 md:px-12 md:py-14">
+          {/* ambient depth */}
+          <div
+            aria-hidden
+            className="glow-blob animate-float-slow top-[-55%] right-[-15%] h-[34vmax] w-[34vmax] bg-coral/14"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral/40 to-transparent"
+          />
+          <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-coral/30 bg-coral/10 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.25em] text-coral uppercase">
+                <Terminal size={13} /> the tool
+              </span>
+              <h2 className="mt-6 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
+                Your terminal, with{' '}
+                <span className="text-gradient">Claude living inside it.</span>
+              </h2>
+              <p className="mt-5 max-w-prose text-lg leading-relaxed text-muted">
+                {claudeCode.intro}
               </p>
-              <p className="text-coral">● ready — type /help for commands</p>
-              <p className="text-muted">› refactor the auth module to use sessions</p>
-              <p className="text-faint">✦ editing src/auth.ts, lib/session.ts …</p>
             </div>
+
+            {/* terminal mockup */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="card overflow-hidden rounded-2xl shadow-[var(--shadow-lift)]"
+            >
+              <div className="flex items-center gap-1.5 border-b border-line bg-tint-1 px-4 py-3">
+                <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+                <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+                <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+                <span className="ml-3 font-mono text-[10px] tracking-widest text-faint uppercase">
+                  claude code
+                </span>
+              </div>
+              <div className="space-y-2.5 p-5 font-mono text-sm leading-relaxed">
+                <p>
+                  <span className="text-faint">$ </span>
+                  <span className="text-ink">claude</span>
+                </p>
+                <p className="text-coral">● ready — type /help for commands</p>
+                <p className="text-muted">› refactor the auth module to use sessions</p>
+                <p className="text-faint">
+                  ✦ editing src/auth.ts, lib/session.ts …<span className="cursor-blink align-middle" />
+                </p>
+              </div>
+            </motion.div>
           </div>
         </div>
       </Reveal>
 
-      {/* capabilities */}
-      <Reveal className="mt-12">
-        <div className="card rounded-3xl p-7 md:p-9">
-          <p className="font-mono text-xs tracking-[0.3em] text-faint uppercase">what it can do</p>
-          <div className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
-            {claudeCode.capabilities.map((cap) => (
-              <div key={cap} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-coral/15 text-coral">
-                  <Check size={13} strokeWidth={3} />
-                </span>
-                <span className="leading-relaxed text-muted">{cap}</span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 border-t border-line pt-5 text-sm text-faint italic">
-            {claudeCode.capabilitiesOutro}
-          </p>
+      {/* capabilities — feature grid */}
+      <Reveal className="mt-14">
+        <div className="flex items-center gap-3">
+          <p className="font-mono text-xs tracking-[0.3em] text-coral uppercase">what it can do</p>
+          <span className="h-px flex-1 bg-line" />
         </div>
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {claudeCode.capabilities.map((cap, i) => {
+            const Icon = capabilityIcon(cap)
+            return (
+              <motion.div
+                key={cap}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                className="card card-hover group flex items-center gap-3 rounded-xl px-3.5 py-2.5"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-coral/12 text-coral ring-1 ring-coral/25 transition-colors group-hover:bg-coral/20">
+                  <Icon size={15} strokeWidth={1.75} />
+                </span>
+                <span className="text-sm leading-snug text-muted">{cap}</span>
+              </motion.div>
+            )
+          })}
+        </div>
+        <p className="mt-5 flex items-center gap-2 text-sm text-faint italic">
+          <Check size={14} strokeWidth={3} className="shrink-0 text-coral" aria-hidden />
+          {claudeCode.capabilitiesOutro}
+        </p>
       </Reveal>
 
       {/* ---------------- learning path ---------------- */}
@@ -233,7 +297,7 @@ export default function ClaudeCodePage() {
               <span>{ready} of {all.length} done</span>
               <span className="text-coral">{pct}%</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+            <div className="h-1.5 overflow-hidden rounded-full bg-tint-2">
               <motion.div
                 initial={{ width: 0 }}
                 whileInView={{ width: `${pct}%` }}

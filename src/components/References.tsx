@@ -18,7 +18,7 @@ export default function References() {
               href={ref.url}
               target="_blank"
               rel="noreferrer"
-              className="group flex items-center gap-3 rounded-xl border border-line bg-white/[0.02] px-5 py-4 transition-all duration-300 hover:translate-x-1 hover:border-coral/35 hover:bg-coral/[0.05]"
+              className="group flex items-center gap-3 rounded-xl border border-line bg-tint-1 px-5 py-4 transition-all duration-300 hover:translate-x-1 hover:border-coral/35 hover:bg-coral/[0.05]"
             >
               <span className="font-mono text-xs text-coral">{String(i + 1).padStart(2, '0')}</span>
               <span className="font-medium text-ink">{ref.label}</span>

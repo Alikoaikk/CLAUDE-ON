@@ -18,7 +18,7 @@ export default function ProgressToggle({
   className?: string
 }) {
   return (
-    <div className={`inline-flex rounded-full border border-line bg-white/[0.03] p-1 ${className}`.trim()}>
+    <div className={`inline-flex rounded-full border border-line bg-tint-1 p-1 ${className}`.trim()}>
       {OPTIONS.map((option) => {
         const active = option.value === value
         return (

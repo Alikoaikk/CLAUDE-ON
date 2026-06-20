@@ -6,7 +6,7 @@ export default function InlineMd({ text }: { text: string }) {
       {parts.map((part, i) => {
         if (part.startsWith('`') && part.endsWith('`')) {
           return (
-            <code key={i} className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs text-peach">
+            <code key={i} className="rounded bg-tint-2 px-1.5 py-0.5 font-mono text-xs text-code">
               {part.slice(1, -1)}
             </code>
           )

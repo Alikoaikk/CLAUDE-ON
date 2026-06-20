@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { navLinks } from '../data/content'
 import { scrollToTarget } from '../hooks/useLenis'
-import { UserRound } from 'lucide-react'
+import { UserRound, Sun, Moon } from 'lucide-react'
 import { useProgress } from '../context/ProgressContext'
+import { useTheme } from '../context/ThemeProvider'
 
 export default function Nav() {
   const { user } = useProgress()
+  const { theme, toggleTheme } = useTheme()
   const [active, setActive] = useState('overview')
   const [scrolled, setScrolled] = useState(false)
   const { scrollYProgress } = useScroll()
@@ -46,7 +48,7 @@ export default function Nav() {
         <motion.nav
           animate={{ marginTop: scrolled ? 10 : 20, scale: scrolled ? 0.97 : 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 26 }}
-          className="glass flex items-center gap-1 rounded-full py-2 pr-2 pl-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)]"
+          className="glass flex items-center gap-1 rounded-full py-2 pr-2 pl-5 shadow-[var(--shadow-float)]"
         >
           <button
             type="button"
@@ -70,7 +72,7 @@ export default function Nav() {
                     <motion.span
                       layoutId="nav-pill"
                       transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                      className="absolute inset-0 rounded-full bg-white/[0.07] ring-1 ring-coral/30"
+                      className="absolute inset-0 rounded-full bg-tint-2 ring-1 ring-coral/30"
                     />
                   )}
                   <span className="relative">{label}</span>
@@ -79,9 +81,19 @@ export default function Nav() {
             ))}
           </ul>
 
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="ml-3 inline-flex items-center justify-center rounded-full border border-line p-2 text-muted transition-colors hover:border-coral/40 hover:text-ink"
+          >
+            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+          </button>
+
           <Link
             to={user ? '/profile' : '/login'}
-            className="ml-3 inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold text-muted transition-colors hover:border-coral/40 hover:text-ink"
+            className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold text-muted transition-colors hover:border-coral/40 hover:text-ink"
           >
             {user ? 'Profile' : 'Login'} <UserRound size={15} />
           </Link>

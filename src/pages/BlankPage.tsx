@@ -17,7 +17,6 @@ export default function BlankPage({ page }: { page: BlankPageData }) {
     <SubpageLayout
       icon={page.icon}
       title={page.title}
-      status={page.status}
       notionUrl={page.notionUrl}
       crumbs={crumbs}
     >
@@ -32,7 +31,7 @@ export default function BlankPage({ page }: { page: BlankPageData }) {
         <motion.div
           animate={{ y: [0, -10, 0] }}
           transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-2xl border border-line bg-white/[0.04]"
+          className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-2xl border border-line bg-tint-1"
         >
           <FileText size={30} className="text-faint" />
         </motion.div>
