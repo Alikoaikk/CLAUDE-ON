@@ -1,19 +1,25 @@
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowRight, Check, Terminal } from 'lucide-react'
+import { ArrowRight, Check, Circle, Terminal } from 'lucide-react'
+import { useProgress } from '../context/ProgressContext'
 import SubpageLayout from '../components/SubpageLayout'
 import Reveal from '../components/ui/Reveal'
-import StatusPill from '../components/ui/StatusPill'
-import { claudeCode, codeSections, type SectionStatus } from '../data/subpages'
+import { claudeCode, codeSections } from '../data/subpages'
+import { progressStateToPercent, type ProgressState } from '../data/claudeCodeProgress'
+
+const STATUS_PILL: Record<ProgressState, string> = {
+  Done: 'bg-coral/15 text-coral border border-coral/30',
+  'In progress': 'bg-peach/15 text-peach border border-peach/30',
+  'Not started': 'bg-elevated text-faint border border-line',
+}
 
 /* The curriculum, grouped into a guided learning path. Sections are matched by
-   slug; the special "__init__" key is a curated, code-managed page that sits
-   right after Installation. The throwaway "Test page" is hidden. */
+   slug. The throwaway "Test page" is hidden. */
 const PHASES: { label: string; hint: string; slugs: string[] }[] = [
   {
     label: 'Start here',
     hint: 'Get Claude Code running, then teach it about your project.',
-    slugs: ['installation-init', '__init__'],
+    slugs: ['installation-init'],
   },
   {
     label: 'Core concepts',
@@ -37,23 +43,12 @@ const OVERRIDES: Record<string, { name?: string; description?: string }> = {
   'installation-init': { name: 'Installation', description: 'Install Claude Code and open it in your project.' },
 }
 
-// The curated init page lives outside the synced sections.
-const INIT_LESSON = {
-  icon: '🚀',
-  name: 'Initialize your project',
-  description: 'Run /init so Claude learns how your codebase works.',
-  status: 'In progress' as SectionStatus,
-  ready: true,
-  to: '/claude-code/init',
-}
-
 interface Lesson {
+  slug: string
   num: number
   icon: string
   name: string
   description: string
-  status: SectionStatus | null
-  ready: boolean
   to: string
 }
 
@@ -64,18 +59,16 @@ function buildPhases() {
   let n = 0
 
   const make = (slug: string): Lesson | null => {
-    if (slug === '__init__') return { num: ++n, ...INIT_LESSON }
     const s = bySlug.get(slug)
     if (!s) return null
     used.add(slug)
     const ov = OVERRIDES[slug]
     return {
+      slug: s.slug,
       num: ++n,
       icon: s.icon,
       name: ov?.name ?? s.name,
       description: ov?.description ?? s.description,
-      status: s.status,
-      ready: s.blocks.length > 0,
       to: `/claude-code/${s.slug}`,
     }
   }
@@ -96,15 +89,25 @@ function buildPhases() {
 }
 
 function LessonRow({ lesson }: { lesson: Lesson }) {
-  const ready = lesson.ready
+  const { states } = useProgress()
+  const navigate = useNavigate()
+  const state = (states[lesson.slug] ?? 'Not started') as ProgressState
   return (
-    <Link
-      to={lesson.to}
-      className="card card-hover group flex items-center gap-4 rounded-2xl p-5 sm:gap-5"
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => navigate(lesson.to)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          navigate(lesson.to)
+        }
+      }}
+      className="card card-hover group flex cursor-pointer flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-5"
     >
       <span
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl font-display text-lg font-semibold tabular-nums ring-1 ${
-          ready ? 'bg-coral/12 text-coral ring-coral/30' : 'bg-elevated text-faint ring-line'
+          progressStateToPercent(state) ? 'bg-coral/12 text-coral ring-coral/30' : 'bg-elevated text-faint ring-line'
         }`}
       >
         {String(lesson.num).padStart(2, '0')}
@@ -118,28 +121,36 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
           {lesson.description}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-4">
-        {ready ? (
-          <span className="hidden items-center gap-1.5 rounded-full bg-coral/12 px-3 py-1 text-xs font-medium text-coral sm:inline-flex">
-            Read
-          </span>
-        ) : (
-          lesson.status && <StatusPill status={lesson.status} />
-        )}
+      <div className="flex shrink-0 items-center gap-3">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${STATUS_PILL[state]}`}
+        >
+          {state === 'Done' ? (
+            <Check size={12} strokeWidth={3} aria-hidden />
+          ) : (
+            <Circle size={9} strokeWidth={0} fill="currentColor" aria-hidden />
+          )}
+          {state}
+        </span>
         <ArrowRight
           size={18}
-          className="text-faint transition-all duration-300 group-hover:translate-x-1 group-hover:text-coral"
+          aria-hidden
+          className="text-faint opacity-0 transition-all group-hover:translate-x-0.5 group-hover:text-coral group-hover:opacity-100"
         />
       </div>
-    </Link>
+    </div>
   )
 }
 
 export default function ClaudeCodePage() {
+  const { states } = useProgress()
   const phases = buildPhases()
   const all = phases.flatMap((p) => p.items)
-  const ready = all.filter((s) => s.ready).length
-  const pct = Math.round((ready / all.length) * 100)
+  const ready = all.filter((s) => (states[s.slug] ?? 'Not started') === 'Done').length
+  const pct = Math.round(
+    all.reduce((sum, lesson) => sum + progressStateToPercent(states[lesson.slug]), 0) /
+      Math.max(all.length, 1),
+  )
 
   return (
     <SubpageLayout
@@ -213,13 +224,13 @@ export default function ClaudeCodePage() {
             </h2>
             <p className="mt-4 max-w-prose leading-relaxed text-muted">
               Follow the path top to bottom, or jump to any lesson. Start with{' '}
-              <span className="text-ink">Installation &amp; Init</span> — it's the only one fully
-              written so far; the rest are on the way.
+              <span className="text-ink">Installation</span> — it's the only one fully written so
+              far; the rest are on the way.
             </p>
           </div>
           <div className="w-full shrink-0 sm:w-56">
             <div className="mb-2 flex items-center justify-between font-mono text-xs text-faint">
-              <span>{ready} of {all.length} ready</span>
+              <span>{ready} of {all.length} done</span>
               <span className="text-coral">{pct}%</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">

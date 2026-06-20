@@ -2,6 +2,7 @@ import { Rocket } from 'lucide-react'
 import SubpageLayout from '../components/SubpageLayout'
 import Reveal from '../components/ui/Reveal'
 import CodeBlock from '../components/ui/CodeBlock'
+import ModuleProgressCard from '../components/ModuleProgressCard'
 import { claudeCode } from '../data/subpages'
 
 const code = (s: string) => (
@@ -28,6 +29,12 @@ export default function InitPage() {
             Once Claude Code is installed, the next step is to introduce it to your project — so it
             understands your code from the very first message.
           </p>
+        </Reveal>
+
+        <Reveal delay={0.04}>
+          <div className="mt-6">
+            <ModuleProgressCard moduleId="init" showLink />
+          </div>
         </Reveal>
 
         <Reveal delay={0.05}>

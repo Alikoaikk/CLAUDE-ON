@@ -11,8 +11,9 @@ export const NOTION_PAGE_URL =
 export const hero = {
   title: 'Claude-ON',
   lastUpdated: gen.hero.lastUpdated,
-  heading: 'What is Claude ?',
-  intro: gen.hero.intro,
+  heading: 'What is Claude-ON?',
+  intro:
+    'Claude-ON is a guided learning platform that teaches you Claude step by step, helping you grow from beginner use to an advanced Claude user.',
 }
 
 export interface Product {

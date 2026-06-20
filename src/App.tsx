@@ -2,12 +2,15 @@ import { useEffect, useRef } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLenis, getLenis } from './hooks/useLenis'
+import { ProgressProvider } from './context/ProgressProvider'
 import Home from './pages/Home'
 import ClaudeCodePage from './pages/ClaudeCodePage'
 import ClaudeDesignPage from './pages/ClaudeDesignPage'
 import DynamicPage from './pages/DynamicPage'
 import CodeSectionPage from './pages/CodeSectionPage'
 import InitPage from './pages/InitPage'
+import LoginPage from './pages/LoginPage'
+import ProfilePage from './pages/ProfilePage'
 
 /**
  * Scroll handling per route change:
@@ -58,22 +61,26 @@ export default function App() {
   useLenis()
 
   return (
-    <BrowserRouter>
-      <ScrollReset />
-      <div className="grain dotgrid relative">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/claude-code" element={<ClaudeCodePage />} />
-          {/* curated "init" starter page (more specific than :slug) */}
-          <Route path="/claude-code/init" element={<InitPage />} />
-          {/* every Claude Code curriculum section, rendered from synced content */}
-          <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
-          <Route path="/claude-design" element={<ClaudeDesignPage />} />
-          {/* any page synced from the "what you need" database */}
-          <Route path="/:slug" element={<DynamicPage />} />
-          <Route path="*" element={<Home />} />
-        </Routes>
-      </div>
-    </BrowserRouter>
+    <ProgressProvider>
+      <BrowserRouter>
+        <ScrollReset />
+        <div className="grain dotgrid relative">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/claude-code" element={<ClaudeCodePage />} />
+            {/* curated "init" starter page (more specific than :slug) */}
+            <Route path="/claude-code/init" element={<InitPage />} />
+            {/* every Claude Code curriculum section, rendered from synced content */}
+            <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
+            <Route path="/claude-design" element={<ClaudeDesignPage />} />
+            {/* any page synced from the "what you need" database */}
+            <Route path="/:slug" element={<DynamicPage />} />
+            <Route path="*" element={<Home />} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </ProgressProvider>
   )
 }

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'motion/react'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, UserRound } from 'lucide-react'
 import StatusPill from './ui/StatusPill'
 import type { SectionStatus } from '../data/subpages'
 import { scrollToTarget } from '../hooks/useLenis'
 import { ArrowUp } from 'lucide-react'
+import { useProgress } from '../context/ProgressContext'
 
 interface Crumb {
   label: string
@@ -35,6 +36,7 @@ export default function SubpageLayout({
   children,
   wide = false,
 }: SubpageLayoutProps) {
+  const { user } = useProgress()
   const container = wide ? 'max-w-7xl' : 'max-w-5xl'
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 })
@@ -81,6 +83,12 @@ export default function SubpageLayout({
             >
               Notion <ArrowUpRight size={13} />
             </a>
+            <Link
+              to={user ? '/profile' : '/login'}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-white/[0.05] hover:text-ink"
+            >
+              {user ? 'Profile' : 'Login'} <UserRound size={13} />
+            </Link>
           </nav>
         </div>
       </header>

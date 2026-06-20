@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, List as ListIcon } from 'lucide-react'
 import SubpageLayout from '../components/SubpageLayout'
 import NotionBlocks, { headingList } from '../components/NotionBlocks'
 import InstallationInitPage from '../components/InstallationInitPage'
+import ModuleProgressCard from '../components/ModuleProgressCard'
 import BlankPage from './BlankPage'
 import { codeSectionBySlug, codeSections, claudeCode } from '../data/subpages'
 import { scrollToTarget } from '../hooks/useLenis'
@@ -151,7 +152,14 @@ export default function CodeSectionPage() {
     >
       <div className={toc.length > 1 ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-16' : ''}>
         <div className="min-w-0">
-          {isInstall ? <InstallationInitPage /> : <NotionBlocks blocks={section.blocks} />}
+          {isInstall ? (
+            <InstallationInitPage />
+          ) : (
+            <div className="space-y-8">
+              <ModuleProgressCard moduleId={section.slug} />
+              <NotionBlocks blocks={section.blocks} />
+            </div>
+          )}
           <SectionNav slug={section.slug} />
         </div>
         {toc.length > 1 && (

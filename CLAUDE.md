@@ -1,0 +1,48 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Claude-ON is a Vite + React 19 + TypeScript single-page app: an animated, guided learning site about Anthropic's Claude family. Its editable copy is mirrored from a Notion page; on top of that it layers a Supabase-backed login + per-module progress tracker.
+
+## Commands
+
+```bash
+npm run dev       # Vite dev server (default port 5173; screenshot scripts target 5180)
+npm run build     # tsc -b (type-check) then vite build → dist/
+npm run lint      # ESLint across the repo
+npm run preview   # serve the production build locally
+npm run sync      # regenerate src/data/generated.json from Notion (needs NOTION_TOKEN)
+make setup        # npm ci
+make up / make down  # start/stop a backgrounded dev server (pid in .make-dev.pid, logs in .make-dev.log)
+```
+
+There is **no test runner** in this repo — verify changes with `npm run lint` and `npm run build`. For visual checks, the `scripts/*.mjs` files drive headless Chrome (via `playwright-core`, `channel: 'chrome'`) against a running dev server and write PNGs into `shots/` (gitignored): `shoot.mjs` (home), `shoot-subpages.mjs`, `hero-check.mjs`, `widecheck.mjs`.
+
+## Environment
+
+Copy `.env.example` to `.env.local`:
+- `NOTION_TOKEN` — for `npm run sync` (server-side only; the sync script also reads it directly from `.env.local`).
+- `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — for auth/progress. If unset, `supabaseReady` is `false` and the app degrades gracefully (no login, progress not persisted) rather than crashing.
+
+## Architecture
+
+**Two content systems, kept apart:**
+
+1. **Notion-synced content (read-only output).** `scripts/sync-notion.mjs` pulls from the Notion page (`MAIN_PAGE_ID`) into `src/data/generated.json`. `.github/workflows/sync-notion.yml` runs it every 30 min and commits only on change, triggering a host redeploy. Each section is parsed independently and **falls back to the previous value on failure**, so a surprising Notion edit can't break the build. Treat `generated.json` as build output — never hand-edit it; change copy in Notion and run `npm run sync`.
+
+2. **Typed adapter layer.** `src/data/content.ts` and `src/data/subpages.ts` wrap `generated.json` with types, routes, and slug normalization. Slug/route maps live here and normalize Notion names so links don't break when labels change — keep them in sync with Notion section names.
+
+**Routing** (`src/App.tsx`) is client-side via `react-router-dom`. Order matters: `/claude-code/init` is registered before `/claude-code/:slug`, and `/:slug` (DynamicPage, for "what you need" database pages) is the catch-all before `*`. `ScrollReset` does custom scroll restoration — top when entering a child, restore position when returning child→parent — and must route through GSAP `ScrollTrigger` (`clearScrollMemory('manual')`, `refresh()`) and Lenis (`resize()` before `scrollTo`), or ScrollTrigger re-applies its own remembered scroll and undoes a plain assignment.
+
+**Motion stack** is already wired together: Lenis (smooth scroll, via `useLenis`), GSAP + ScrollTrigger (scroll-driven: ecosystem map, hero), Motion/Framer (entrances, layout, collapsibles), `split-type` (text splitting), three.js (`HeroOrb` shader). Extend these patterns; do not introduce a second scrolling or animation system. Respect existing reduced-motion guards and effect cleanup.
+
+**Auth + progress** (`src/context/`). `ProgressProvider` creates the Supabase client, tracks the session via `onAuthStateChange`, and exposes `signIn/signUp/signOut`, `states`, and `setModuleState` through `ProgressContext`. Progress modules are **derived**, not stored as a separate list: `src/data/claudeCodeProgress.ts` builds `progressModules` from `knowledgeCards` (product pages) + `codeSections` (Claude Code curriculum, test sections filtered out) — so adding a synced section automatically adds a trackable module. State persists to the Supabase `module_progress` table (schema in `supabase.sql`, RLS scopes every row to `auth.uid()`). `setModuleState` updates local state optimistically then upserts.
+
+## Conventions
+
+- Home sections wrap in `Section` (`src/components/ui/`); sub-pages wrap in `SubpageLayout` — use these so spacing/headers/chrome stay consistent.
+- Render synced content with `NotionBlocks` / `InlineMd`. `InlineMd` only handles the light markdown the sync script emits: `**bold**` and `` `code` ``.
+- Tailwind v4: design tokens are defined via `@theme` in `src/index.css`; style with utility classes consistent with the existing tokens.
+- Client-side routing requires SPA rewrites — already set for Vercel in `vercel.json` (all paths → `index.html`).
