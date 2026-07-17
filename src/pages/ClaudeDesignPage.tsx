@@ -10,7 +10,7 @@ interface Option {
   icon: string
 }
 
-function OptionGrid({ options, cols = 3 }: { options: Option[]; cols?: 2 | 3 | 4 | 5 }) {
+function OptionGrid({ options, cols = 3, interactive = true }: { options: Option[]; cols?: 2 | 3 | 4 | 5; interactive?: boolean }) {
   const colCls = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4', 5: 'sm:grid-cols-2 lg:grid-cols-5' }[cols]
   return (
     <div className={`mt-6 grid grid-cols-1 gap-4 ${colCls}`}>
@@ -21,7 +21,7 @@ function OptionGrid({ options, cols = 3 }: { options: Option[]; cols?: 2 | 3 | 4
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ type: 'spring', stiffness: 160, damping: 18, delay: i * 0.07 }}
-          className="card card-hover rounded-2xl p-5"
+          className={`card ${interactive ? 'card-hover' : ''} rounded-2xl p-5`}
         >
           <span className="text-2xl">{o.icon}</span>
           <h4 className="mt-3 font-semibold text-ink">{o.name}</h4>
@@ -79,7 +79,7 @@ export default function ClaudeDesignPage() {
       <Reveal className="mt-5">
         <p className="text-muted">{d.newProject.lead}</p>
       </Reveal>
-      <OptionGrid options={d.newProject.options} cols={3} />
+      <OptionGrid options={d.newProject.options} cols={3} interactive={false} />
 
       {/* prototype */}
       <SubHeading icon={d.prototype.icon}>{d.prototype.heading}</SubHeading>

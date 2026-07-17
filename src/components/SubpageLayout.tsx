@@ -4,10 +4,9 @@ import { motion, useScroll, useSpring } from 'motion/react'
 import { ArrowLeft, UserRound, Sun, Moon } from 'lucide-react'
 import StatusPill from './ui/StatusPill'
 import type { SectionStatus } from '../data/subpages'
-import { scrollToTarget } from '../hooks/useLenis'
-import { ArrowUp } from 'lucide-react'
 import { useProgress } from '../context/ProgressContext'
 import { useTheme } from '../context/ThemeProvider'
+import Footer from './Footer'
 
 interface Crumb {
   label: string
@@ -24,6 +23,8 @@ interface SubpageLayoutProps {
   children: ReactNode
   /** widen the content column (used by pages with a far-right table of contents) */
   wide?: boolean
+  /** optional control rendered top-right of the title row (e.g. a "next lesson" link) */
+  headerAction?: ReactNode
 }
 
 /** Shared shell for every sub-page: breadcrumb nav, animated header, footer. */
@@ -35,6 +36,7 @@ export default function SubpageLayout({
   crumbs,
   children,
   wide = false,
+  headerAction,
 }: SubpageLayoutProps) {
   const { user } = useProgress()
   const { theme, toggleTheme } = useTheme()
@@ -100,8 +102,8 @@ export default function SubpageLayout({
         {/* structured backdrop: a quiet vertical wash + a glowing top hairline.
             no floating blobs. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0 bg-gradient-to-b from-coral/[0.07] via-transparent to-transparent" />
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral/40 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-40 bg-coral/[0.05]" />
+          <div className="absolute inset-x-0 top-0 h-px bg-coral/30" />
         </div>
         <div className={`relative mx-auto ${container} px-6 pt-36 pb-14`}>
           {/* eyebrow: breadcrumb path on the left, status pulled up to the right */}
@@ -118,44 +120,45 @@ export default function SubpageLayout({
           </motion.div>
 
           {/* title row: icon beside the title, not stacked above it */}
-          <div className="mt-8 flex items-center gap-5">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }}
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-coral/25 to-coral/[0.05] text-[2rem] leading-none ring-1 ring-coral/30 shadow-[0_10px_30px_rgba(217,119,87,0.18)] md:h-20 md:w-20 md:text-4xl"
-            >
-              <span aria-hidden>{icon}</span>
-            </motion.div>
-            <motion.h1
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="min-w-0 font-display text-4xl font-semibold tracking-tight text-ink md:text-6xl"
-            >
-              {title}
-              {subtitle && (
-                <span className="text-gradient block text-2xl italic md:text-3xl">{subtitle}</span>
-              )}
-            </motion.h1>
+          <div className="mt-8 flex items-start justify-between gap-5">
+            <div className="flex min-w-0 items-center gap-5">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }}
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-coral/15 text-[2rem] leading-none ring-1 ring-coral/30 shadow-[0_10px_30px_rgba(217,119,87,0.18)] md:h-20 md:w-20 md:text-4xl"
+              >
+                <span aria-hidden>{icon}</span>
+              </motion.div>
+              <motion.h1
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.7, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="min-w-0 font-display text-4xl font-semibold tracking-tight text-ink md:text-6xl"
+              >
+                {title}
+                {subtitle && (
+                  <span className="text-gradient block text-2xl italic md:text-3xl">{subtitle}</span>
+                )}
+              </motion.h1>
+            </div>
+            {headerAction && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className="hidden shrink-0 pt-2 sm:block"
+              >
+                {headerAction}
+              </motion.div>
+            )}
           </div>
         </div>
       </div>
 
       <main className={`relative mx-auto ${container} px-6 pb-32`}>{children}</main>
 
-      <footer className="border-t border-line">
-        <div className={`mx-auto flex ${container} items-center justify-end px-6 py-10`}>
-          <button
-            type="button"
-            onClick={() => scrollToTarget(0)}
-            aria-label="Back to top"
-            className="glass group rounded-full p-3 transition-colors hover:border-coral/40"
-          >
-            <ArrowUp size={16} className="text-muted transition-all group-hover:-translate-y-0.5 group-hover:text-coral" />
-          </button>
-        </div>
-      </footer>
+      <Footer />
     </motion.div>
   )
 }

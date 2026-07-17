@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import { knowledgeCards, knowledgeDbName } from '../data/content'
-import StatusPill from './ui/StatusPill'
 import Reveal from './ui/Reveal'
 import TiltCard from './ui/TiltCard'
 
@@ -42,9 +41,6 @@ export default function KnowledgeGallery() {
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   Open the hands-on guide for {card.name}.
                 </p>
-                <div className="mt-auto pt-7">
-                  <StatusPill status={card.status} />
-                </div>
               </Link>
             </TiltCard>
           </motion.div>

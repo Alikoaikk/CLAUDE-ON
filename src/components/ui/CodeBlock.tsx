@@ -18,24 +18,26 @@ export default function CodeBlock({ code, lang = 'bash' }: CodeBlockProps) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-[var(--color-code-bg)]">
-      <div className="flex items-center gap-1.5 border-b border-line px-4 py-2.5">
+    <div className="overflow-hidden rounded-xl border border-[var(--color-code-line)] bg-[var(--color-code-bg)] shadow-[var(--shadow-float)]">
+      <div className="flex items-center gap-1.5 border-b border-[var(--color-code-line)] bg-[var(--color-code-header)] px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-3 font-mono text-[10px] tracking-widest text-faint uppercase">{lang}</span>
+        <span className="ml-3 font-mono text-[10px] tracking-widest text-[var(--color-code-fg)]/60 uppercase">
+          {lang}
+        </span>
         <motion.button
           type="button"
           onClick={copy}
           whileTap={{ scale: 0.85 }}
           aria-label="Copy command"
-          className="ml-auto rounded-md p-1.5 text-faint transition-colors hover:bg-tint-2 hover:text-coral"
+          className="ml-auto rounded-md p-1.5 text-[var(--color-code-fg)]/60 transition-colors hover:bg-white/10 hover:text-coral"
         >
           {copied ? <Check size={14} className="text-green-400" /> : <Copy size={14} />}
         </motion.button>
       </div>
-      <pre className="overflow-x-auto px-4 py-3.5 font-mono text-sm leading-relaxed text-code">
-        <span className="select-none text-faint">$ </span>
+      <pre className="code-scroll overflow-x-auto px-4 py-3.5 font-mono text-sm leading-relaxed text-[var(--color-code-fg)]">
+        <span className="select-none text-[var(--color-code-fg)]/40">$ </span>
         {code}
       </pre>
     </div>

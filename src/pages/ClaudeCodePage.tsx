@@ -1,11 +1,11 @@
+import { useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { motion, useScroll } from 'motion/react'
 import type { LucideIcon } from 'lucide-react'
 import {
   ArrowRight,
   Check,
   Circle,
-  Terminal,
   FolderSearch,
   FilePen,
   TerminalSquare,
@@ -112,61 +112,76 @@ function buildPhases() {
   return phases
 }
 
-function LessonRow({ lesson }: { lesson: Lesson }) {
+function LessonRow({ lesson, side }: { lesson: Lesson; side: 'left' | 'right' }) {
   const { states } = useProgress()
   const navigate = useNavigate()
   const state = (states[lesson.slug] ?? 'Not started') as ProgressState
+  const done = progressStateToPercent(state) > 0
+
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={() => navigate(lesson.to)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          navigate(lesson.to)
-        }
-      }}
-      className="card card-hover group flex cursor-pointer flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-5"
-    >
+    <div className={`relative md:flex md:w-full ${side === 'left' ? 'md:justify-start' : 'md:justify-end'}`}>
+      {/* node dot on the spine (desktop only) */}
       <span
         aria-hidden
-        className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-display text-3xl font-bold tabular-nums leading-none ring-1 transition-colors ${
-          progressStateToPercent(state)
-            ? 'bg-coral/15 text-coral ring-coral/45 shadow-[0_0_0_1px_rgba(217,119,87,0.15),0_6px_20px_-6px_rgba(217,119,87,0.5)]'
-            : 'bg-elevated text-ink ring-line group-hover:ring-coral/40 group-hover:text-coral'
+        className={`absolute top-8 left-1/2 z-10 hidden h-3 w-3 -translate-x-1/2 rounded-full ring-4 ring-bg transition-colors md:block ${
+          done ? 'bg-coral' : 'bg-line'
         }`}
+      />
+      <motion.div
+        role="button"
+        tabIndex={0}
+        onClick={() => navigate(lesson.to)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            navigate(lesson.to)
+          }
+        }}
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="card card-hover group flex w-full cursor-pointer flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-5 md:w-[46%]"
       >
-        <span className="font-mono text-xs font-semibold tracking-tight text-faint">#</span>
-        {String(lesson.num).padStart(2, '0')}
-      </span>
-      <span className="sr-only">Section {lesson.num}.</span>
-      <span className="hidden text-2xl sm:block" aria-hidden>
-        {lesson.icon}
-      </span>
-      <div className="min-w-0 flex-1">
-        <h4 className="font-display text-lg font-medium text-ink">{lesson.name}</h4>
-        <p className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted sm:line-clamp-1">
-          {lesson.description}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${STATUS_PILL[state]}`}
-        >
-          {state === 'Done' ? (
-            <Check size={12} strokeWidth={3} aria-hidden />
-          ) : (
-            <Circle size={9} strokeWidth={0} fill="currentColor" aria-hidden />
-          )}
-          {state}
-        </span>
-        <ArrowRight
-          size={18}
           aria-hidden
-          className="text-faint opacity-0 transition-all group-hover:translate-x-0.5 group-hover:text-coral group-hover:opacity-100"
-        />
-      </div>
+          className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-display text-3xl font-bold tabular-nums leading-none ring-1 transition-colors ${
+            done
+              ? 'bg-coral/15 text-coral ring-coral/45 shadow-[0_0_0_1px_rgba(217,119,87,0.15),0_6px_20px_-6px_rgba(217,119,87,0.5)]'
+              : 'bg-elevated text-ink ring-line group-hover:ring-coral/40 group-hover:text-coral'
+          }`}
+        >
+          <span className="font-mono text-xs font-semibold tracking-tight text-faint">#</span>
+          {String(lesson.num).padStart(2, '0')}
+        </span>
+        <span className="sr-only">Section {lesson.num}.</span>
+        <span className="hidden text-2xl sm:block" aria-hidden>
+          {lesson.icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h4 className="font-display text-lg font-medium text-ink">{lesson.name}</h4>
+          <p className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted sm:line-clamp-1">
+            {lesson.description}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${STATUS_PILL[state]}`}
+          >
+            {state === 'Done' ? (
+              <Check size={12} strokeWidth={3} aria-hidden />
+            ) : (
+              <Circle size={9} strokeWidth={0} fill="currentColor" aria-hidden />
+            )}
+            {state}
+          </span>
+          <ArrowRight
+            size={18}
+            aria-hidden
+            className="text-faint opacity-0 transition-all group-hover:translate-x-0.5 group-hover:text-coral group-hover:opacity-100"
+          />
+        </div>
+      </motion.div>
     </div>
   )
 }
@@ -198,50 +213,17 @@ export default function ClaudeCodePage() {
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral/40 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-coral/30"
           />
-          <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
+          <div className="relative">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-coral/30 bg-coral/10 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.25em] text-coral uppercase">
-                <Terminal size={13} /> the tool
-              </span>
-              <h2 className="mt-6 font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
-                Your terminal, with{' '}
-                <span className="text-gradient">Claude living inside it.</span>
+              <h2 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink md:text-5xl">
+                {claudeCode.title} <span className="text-coral">in your terminal.</span>
               </h2>
               <p className="mt-5 max-w-prose text-lg leading-relaxed text-muted">
                 {claudeCode.intro}
               </p>
             </div>
-
-            {/* terminal mockup */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="card overflow-hidden rounded-2xl shadow-[var(--shadow-lift)]"
-            >
-              <div className="flex items-center gap-1.5 border-b border-line bg-tint-1 px-4 py-3">
-                <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-                <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-                <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-                <span className="ml-3 font-mono text-[10px] tracking-widest text-faint uppercase">
-                  claude code
-                </span>
-              </div>
-              <div className="space-y-2.5 p-5 font-mono text-sm leading-relaxed">
-                <p>
-                  <span className="text-faint">$ </span>
-                  <span className="text-ink">claude</span>
-                </p>
-                <p className="text-coral">● ready — type /help for commands</p>
-                <p className="text-muted">› refactor the auth module to use sessions</p>
-                <p className="text-faint">
-                  ✦ editing src/auth.ts, lib/session.ts …<span className="cursor-blink align-middle" />
-                </p>
-              </div>
-            </motion.div>
           </div>
         </div>
       </Reveal>
@@ -262,9 +244,9 @@ export default function ClaudeCodePage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
-                className="card card-hover group flex items-center gap-3 rounded-xl px-3.5 py-2.5"
+                className="card flex items-center gap-3 rounded-xl px-3.5 py-2.5"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-coral/12 text-coral ring-1 ring-coral/25 transition-colors group-hover:bg-coral/20">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-coral/12 text-coral ring-1 ring-coral/25">
                   <Icon size={15} strokeWidth={1.75} />
                 </span>
                 <span className="text-sm leading-snug text-muted">{cap}</span>
@@ -310,23 +292,59 @@ export default function ClaudeCodePage() {
         </div>
       </Reveal>
 
-      <div className="mt-14 space-y-14">
-        {phases.map((ph, pi) => (
-          <Reveal key={ph.label} delay={pi === 0 ? 0 : 0.05}>
-            <div className="mb-5 flex items-baseline gap-4">
-              <h3 className="font-display text-xl font-semibold text-ink">{ph.label}</h3>
-              <span className="h-px flex-1 bg-line" />
-              <span className="font-mono text-xs text-faint">{ph.items.length} lessons</span>
-            </div>
-            <p className="mb-6 max-w-prose text-sm leading-relaxed text-muted">{ph.hint}</p>
-            <div className="space-y-3">
-              {ph.items.map((lesson) => (
-                <LessonRow key={lesson.to} lesson={lesson} />
-              ))}
-            </div>
-          </Reveal>
-        ))}
-      </div>
+      <PathSpine phases={phases} />
     </SubpageLayout>
+  )
+}
+
+/* Connecting vertical line + zigzagging nodes for the learning path. The
+   line's fill tracks scroll progress through the whole list (not per-phase),
+   reinforcing "one continuous path" even though it's grouped into phases. */
+function PathSpine({ phases }: { phases: ReturnType<typeof buildPhases> }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start center', 'end center'],
+  })
+
+  // Running offset of each phase's first item within the flattened list, so
+  // node sides alternate continuously across phase boundaries.
+  const offsets: number[] = []
+  phases.reduce((acc, ph) => {
+    offsets.push(acc)
+    return acc + ph.items.length
+  }, 0)
+
+  return (
+    <div ref={containerRef} className="relative mt-14 space-y-14">
+      {/* track (full height, faint) */}
+      <div
+        aria-hidden
+        className="absolute top-0 bottom-0 left-1/2 hidden w-px -translate-x-1/2 bg-line md:block"
+      />
+      {/* progress fill, scales down from the top as you scroll */}
+      <motion.div
+        aria-hidden
+        style={{ scaleY: scrollYProgress }}
+        className="absolute top-0 bottom-0 left-1/2 hidden w-px origin-top -translate-x-1/2 bg-gradient-to-b from-coral via-coral/70 to-coral/20 md:block"
+      />
+
+      {phases.map((ph, pi) => (
+        <Reveal key={ph.label} delay={pi === 0 ? 0 : 0.05}>
+          <div className="relative mb-5 flex items-baseline gap-4 md:bg-bg">
+            <h3 className="font-display text-xl font-semibold text-ink">{ph.label}</h3>
+            <span className="h-px flex-1 bg-line" />
+            <span className="font-mono text-xs text-faint">{ph.items.length} lessons</span>
+          </div>
+          <p className="mb-6 max-w-prose text-sm leading-relaxed text-muted">{ph.hint}</p>
+          <div className="space-y-6 md:space-y-10">
+            {ph.items.map((lesson, li) => {
+              const side = (offsets[pi] + li) % 2 === 0 ? 'left' : 'right'
+              return <LessonRow key={lesson.to} lesson={lesson} side={side} />
+            })}
+          </div>
+        </Reveal>
+      ))}
+    </div>
   )
 }

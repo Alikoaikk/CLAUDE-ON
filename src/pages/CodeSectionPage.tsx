@@ -3,7 +3,8 @@ import { useParams, Navigate, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, List as ListIcon } from 'lucide-react'
 import SubpageLayout from '../components/SubpageLayout'
 import NotionBlocks, { headingList } from '../components/NotionBlocks'
-import InstallationInitPage from '../components/InstallationInitPage'
+import InstallationInitPage, { InitHeaderLink } from '../components/InstallationInitPage'
+import ModelsPage from '../components/ModelsPage'
 import ModuleProgressCard from '../components/ModuleProgressCard'
 import BlankPage from './BlankPage'
 import { codeSectionBySlug, codeSections, claudeCode } from '../data/subpages'
@@ -121,7 +122,11 @@ export default function CodeSectionPage() {
     { label: 'Claude code', to: '/claude-code' },
   ]
 
-  if (!section.blocks.length) {
+  // Models is curated in code (like Installation & Init), so its empty synced
+  // blocks must not send it to the blank-page fallback.
+  const isModels = section.slug === 'models'
+
+  if (!section.blocks.length && !isModels) {
     return (
       <BlankPage
         page={{
@@ -139,7 +144,7 @@ export default function CodeSectionPage() {
   // The Installation & Init page is curated in code as a short, simple
   // walkthrough (no TOC); every other section renders from synced Notion content.
   const isInstall = section.slug === 'installation-init'
-  const toc = isInstall ? [] : headingList(section.blocks)
+  const toc = isInstall || isModels ? [] : headingList(section.blocks)
 
   return (
     <SubpageLayout
@@ -148,11 +153,14 @@ export default function CodeSectionPage() {
       notionUrl={section.notionUrl ?? claudeCode.notionUrl}
       crumbs={crumbs}
       wide={toc.length > 1}
+      headerAction={isInstall ? <InitHeaderLink /> : undefined}
     >
       <div className={toc.length > 1 ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-16' : ''}>
         <div className="min-w-0">
           {isInstall ? (
             <InstallationInitPage />
+          ) : isModels ? (
+            <ModelsPage />
           ) : (
             <div className="space-y-8">
               <ModuleProgressCard moduleId={section.slug} />

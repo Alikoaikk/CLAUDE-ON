@@ -14,6 +14,7 @@ export interface ProgressContextValue {
     password: string,
     firstName: string,
     lastName: string,
+    dob: string,
   ) => Promise<string | null>
   verifyOtp: (email: string, token: string) => Promise<string | null>
   signOut: () => Promise<void>

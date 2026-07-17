@@ -92,12 +92,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   )
 
   const signUp = useCallback(
-    async (email: string, password: string, firstName: string, lastName: string) => {
+    async (email: string, password: string, firstName: string, lastName: string, dob: string) => {
       if (!supabase) return 'Supabase is not configured.'
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { first_name: firstName, last_name: lastName } },
+        options: { data: { first_name: firstName, last_name: lastName, date_of_birth: dob } },
       })
       if (error) return error.message
       // With "Confirm email" on, Supabase doesn't error on a duplicate email (to
@@ -122,7 +122,15 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (!supabase) return
-    await supabase.auth.signOut()
+    // Clear local UI state immediately so the user is signed out even if the
+    // server-side token revocation is slow or fails.
+    setSession(null)
+    setStates(emptyStates())
+    // `scope: 'local'` only clears the session stored in this browser and never
+    // needs a valid session on the server — so it won't error out (and leave the
+    // user "stuck" signed in) when the refresh token is already expired/invalid.
+    const { error } = await supabase.auth.signOut({ scope: 'local' })
+    if (error) console.error('Sign out failed:', error.message)
   }, [])
 
   const setModuleState = useCallback(

@@ -10,6 +10,7 @@ import ClaudeDesignPage from './pages/ClaudeDesignPage'
 import DynamicPage from './pages/DynamicPage'
 import CodeSectionPage from './pages/CodeSectionPage'
 import InitPage from './pages/InitPage'
+import ModelDetailPage from './pages/ModelDetailPage'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
 
@@ -74,6 +75,8 @@ export default function App() {
               <Route path="/claude-code" element={<ClaudeCodePage />} />
               {/* curated "init" starter page (more specific than :slug) */}
               <Route path="/claude-code/init" element={<InitPage />} />
+              {/* per-model detail pages (more specific than :slug) */}
+              <Route path="/claude-code/models/:model" element={<ModelDetailPage />} />
               {/* every Claude Code curriculum section, rendered from synced content */}
               <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
               <Route path="/claude-design" element={<ClaudeDesignPage />} />

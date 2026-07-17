@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, Link } from 'react-router-dom'
-import { ArrowRight, Mail, KeyRound, User, ShieldCheck, ArrowLeft, Lock } from 'lucide-react'
+import { ArrowRight, Mail, KeyRound, User, ShieldCheck, ArrowLeft, Lock, Calendar } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
 import { useProgress } from '../context/ProgressContext'
 
@@ -17,6 +17,7 @@ export default function LoginPage() {
 
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
+  const [dateOfBirth, setDateOfBirth] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -40,6 +41,7 @@ export default function LoginPage() {
     resetMessages()
     setFirstName('')
     setLastName('')
+    setDateOfBirth('')
     setEmail('')
     setPassword('')
     setConfirmPassword('')
@@ -61,7 +63,7 @@ export default function LoginPage() {
       return
     }
 
-    const err = await signUp(email, password, firstName, lastName)
+    const err = await signUp(email, password, firstName, lastName, dateOfBirth)
     if (err) {
       setError(err)
       return
@@ -213,6 +215,26 @@ export default function LoginPage() {
                           </div>
                         </label>
                       </div>
+                    )}
+
+                    {!isSignIn && (
+                      <label className="block">
+                        <span className="mb-2 block text-sm text-muted">Date of birth</span>
+                        <div className="relative">
+                          <Calendar
+                            size={16}
+                            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-faint"
+                          />
+                          <input
+                            type="date"
+                            value={dateOfBirth}
+                            onChange={(e) => setDateOfBirth(e.target.value)}
+                            autoComplete="bday"
+                            className={inputClass}
+                            required
+                          />
+                        </div>
+                      </label>
                     )}
 
                     <label className="block">
