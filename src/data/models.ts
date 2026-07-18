@@ -1,16 +1,34 @@
 /* Code-curated content for the Claude Code → Models lesson and its per-model
-   sub-pages. The Notion "Models" section is still empty, so — like
-   Installation and Init — this page is managed in code until the synced
-   content catches up.
+   sub-pages, mirroring the Notion "Models" notes (spec table, cost tables,
+   decision guide, effort guide).
 
    Shared here so the overview page (ModelsPage) and the detail sub-pages
-   (ModelDetailPage) render from one source of truth. */
+   (ModelDetailPage) render from one source of truth.
 
-export interface ModelProfile {
+   `MODELS` holds the three routable profiles (/claude-code/models/:slug).
+   `LINEUP` holds the four-model spec comparison (Fable 5 included) — Fable
+   has no detail page, so it lives only in the lineup. */
+
+/** Spec-sheet fields shared by every model in the lineup (Notion spec table). */
+export interface ModelSpec {
   slug: string
   name: string
   modelId: string
   icon: string
+  /** one-line description from the Notion spec table */
+  description: string
+  /** USD per million tokens */
+  pricing: { inputPerMTok: number; outputPerMTok: number }
+  /** comparative latency label from the spec table */
+  latency: string
+  /** 1 (slower) → 4 (fastest), for the latency meter */
+  latencyLevel: 1 | 2 | 3 | 4
+  contextWindow: string
+  maxOutput: string
+}
+
+/** Full profile for the three models that have detail pages. */
+export interface ModelProfile extends ModelSpec {
   tagline: string
   /** one-paragraph summary for the overview card + detail hero */
   summary: string
@@ -31,6 +49,12 @@ export const MODELS: ModelProfile[] = [
     modelId: 'claude-opus-4-8',
     icon: '🧠',
     tagline: 'The deep thinker',
+    description: 'For complex agentic coding and enterprise work',
+    pricing: { inputPerMTok: 5, outputPerMTok: 25 },
+    latency: 'Moderate',
+    latencyLevel: 2,
+    contextWindow: '1M tokens',
+    maxOutput: '128k tokens',
     summary:
       'Opus is the most capable model in the family — built for hard problems: large refactors, tricky debugging, architecture decisions, and long multi-step tasks where getting it right matters more than getting it fast.',
     ratings: { capability: 100, speed: 55, cost: 30 },
@@ -56,6 +80,12 @@ export const MODELS: ModelProfile[] = [
     modelId: 'claude-sonnet-5',
     icon: '⚖️',
     tagline: 'The everyday default',
+    description: 'The best combination of speed and intelligence',
+    pricing: { inputPerMTok: 3, outputPerMTok: 15 },
+    latency: 'Fast',
+    latencyLevel: 3,
+    contextWindow: '1M tokens',
+    maxOutput: '128k tokens',
     summary:
       'Sonnet is the balanced middle — smart enough for most real coding work, fast enough to keep a conversation flowing. For day-to-day feature work, it is the sensible default.',
     ratings: { capability: 85, speed: 80, cost: 65 },
@@ -81,6 +111,12 @@ export const MODELS: ModelProfile[] = [
     modelId: 'claude-haiku-4-5',
     icon: '⚡',
     tagline: 'The quick one',
+    description: 'The fastest model with near-frontier intelligence',
+    pricing: { inputPerMTok: 1, outputPerMTok: 5 },
+    latency: 'Fastest',
+    latencyLevel: 4,
+    contextWindow: '200k tokens',
+    maxOutput: '64k tokens',
     summary:
       'Haiku is the fastest and cheapest of the family. It trades some depth for speed — ideal for small, well-defined tasks and high-volume work where latency and cost matter most.',
     ratings: { capability: 60, speed: 100, cost: 100 },
@@ -101,6 +137,23 @@ export const MODELS: ModelProfile[] = [
     switchCommand: '/model haiku',
   },
 ]
+
+/** Fable 5 appears in the spec comparison only — no detail page or route. */
+export const FABLE: ModelSpec = {
+  slug: 'fable',
+  name: 'Fable 5',
+  modelId: 'claude-fable-5',
+  icon: '✨',
+  description: 'Next-generation intelligence for long-running agents',
+  pricing: { inputPerMTok: 10, outputPerMTok: 50 },
+  latency: 'Slower',
+  latencyLevel: 1,
+  contextWindow: '1M tokens',
+  maxOutput: '128k tokens',
+}
+
+/** The four-model spec comparison, in Notion spec-table order. */
+export const LINEUP: ModelSpec[] = [FABLE, ...MODELS]
 
 export const modelBySlug = (slug: string): ModelProfile | undefined =>
   MODELS.find((m) => m.slug === slug)

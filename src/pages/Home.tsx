@@ -48,7 +48,7 @@ export default function Home() {
           id="knowledge"
           kicker="03 — the field notes"
           title="What we should know"
-          lead="Start here. Each card opens a deeper, hands-on guide — Claude Code and Claude Design are the most complete so far. The status pill tells you how finished each one is."
+          lead="Start with Claude Code and Claude.ai — each card opens a deeper, hands-on guide. Then explore Claude Chrome and Claude Cowork when you're ready."
         >
           <KnowledgeGallery />
         </Section>

@@ -49,6 +49,8 @@ export interface KnowledgeCard {
   url: string
   /** internal route to the page on this site */
   path: string
+  /** part of the highlighted "start with" pair on the home page */
+  startWith: boolean
 }
 
 const KNOWN_ROUTES: Record<string, string> = {
@@ -68,13 +70,27 @@ const routeFor = (name: string) => KNOWN_ROUTES[name.trim().toLowerCase()] ?? `/
 export const knowledgeHeading = 'What we should know'
 export const knowledgeDbName = 'what you need'
 
-export const knowledgeCards: KnowledgeCard[] = gen.knowledgeCards.map((c) => ({
-  icon: c.icon,
-  name: c.name,
-  status: asStatus(c.status),
-  url: c.url,
-  path: routeFor(c.name),
-}))
+// Curated home listing: only these cards show right now, in this order.
+// Keys are the normalized (lowercased) Notion card names; the first two are
+// the highlighted "start with" pair. Cards synced from Notion but not listed
+// here stay reachable by URL — they just don't appear on the home page.
+const CURATED_CARDS = ['claude code', 'claude.ai', 'claude chrome', 'claude cowork']
+const START_WITH = new Set(['claude code', 'claude.ai'])
+
+export const knowledgeCards: KnowledgeCard[] = CURATED_CARDS.flatMap((key) => {
+  const c = gen.knowledgeCards.find((k) => k.name.trim().toLowerCase() === key)
+  if (!c) return []
+  return [
+    {
+      icon: c.icon,
+      name: c.name,
+      status: asStatus(c.status),
+      url: c.url,
+      path: routeFor(c.name),
+      startWith: START_WITH.has(key),
+    },
+  ]
+})
 
 export const references = gen.references
 

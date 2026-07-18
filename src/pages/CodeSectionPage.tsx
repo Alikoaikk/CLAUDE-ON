@@ -152,7 +152,7 @@ export default function CodeSectionPage() {
       title={isInstall ? 'Installation' : section.name}
       notionUrl={section.notionUrl ?? claudeCode.notionUrl}
       crumbs={crumbs}
-      wide={toc.length > 1}
+      wide={toc.length > 1 || isModels}
       headerAction={isInstall ? <InitHeaderLink /> : undefined}
     >
       <div className={toc.length > 1 ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-16' : ''}>
