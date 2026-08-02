@@ -1,0 +1,22 @@
+{
+  "slug": "claude-code-models",
+  "title": "Models",
+  "description": "Which Claude models are available and when to use each one",
+  "published": true,
+  "sections": [
+    {
+      "id": "hero-10",
+      "type": "hero",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "title": "Models",
+        "accent": "",
+        "heading": "",
+        "intro": "Which Claude models are available and when to use each one",
+        "showOrb": false,
+        "scrollCue": "scroll"
+      }
+    }
+  ]
+}

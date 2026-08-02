@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Claude-ON is a Vite + React 19 + TypeScript single-page app: an animated, guided learning site about Anthropic's Claude family. Its editable copy is mirrored from a Notion page; on top of that it layers a Supabase-backed login + per-module progress tracker.
+Claude-ON is a Vite + React 19 + TypeScript single-page app: an animated, guided learning site about Anthropic's Claude family. It layers a Supabase-backed login + per-module progress tracker, and ships **its own CMS** — a thin editing layer at `/admin` that changes the site's copy, images and page structure without touching code. Content used to be mirrored from Notion; the CMS is now the source of truth (see `design.md`).
 
 ## Commands
 
@@ -12,17 +12,24 @@ Claude-ON is a Vite + React 19 + TypeScript single-page app: an animated, guided
 npm run dev       # Vite dev server (default port 5173; screenshot scripts target 5180)
 npm run build     # tsc -b (type-check) then vite build → dist/
 npm run lint      # ESLint across the repo
+npm run test      # vitest — the content pipeline (validators, store, media, excerpts)
 npm run preview   # serve the production build locally
-npm run sync      # regenerate src/data/generated.json from Notion (needs NOTION_TOKEN)
-make setup        # npm ci
-make up / make down  # start/stop a backgrounded dev server (pid in .make-dev.pid, logs in .make-dev.log)
+npm run import-content  # re-import the Notion snapshot into content/ (--force to replace)
+npm run sync      # retired: refresh src/data/generated.json from Notion (needs NOTION_TOKEN)
+
+make help         # list every target
+make up / down    # backgrounded dev server that waits until it really answers
+make check        # typecheck + lint + test + build — everything CI would run
 ```
 
-There is **no test runner** in this repo — verify changes with `npm run lint` and `npm run build`. For visual checks, the `scripts/*.mjs` files drive headless Chrome (via `playwright-core`, `channel: 'chrome'`) against a running dev server and write PNGs into `shots/` (gitignored): `shoot.mjs` (home), `shoot-subpages.mjs`, `hero-check.mjs`, `widecheck.mjs`.
+`make up` is the reliable way to start a server for scripts: it refuses a port a stranger holds, waits for a real HTTP answer, and `make down` kills the whole process group so no `vite` child is orphaned. State lives in `.run/dev-<port>.pid` (per-port, so two ports don't collide).
+
+Tests cover the **content pipeline and nothing else** — no component snapshots, no e2e. For visual checks, the `scripts/*.mjs` files drive headless Chrome (via `playwright-core`, `channel: 'chrome'`) against a running dev server and write PNGs into `shots/` (gitignored): `shoot.mjs` (home), `shoot-subpages.mjs`, `hero-check.mjs`, `widecheck.mjs`.
 
 ## Environment
 
 Copy `.env.example` to `.env.local`:
+- `ADMIN_PASSWORD` — unlocks the CMS at `/admin`. **Server-side only** — never give it a `VITE_` prefix or it lands in the client bundle. Unset means the editor is **off, not open**.
 - `NOTION_TOKEN` — for `npm run sync` (server-side only; the sync script also reads it directly from `.env.local`).
 - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — for auth/progress. If unset, `supabaseReady` is `false` and the app degrades gracefully (no login, progress not persisted) rather than crashing.
 

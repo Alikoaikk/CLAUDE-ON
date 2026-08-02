@@ -1,0 +1,305 @@
+{
+  "slug": "claude-code-installation-init",
+  "title": "Installation & Init",
+  "description": "How to install Claude Code and set it up in your project for the first time",
+  "published": true,
+  "sections": [
+    {
+      "id": "hero-10",
+      "type": "hero",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "title": "Installation & Init",
+        "accent": "",
+        "heading": "",
+        "intro": "How to install Claude Code and set it up in your project for the first time",
+        "showOrb": false,
+        "scrollCue": "scroll"
+      }
+    },
+    {
+      "id": "rich_text-20",
+      "type": "rich_text",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "blocks": [
+          {
+            "type": "heading_1",
+            "text": "- Before you Begin",
+            "children": []
+          },
+          {
+            "type": "paragraph",
+            "text": "Make sure you have:",
+            "children": []
+          },
+          {
+            "type": "bulleted_list_item",
+            "text": "A terminal or command prompt open",
+            "children": []
+          },
+          {
+            "type": "bulleted_list_item",
+            "text": "A code project to work with",
+            "children": []
+          },
+          {
+            "type": "bulleted_list_item",
+            "text": "A Claude Subscription (Pro, Max, Team, or Enterprise), Claude console account",
+            "children": []
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "heading_2",
+            "text": "**Setup Steps**",
+            "children": []
+          },
+          {
+            "type": "callout",
+            "icon": "1️⃣",
+            "text": "**Install Claude Code**",
+            "children": [
+              {
+                "type": "heading_3",
+                "text": "Macos , Linux , WSL ",
+                "children": []
+              },
+              {
+                "type": "code",
+                "text": "curl -fsSL https://claude.ai/install.sh | bash",
+                "lang": "bash"
+              },
+              {
+                "type": "heading_3",
+                "text": "Windows Power Shell",
+                "children": []
+              },
+              {
+                "type": "code",
+                "text": "irm https://claude.ai/install.ps1 | iex",
+                "lang": "powershell"
+              },
+              {
+                "type": "heading_3",
+                "text": "Windows CMD",
+                "children": []
+              },
+              {
+                "type": "code",
+                "text": "curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd",
+                "lang": "powershell"
+              },
+              {
+                "type": "callout",
+                "icon": "❕",
+                "text": "Native installations automatically update in the background to keep you on the latest version.",
+                "children": []
+              },
+              {
+                "type": "divider"
+              },
+              {
+                "type": "heading_2",
+                "text": "HomeBrew ",
+                "children": []
+              },
+              {
+                "type": "code",
+                "text": "brew install --cask claude-code",
+                "lang": "bash"
+              },
+              {
+                "type": "callout",
+                "icon": "❕",
+                "text": "",
+                "children": [
+                  {
+                    "type": "paragraph",
+                    "text": "**Homebrew installations do not auto-update. \nRun **`brew upgrade claude-code`** or **`brew upgrade claude-code@latest`**\nDepending on which cask you installed, to get the latest features and security fixes.**",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "callout",
+            "icon": "2️⃣",
+            "text": "**Log In to Your Account**",
+            "children": [
+              {
+                "type": "heading_3",
+                "text": "Run",
+                "children": []
+              },
+              {
+                "type": "code",
+                "text": "claude",
+                "lang": "bash"
+              },
+              {
+                "type": "callout",
+                "icon": "❕",
+                "text": "For Claude subscription or Console accounts, follow the prompts to complete authentication in your browser. To switch accounts later or re-authenticate, type `/login` inside the running session:",
+                "children": []
+              },
+              {
+                "type": "code",
+                "text": "/login",
+                "lang": "bash"
+              },
+              {
+                "type": "paragraph",
+                "text": "~ continue step by step with claude code to login",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "callout",
+            "icon": "3️⃣",
+            "text": "**Start your first session\n**",
+            "children": [
+              {
+                "type": "paragraph",
+                "text": "Open your terminal in any project directory and start Claude Code:",
+                "children": []
+              },
+              {
+                "type": "code",
+                "text": "cd /path/to/your/project\nclaude",
+                "lang": "bash"
+              },
+              {
+                "type": "paragraph",
+                "text": "You’ll see the Claude Code prompt with the version, current model, and working directory shown above it. Type",
+                "children": []
+              },
+              {
+                "type": "code",
+                "text": "/help",
+                "lang": "plain text"
+              },
+              {
+                "type": "paragraph",
+                "text": "for available commands or",
+                "children": []
+              },
+              {
+                "type": "code",
+                "text": "/resume      // to continue a previous conversation.\n\n\n\nAli choukeir mtl l wardeh ",
+                "lang": "plain text"
+              }
+            ]
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "heading_1",
+            "text": "- I**nitialize **",
+            "children": []
+          },
+          {
+            "type": "heading_2",
+            "text": "Purpose : ",
+            "children": []
+          },
+          {
+            "type": "paragraph",
+            "text": "The purpose of `/init` is to give Claude a persistent understanding of your project. Instead of explaining your project’s structure, tools, conventions, and workflows in every session, Claude stores this information in a project memory file called `CLAUDE.md`.",
+            "children": []
+          },
+          {
+            "type": "paragraph",
+            "text": "When `/init` is executed, Claude analyzes the repository and attempts to understand:",
+            "children": []
+          },
+          {
+            "type": "bulleted_list_item",
+            "text": "Programming languages",
+            "children": []
+          },
+          {
+            "type": "bulleted_list_item",
+            "text": "Frameworks and libraries",
+            "children": []
+          },
+          {
+            "type": "bulleted_list_item",
+            "text": "Build commands",
+            "children": []
+          },
+          {
+            "type": "bulleted_list_item",
+            "text": "Existing documentation",
+            "children": []
+          },
+          {
+            "type": "bulleted_list_item",
+            "text": "Test commands",
+            "children": []
+          },
+          {
+            "type": "bulleted_list_item",
+            "text": "Project structure",
+            "children": []
+          },
+          {
+            "type": "bulleted_list_item",
+            "text": "Development workflows",
+            "children": []
+          },
+          {
+            "type": "heading_3",
+            "text": "**BUT 👹 **",
+            "children": []
+          },
+          {
+            "type": "paragraph",
+            "text": "In fact, the biggest mistake people make is treating `CLAUDE.md` as something generated once by `/init` and then forgotten. The most powerful use of `CLAUDE.md` is to treat it as a **project operating manual for Claude**.",
+            "children": []
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "heading_1",
+            "text": "Usage : ",
+            "children": []
+          },
+          {
+            "type": "heading_2",
+            "text": "1. Project conventions ",
+            "children": []
+          },
+          {
+            "type": "code",
+            "text": "# Coding Standards\n\n- Use camelCase variables.\n\n- Use PascalCase for React components.\n\n- Prefer functional components.\n\n- Avoid class-based React components.\n\n- Use TypeScript strict mode.",
+            "lang": "markdown"
+          },
+          {
+            "type": "heading_2",
+            "text": "2. **Architecture rules**",
+            "children": []
+          },
+          {
+            "type": "code",
+            "text": "# Architecture\n\n- All business logic must live in services/.\n\n- Controllers should only handle HTTP requests.\n\n- Database access must go through repositories.\n\n- Never call the database directly from controllers.",
+            "lang": "markdown"
+          },
+          {
+            "type": "paragraph",
+            "text": "**Claude will then naturally generate code that follows these rules.**",
+            "children": []
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "slug": "claude-code",
+  "title": "Claude Code",
+  "description": "The Claude Code curriculum.",
+  "published": true,
+  "sections": [
+    {
+      "id": "hero-10",
+      "type": "hero",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "title": "Claude",
+        "accent": " Code",
+        "heading": "",
+        "intro": "Claude Code is a command-line tool that lets you use Claude's AI capabilities directly in your terminal to help with coding tasks.",
+        "showOrb": false,
+        "scrollCue": "scroll"
+      }
+    },
+    {
+      "id": "section_intro-20",
+      "type": "section_intro",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "chapter": "01",
+        "kicker": "what it does",
+        "title": "Capabilities",
+        "lead": "all from the command line, without needing to copy-paste code into a chat window.",
+        "anchorId": "capabilities"
+      }
+    },
+    {
+      "id": "steps-30",
+      "type": "steps",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "",
+        "steps": [
+          {
+            "title": "It can read your actual codeBase",
+            "body": ""
+          },
+          {
+            "title": "write and edit files",
+            "body": ""
+          },
+          {
+            "title": "run commands",
+            "body": ""
+          },
+          {
+            "title": "fix bugs",
+            "body": ""
+          },
+          {
+            "title": "help build features",
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-40",
+      "type": "section_intro",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "the curriculum",
+        "title": "What you’ll learn",
+        "lead": "Each section is a hands-on page. Work through them in order, or jump to what you need.",
+        "anchorId": "curriculum"
+      }
+    },
+    {
+      "id": "card_grid-50",
+      "type": "card_grid",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "",
+        "columns": 3,
+        "hover": "tilt",
+        "cards": [
+          {
+            "icon": "🔧",
+            "title": "Installation & Init",
+            "body": "How to install Claude Code and set it up in your project for the first time",
+            "href": "/claude-code/installation-init"
+          },
+          {
+            "icon": "🤖",
+            "title": "Models",
+            "body": "Which Claude models are available and when to use each one",
+            "href": "/claude-code/models"
+          },
+          {
+            "icon": "⚡",
+            "title": "Modes",
+            "body": "The different ways to run Claude Code — interactive, scripted, and headless",
+            "href": "/claude-code/modes"
+          },
+          {
+            "icon": "🎯",
+            "title": "Effort & Thinking",
+            "body": "How to control how deeply Claude reasons before responding",
+            "href": "/claude-code/effort-thinking"
+          },
+          {
+            "icon": "📁",
+            "title": "Files & Context",
+            "body": "How Claude Code reads your codebase and how to give it the right context",
+            "href": "/claude-code/files-context"
+          },
+          {
+            "icon": "🤝",
+            "title": "Agents & Subagents",
+            "body": "How to run multi-agent workflows and let Claude coordinate tasks in parallel",
+            "href": "/claude-code/agents-subagents"
+          },
+          {
+            "icon": "🔌",
+            "title": "MCP Servers",
+            "body": "How to connect Claude Code to external tools and services via MCP",
+            "href": "/claude-code/mcp-servers"
+          },
+          {
+            "icon": "🔑",
+            "title": "API & Auth",
+            "body": "How authentication works — API key vs Claude.ai login, and billing",
+            "href": "/claude-code/api-auth"
+          },
+          {
+            "icon": "🗄️",
+            "title": "Config & Permissions",
+            "body": "How to customize Claude Code behavior, permissions, and project settings",
+            "href": "/claude-code/config-permissions"
+          },
+          {
+            "icon": "💡",
+            "title": "Tips & Notes",
+            "body": "Best practices, common mistakes, and pro tips for getting the most out of Claude Code",
+            "href": "/claude-code/tips-notes"
+          }
+        ]
+      }
+    }
+  ]
+}

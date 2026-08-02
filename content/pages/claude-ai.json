@@ -1,0 +1,33 @@
+{
+  "slug": "claude-ai",
+  "title": "Claude.ai",
+  "description": "Claude.ai — learning notes.",
+  "published": true,
+  "sections": [
+    {
+      "id": "hero-10",
+      "type": "hero",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "title": "Claude.ai",
+        "accent": "",
+        "heading": "",
+        "intro": "",
+        "showOrb": false,
+        "scrollCue": "scroll"
+      }
+    },
+    {
+      "id": "callout-20",
+      "type": "callout",
+      "sort_order": 20,
+      "visible": false,
+      "content": {
+        "icon": "🤖",
+        "title": "Nothing here yet",
+        "body": "This page was imported empty. Add sections to fill it in."
+      }
+    }
+  ]
+}

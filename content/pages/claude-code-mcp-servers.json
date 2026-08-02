@@ -1,0 +1,22 @@
+{
+  "slug": "claude-code-mcp-servers",
+  "title": "MCP Servers",
+  "description": "How to connect Claude Code to external tools and services via MCP",
+  "published": true,
+  "sections": [
+    {
+      "id": "hero-10",
+      "type": "hero",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "title": "MCP Servers",
+        "accent": "",
+        "heading": "",
+        "intro": "How to connect Claude Code to external tools and services via MCP",
+        "showOrb": false,
+        "scrollCue": "scroll"
+      }
+    }
+  ]
+}

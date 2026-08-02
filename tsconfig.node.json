@@ -9,10 +9,19 @@
 
     /* Bundler mode */
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    /* the CMS dev-server plugin is plain .mjs with a sibling .d.ts */
+    "allowJs": true,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
+
+    "paths": {
+      "@web/*": ["./src/web/*"],
+      "@cms/*": ["./src/cms/*"],
+      "@shared/*": ["./src/shared/*"]
+    },
 
     /* Linting */
     "noUnusedLocals": true,
@@ -20,5 +29,15 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts"]
+  /* The server-side half of the CMS: the store and the media library need a
+     filesystem, so they are typechecked against Node, not the DOM. */
+  "include": [
+    "vite.config.ts",
+    "scripts/cms-api.d.ts",
+    "src/cms/store.ts",
+    "src/cms/media.ts",
+    "src/cms/auth.ts",
+    "src/cms/destinations.ts",
+    "src/cms/*.test.ts"
+  ]
 }

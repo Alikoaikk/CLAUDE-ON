@@ -13,6 +13,13 @@ import InitPage from './pages/InitPage'
 import ModelDetailPage from './pages/ModelDetailPage'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
+import PreviewPage from './pages/PreviewPage'
+import AdminLayout from '@cms/ui/AdminLayout'
+import Dashboard from './pages/admin/Dashboard'
+import NewPage from './pages/admin/NewPage'
+import PageEditor from './pages/admin/PageEditor'
+import SectionEditor from './pages/admin/SectionEditor'
+import NavEditor from './pages/admin/NavEditor'
 
 /**
  * Scroll handling per route change:
@@ -67,24 +74,46 @@ export default function App() {
       <ProgressProvider>
         <BrowserRouter>
           <ScrollReset />
-          <div className="grain dotgrid relative">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/claude-code" element={<ClaudeCodePage />} />
-              {/* curated "init" starter page (more specific than :slug) */}
-              <Route path="/claude-code/init" element={<InitPage />} />
-              {/* per-model detail pages (more specific than :slug) */}
-              <Route path="/claude-code/models/:model" element={<ModelDetailPage />} />
-              {/* every Claude Code curriculum section, rendered from synced content */}
-              <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
-              <Route path="/claude-design" element={<ClaudeDesignPage />} />
-              {/* any page synced from the "what you need" database */}
-              <Route path="/:slug" element={<DynamicPage />} />
-              <Route path="*" element={<Home />} />
-            </Routes>
-          </div>
+          <Routes>
+            {/* The editor: its own plain shell, outside the site's chrome and
+                motion. The layout is the gate — every screen under it is behind
+                the sign-in, including ones added later. */}
+            <Route path="/admin" element={<AdminLayout><Dashboard /></AdminLayout>} />
+            <Route path="/admin/new" element={<AdminLayout><NewPage /></AdminLayout>} />
+            <Route path="/admin/nav" element={<AdminLayout><NavEditor /></AdminLayout>} />
+            <Route path="/admin/:slug" element={<AdminLayout><PageEditor /></AdminLayout>} />
+            <Route
+              path="/admin/:slug/:sectionId"
+              element={<AdminLayout><SectionEditor /></AdminLayout>}
+            />
+
+            {/* The page inside every live-preview frame — bare, no site chrome. */}
+            <Route path="/preview" element={<PreviewPage />} />
+
+            <Route
+              path="*"
+              element={
+                <div className="grain dotgrid relative">
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/claude-code" element={<ClaudeCodePage />} />
+                    {/* curated "init" starter page (more specific than :slug) */}
+                    <Route path="/claude-code/init" element={<InitPage />} />
+                    {/* per-model detail pages (more specific than :slug) */}
+                    <Route path="/claude-code/models/:model" element={<ModelDetailPage />} />
+                    {/* every Claude Code curriculum section */}
+                    <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
+                    <Route path="/claude-design" element={<ClaudeDesignPage />} />
+                    {/* any page the CMS owns */}
+                    <Route path="/:slug" element={<DynamicPage />} />
+                    <Route path="*" element={<Home />} />
+                  </Routes>
+                </div>
+              }
+            />
+          </Routes>
         </BrowserRouter>
       </ProgressProvider>
     </ThemeProvider>

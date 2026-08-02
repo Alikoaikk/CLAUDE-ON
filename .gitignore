@@ -26,8 +26,14 @@ dist-ssr
 # local screenshots from verification scripts
 shots/
 
-# local make helper files
+# local make helper files (`make up` writes the pid + log here)
 .make-dev.pid
+.run/
+
+# Pictures editors upload through the CMS stay local — `public/uploads/` is a
+# working directory, not source. Commit anything the site depends on.
+public/uploads/*
+!public/uploads/.gitkeep
 
 # Claude Code local settings
 .claude/settings.local.json

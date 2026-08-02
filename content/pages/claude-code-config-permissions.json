@@ -1,0 +1,22 @@
+{
+  "slug": "claude-code-config-permissions",
+  "title": "Config & Permissions",
+  "description": "How to customize Claude Code behavior, permissions, and project settings",
+  "published": true,
+  "sections": [
+    {
+      "id": "hero-10",
+      "type": "hero",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "title": "Config & Permissions",
+        "accent": "",
+        "heading": "",
+        "intro": "How to customize Claude Code behavior, permissions, and project settings",
+        "showOrb": false,
+        "scrollCue": "scroll"
+      }
+    }
+  ]
+}

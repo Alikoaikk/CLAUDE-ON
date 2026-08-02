@@ -1,9 +1,14 @@
+# RETIRED — the CMS is the source of truth for site content.
+#
+# `content/pages/*.json` is now edited at /admin, and `src/data/generated.json`
+# no longer feeds the pages the CMS owns. The scheduled run is switched off so a
+# sync can't overwrite an editor's work; the manual button is kept so the Notion
+# snapshot can still be refreshed deliberately (a few pages that predate the CMS
+# import still read from it).
 name: Sync content from Notion
 
 on:
-  schedule:
-    - cron: '*/30 * * * *' # every 30 minutes
-  workflow_dispatch: {} # manual "Run workflow" button
+  workflow_dispatch: {} # manual "Run workflow" button only
 
 jobs:
   sync:

@@ -1,0 +1,22 @@
+{
+  "slug": "claude-code-modes",
+  "title": "Modes",
+  "description": "The different ways to run Claude Code — interactive, scripted, and headless",
+  "published": true,
+  "sections": [
+    {
+      "id": "hero-10",
+      "type": "hero",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "title": "Modes",
+        "accent": "",
+        "heading": "",
+        "intro": "The different ways to run Claude Code — interactive, scripted, and headless",
+        "showOrb": false,
+        "scrollCue": "scroll"
+      }
+    }
+  ]
+}

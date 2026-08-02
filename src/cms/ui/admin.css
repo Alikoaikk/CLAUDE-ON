@@ -1,0 +1,96 @@
+/**
+ * The editor's own surface.
+ *
+ * Deliberately **not** the public site's look. The site is warm, serif and
+ * animated because it is selling something; the editor is a tool people work
+ * in for an hour at a time, so it is neutral, dense and quiet: system UI type,
+ * grey surfaces, one accent reserved for the primary action, and no motion
+ * beyond a state change.
+ *
+ * These tokens are scoped to `.cms` and do not read the site's theme variables,
+ * so the editor looks the same whichever theme the site is wearing.
+ */
+
+.cms {
+  /* neutral greys — a workbench, not a brand surface */
+  --cms-bg: #f6f7f9;
+  --cms-panel: #ffffff;
+  --cms-sunken: #f0f2f5;
+  --cms-line: #dfe3e8;
+  --cms-line-strong: #c8ced6;
+
+  --cms-ink: #14181f;
+  --cms-muted: #59616e;
+  --cms-faint: #858d99;
+
+  /* one accent, reserved for the primary action and the focus ring */
+  --cms-accent: #2563eb;
+  --cms-accent-hover: #1d4ed8;
+  --cms-accent-soft: #eff4ff;
+
+  --cms-danger: #b42318;
+  --cms-danger-soft: #fef3f2;
+  --cms-warn: #b54708;
+  --cms-warn-soft: #fffaeb;
+  --cms-ok: #067647;
+  --cms-ok-soft: #ecfdf3;
+
+  --cms-radius: 6px;
+  --cms-radius-lg: 8px;
+  --cms-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --cms-shadow-pop: 0 12px 32px -8px rgba(16, 24, 40, 0.24);
+
+  --cms-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --cms-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+
+  font-family: var(--cms-font);
+  background: var(--cms-bg);
+  color: var(--cms-ink);
+  /* the editor is a working surface: normal cursor, selectable text, no
+     inherited letter-spacing or serif display face from the site */
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* People who work in a tool at night should be able to keep working in it. */
+@media (prefers-color-scheme: dark) {
+  .cms:not([data-cms-theme='light']) {
+    --cms-bg: #0f1218;
+    --cms-panel: #171b23;
+    --cms-sunken: #1d222c;
+    --cms-line: #2b323d;
+    --cms-line-strong: #3a4250;
+
+    --cms-ink: #e8ebf0;
+    --cms-muted: #9aa3b2;
+    --cms-faint: #6c7684;
+
+    --cms-accent: #4d84f5;
+    --cms-accent-hover: #6a99f7;
+    --cms-accent-soft: #16233d;
+
+    --cms-danger: #f97066;
+    --cms-danger-soft: #2d1614;
+    --cms-warn: #fdb022;
+    --cms-warn-soft: #2c1e0a;
+    --cms-ok: #47cd89;
+    --cms-ok-soft: #0d2419;
+
+    --cms-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --cms-shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* A visible focus ring on every interactive element — never bare outline:none. */
+.cms :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--cms-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Native controls follow the editor's own light/dark, not the site's. */
+.cms input,
+.cms textarea,
+.cms select {
+  color-scheme: light dark;
+}

@@ -1,0 +1,33 @@
+{
+  "id": "nav",
+  "type": "nav",
+  "visible": true,
+  "content": {
+    "wordmark": "Claude",
+    "accent": "-ON",
+    "links": [
+      {
+        "label": "Overview",
+        "href": "/#overview"
+      },
+      {
+        "label": "Products",
+        "href": "/#products"
+      },
+      {
+        "label": "Ecosystem",
+        "href": "/#ecosystem"
+      },
+      {
+        "label": "Knowledge",
+        "href": "/#knowledge"
+      },
+      {
+        "label": "Notes",
+        "href": "/#notes"
+      }
+    ],
+    "showThemeToggle": true,
+    "showAccount": true
+  }
+}

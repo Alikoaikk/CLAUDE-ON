@@ -1,0 +1,22 @@
+{
+  "slug": "claude-code-agents-subagents",
+  "title": "Agents & Subagents",
+  "description": "How to run multi-agent workflows and let Claude coordinate tasks in parallel",
+  "published": true,
+  "sections": [
+    {
+      "id": "hero-10",
+      "type": "hero",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "title": "Agents & Subagents",
+        "accent": "",
+        "heading": "",
+        "intro": "How to run multi-agent workflows and let Claude coordinate tasks in parallel",
+        "showOrb": false,
+        "scrollCue": "scroll"
+      }
+    }
+  ]
+}
