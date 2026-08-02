@@ -24,7 +24,7 @@ const SIZES = {
 
 const VARIANTS = {
   primary:
-    'border-transparent bg-[var(--cms-accent)] text-white hover:bg-[var(--cms-accent-hover)]',
+    'border-transparent bg-[var(--cms-accent)] text-[var(--cms-accent-ink)] shadow-[var(--cms-shadow)] hover:bg-[var(--cms-accent-hover)]',
   secondary:
     'border-[var(--cms-line-strong)] bg-[var(--cms-panel)] text-[var(--cms-ink)] hover:bg-[var(--cms-sunken)]',
   quiet:
@@ -170,7 +170,7 @@ export function Chip({
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`rounded-[var(--cms-radius-lg)] border border-[var(--cms-line)] bg-[var(--cms-panel)] shadow-[var(--cms-shadow)] ${className}`}
+      className={`rounded-[var(--cms-radius-xl)] border border-[var(--cms-line)] bg-[var(--cms-panel)] shadow-[var(--cms-shadow-md)] ${className}`}
     >
       {children}
     </div>

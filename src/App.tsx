@@ -16,6 +16,7 @@ import ProfilePage from './pages/ProfilePage'
 import PreviewPage from './pages/PreviewPage'
 import AdminLayout from '@cms/ui/AdminLayout'
 import Dashboard from './pages/admin/Dashboard'
+import BlocksLibrary from './pages/admin/BlocksLibrary'
 import NewPage from './pages/admin/NewPage'
 import PageEditor from './pages/admin/PageEditor'
 import SectionEditor from './pages/admin/SectionEditor'
@@ -79,6 +80,7 @@ export default function App() {
                 motion. The layout is the gate — every screen under it is behind
                 the sign-in, including ones added later. */}
             <Route path="/admin" element={<AdminLayout><Dashboard /></AdminLayout>} />
+            <Route path="/admin/blocks" element={<AdminLayout><BlocksLibrary /></AdminLayout>} />
             <Route path="/admin/new" element={<AdminLayout><NewPage /></AdminLayout>} />
             <Route path="/admin/nav" element={<AdminLayout><NavEditor /></AdminLayout>} />
             <Route path="/admin/:slug" element={<AdminLayout><PageEditor /></AdminLayout>} />

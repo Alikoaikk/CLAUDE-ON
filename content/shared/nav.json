@@ -25,6 +25,10 @@
       {
         "label": "Notes",
         "href": "/#notes"
+      },
+      {
+        "label": "new-Page",
+        "href": "/new-page"
       }
     ],
     "showThemeToggle": true,

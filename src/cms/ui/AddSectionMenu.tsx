@@ -41,7 +41,7 @@ export default function AddSectionMenu({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl rounded-[var(--cms-radius-lg)] border border-[var(--cms-line)] bg-[var(--cms-panel)] shadow-[var(--cms-shadow-pop)]"
+        className="w-full max-w-3xl rounded-[var(--cms-radius-xl)] border border-[var(--cms-line)] bg-[var(--cms-panel)] shadow-[var(--cms-shadow-pop)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--cms-line)] px-4 py-3">

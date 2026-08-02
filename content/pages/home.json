@@ -220,7 +220,7 @@
       "id": "section_intro-90",
       "type": "section_intro",
       "sort_order": 90,
-      "visible": true,
+      "visible": false,
       "content": {
         "chapter": "04",
         "kicker": "appendix",
@@ -233,7 +233,7 @@
       "id": "reference_list-100",
       "type": "reference_list",
       "sort_order": 100,
-      "visible": true,
+      "visible": false,
       "content": {
         "heading": "References",
         "note": "open the source",
@@ -257,7 +257,7 @@
       "id": "idea_board-110",
       "type": "idea_board",
       "sort_order": 110,
-      "visible": true,
+      "visible": false,
       "content": {
         "heading": "Ideas to do",
         "tagsLabel": "Some Tags",
@@ -299,7 +299,7 @@
       "id": "callout-120",
       "type": "callout",
       "sort_order": 130,
-      "visible": true,
+      "visible": false,
       "content": {
         "icon": "❓",
         "title": "Agentic tranformation :",

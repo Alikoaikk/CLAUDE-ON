@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus } from 'lucide-react'
+import { LayoutGrid, Plus } from 'lucide-react'
 import { listPages } from '@cms/api'
 import type { PageSummary } from '@cms/types'
 import { Button, Chip, Empty, Mono, Notice, Panel } from '@cms/ui/chrome'
@@ -17,16 +17,25 @@ export default function Dashboard() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[19px] font-semibold text-[var(--cms-ink)]">Pages</h1>
-          <p className="mt-0.5 text-[13px] text-[var(--cms-muted)]">
-            Every page on the site. Open one to change what it says.
+          <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-[var(--cms-ink)]">
+            Pages
+          </h1>
+          <p className="mt-1 text-[13px] text-[var(--cms-muted)]">
+            Every page on the site. Open one to change what it says, or build a new one from blocks.
           </p>
         </div>
-        <Link to="/admin/new">
-          <Button variant="primary">
-            <Plus size={14} /> New page
-          </Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link to="/admin/blocks">
+            <Button variant="secondary">
+              <LayoutGrid size={14} /> Browse blocks
+            </Button>
+          </Link>
+          <Link to="/admin/new">
+            <Button variant="primary">
+              <Plus size={14} /> New page
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {error && (
