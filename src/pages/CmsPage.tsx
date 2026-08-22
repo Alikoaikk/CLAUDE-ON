@@ -1,8 +1,9 @@
 /**
  * Any page the CMS owns, rendered from its stored sections.
  *
- * The nav is a shared block — one row every page renders — so it is drawn here
- * rather than being copied into each page's section list.
+ * The nav and footer are shared blocks — one row every page renders — so they
+ * are drawn here as chrome (nav above <main>, footer below it as its own
+ * landmark) rather than being copied into each page's section list.
  */
 
 import { useEffect } from 'react'
@@ -17,7 +18,16 @@ export default function CmsPage({ slug }: { slug: string }) {
   const nav = getNav()
 
   useEffect(() => {
-    if (page) document.title = page.title
+    if (!page) return
+    document.title = page.title
+    // the page's description is its search-result sentence
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    if (!meta) {
+      meta = document.createElement('meta')
+      meta.name = 'description'
+      document.head.appendChild(meta)
+    }
+    meta.content = page.description
   }, [page])
 
   // an unpublished or missing page is not a page — fall through to the router's
@@ -30,7 +40,7 @@ export default function CmsPage({ slug }: { slug: string }) {
     <>
       {nav && nav.type === 'nav' && <NavComponent {...nav.content} />}
       <main>
-        <SectionList sections={page.sections} />
+        <SectionList sections={page.sections} reveal={page.reveal !== false} />
       </main>
       <Footer />
     </>

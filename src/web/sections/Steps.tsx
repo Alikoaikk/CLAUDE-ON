@@ -1,7 +1,9 @@
 import { motion } from 'motion/react'
 import type { SectionContent } from '@shared/content'
+import { useRevealOn } from '@shared/reveal'
 
 export default function Steps({ heading, lead, steps }: SectionContent['steps']) {
+  const revealOn = useRevealOn()
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-6">
       {heading && <h3 className="font-display text-3xl font-medium text-ink">{heading}</h3>}
@@ -11,7 +13,7 @@ export default function Steps({ heading, lead, steps }: SectionContent['steps'])
         {steps.map((step, i) => (
           <motion.li
             key={`${step.title}-${i}`}
-            initial={{ opacity: 0, x: -14 }}
+            initial={revealOn ? { opacity: 0, x: -14 } : false}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-60px' }}
             transition={{ duration: 0.55, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}

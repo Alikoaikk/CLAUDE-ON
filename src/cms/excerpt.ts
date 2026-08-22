@@ -16,6 +16,9 @@ const CANDIDATES = ['title', 'heading', 'name', 'intro', 'lead', 'body', 'quote'
  * gallery's `dbLabel` ("what you need") tells you nothing about which gallery
  * this is; the first card's name does. Skipped unless nothing better exists.
  */
+/** Machine values, never words: quoting a path or an address helps nobody. */
+const MECHANICAL = new Set(['src', 'href', 'alt', 'id', 'type', 'status', 'icon', 'hover'])
+
 const WEAK = new Set([
   'dbLabel',
   'startWithLabel',
@@ -57,7 +60,7 @@ function firstString(value: unknown, depth = 0): string | null {
     }
     // then anything else that actually identifies this block
     for (const key of Object.keys(obj)) {
-      if (CANDIDATES.includes(key) || WEAK.has(key)) continue
+      if (CANDIDATES.includes(key) || WEAK.has(key) || MECHANICAL.has(key)) continue
       const found = firstString(obj[key], depth + 1)
       if (found) return found
     }

@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import type { SectionContent } from '@shared/content'
+import { useRevealOn } from '@shared/reveal'
 
 /**
  * The editorial chapter marker that opens a band: large index, rule, tracked
@@ -12,10 +13,11 @@ export default function SectionIntro({
   lead,
   anchorId,
 }: SectionContent['section_intro']) {
+  const revealOn = useRevealOn()
   return (
     <section id={anchorId || undefined} className="relative mx-auto w-full max-w-7xl px-6 pt-24 md:pt-32">
       <motion.div
-        initial={{ opacity: 0, y: 14 }}
+        initial={revealOn ? { opacity: 0, y: 14 } : false}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-80px' }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}

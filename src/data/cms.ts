@@ -1,33 +1,25 @@
 /**
  * The public site's read path.
  *
- * The store writes `content/**` on disk; the built site is static, so the same
- * JSON is bundled at build time and validated here through the *same*
- * `parseSection` the editor runs. Reads work everywhere — only saving needs the
+ * The store writes `content/**` on disk; the built site is static, so content
+ * is baked into the bundle through `virtual:claude-on-content` (see
+ * `scripts/cms-api.mjs`). The virtual module already carries **published pages
+ * and visible sections only** — a draft must never ship in JavaScript anyone
+ * can read — and everything is still validated here through the *same*
+ * `parseSection` the editor runs. Reads work everywhere; only saving needs the
  * dev server.
  *
  * A malformed blob drops its own section, never the page.
  */
 
+import content from 'virtual:claude-on-content'
 import { parseSection, parseShared } from '@cms/content'
-import type { Page, Section, SharedBlock, StoredPage, StoredShared } from '@shared/content'
+import type { Page, Section, SharedBlock } from '@shared/content'
 
-const pageModules = import.meta.glob<StoredPage>('../../content/pages/*.json', {
-  eager: true,
-  import: 'default',
-})
+/** Every published page as stored, keyed by slug. */
+const bySlug = new Map(content.pages.map((page) => [page.slug, page]))
 
-const navModule = import.meta.glob<StoredShared>('../../content/shared/nav.json', {
-  eager: true,
-  import: 'default',
-})
-
-const storedPages: StoredPage[] = Object.values(pageModules)
-
-/** Every page as stored, keyed by slug. */
-const bySlug = new Map(storedPages.map((page) => [page.slug, page]))
-
-/** The page ready to render: visible sections only, sorted, each blob validated. */
+/** The page ready to render: sorted, each blob validated, broken ones dropped. */
 export function getPage(slug: string): Page | null {
   const stored = bySlug.get(slug)
   if (!stored) return null
@@ -44,6 +36,8 @@ export function getPage(slug: string): Page | null {
     title: stored.title,
     description: stored.description ?? '',
     published: Boolean(stored.published),
+    // absent = on; only an explicit false is meaningful
+    ...(stored.reveal === false ? { reveal: false } : {}),
     sections,
   }
 }
@@ -56,12 +50,13 @@ export function getPublishedPage(slug: string): Page | null {
 
 /** The site-wide menu, or `null` when hidden, missing or invalid. */
 export function getNav(): SharedBlock | null {
-  const stored = Object.values(navModule)[0]
-  if (!stored || !stored.visible) return null
-  return parseShared(stored)
+  return parseShared(content.nav)
+}
+
+/** The site-wide footer, or `null` when hidden, missing or invalid. */
+export function getFooter(): SharedBlock | null {
+  return parseShared(content.footer)
 }
 
 /** Every published page's slug — for link checking and route generation. */
-export const publishedSlugs: string[] = storedPages
-  .filter((p) => p.published)
-  .map((p) => p.slug)
+export const publishedSlugs: string[] = content.pages.map((p) => p.slug)

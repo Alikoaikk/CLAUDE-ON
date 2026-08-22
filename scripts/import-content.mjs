@@ -258,97 +258,14 @@ async function main() {
     )
   }
 
-  /* ------------------------------ Claude Code hub ------------------------------ */
+  /* --------------------------- what is NOT imported --------------------------- *
+   * The Claude Code hub and its curriculum pages stay art-directed code
+   * (/claude-code and /claude-code/<slug> are the site's own routes, wired to
+   * the progress tracker) — a CMS copy of them could never be reached, so none
+   * is created. The CMS reaches them through links.
+   * --------------------------------------------------------------------------- */
 
-  const codeSections = (gen.codeSections ?? []).filter((s) => !/^test/i.test(s.name))
-
-  await writeJson(
-    path.join(PAGES_DIR, 'claude-code.json'),
-    page('claude-code', 'Claude Code', 'The Claude Code curriculum.', [
-      {
-        type: 'hero',
-        content: {
-          title: 'Claude',
-          accent: ' Code',
-          heading: '',
-          intro: gen.claudeCode?.intro ?? '',
-          showOrb: false,
-          scrollCue: 'scroll',
-        },
-      },
-      {
-        type: 'section_intro',
-        content: {
-          chapter: '01',
-          kicker: 'what it does',
-          title: 'Capabilities',
-          lead: gen.claudeCode?.capabilitiesOutro ?? '',
-          anchorId: 'capabilities',
-        },
-      },
-      {
-        type: 'steps',
-        content: {
-          heading: '',
-          lead: '',
-          steps: (gen.claudeCode?.capabilities ?? []).map((c) =>
-            typeof c === 'string' ? { title: c, body: '' } : { title: c.title ?? '', body: c.body ?? '' },
-          ),
-        },
-      },
-      {
-        type: 'section_intro',
-        content: {
-          chapter: '02',
-          kicker: 'the curriculum',
-          title: 'What you’ll learn',
-          lead: 'Each section is a hands-on page. Work through them in order, or jump to what you need.',
-          anchorId: 'curriculum',
-        },
-      },
-      {
-        type: 'card_grid',
-        content: {
-          heading: '',
-          lead: '',
-          columns: 3,
-          hover: 'tilt',
-          cards: codeSections.map((s) => ({
-            icon: s.icon ?? '',
-            title: s.name,
-            body: s.description ?? '',
-            href: `/claude-code/${s.slug ?? slugify(s.name)}`,
-          })),
-        },
-      },
-    ]),
-  )
-
-  /* -------------------------- per-section curriculum pages -------------------------- */
-
-  for (const section of codeSections) {
-    const slug = section.slug ?? slugify(section.name)
-    const blocks = section.blocks ?? []
-    await writeJson(
-      path.join(PAGES_DIR, `claude-code-${slug}.json`),
-      page(`claude-code-${slug}`, section.name, section.description ?? '', [
-        {
-          type: 'hero',
-          content: {
-            title: section.name,
-            accent: '',
-            heading: '',
-            intro: section.description ?? '',
-            showOrb: false,
-            scrollCue: 'scroll',
-          },
-        },
-        ...(blocks.length > 0 ? [{ type: 'rich_text', content: { heading: '', blocks } }] : []),
-      ]),
-    )
-  }
-
-  /* -------------------------------- the shared nav -------------------------------- */
+  /* ------------------------------ the shared blocks ------------------------------ */
 
   await writeJson(path.join(SHARED_DIR, 'nav.json'), {
     id: 'nav',
@@ -366,6 +283,19 @@ async function main() {
       ],
       showThemeToggle: true,
       showAccount: true,
+    },
+  })
+
+  await writeJson(path.join(SHARED_DIR, 'footer.json'), {
+    id: 'footer',
+    type: 'footer',
+    visible: true,
+    content: {
+      marquee: 'CLAUDE-ON',
+      note: 'Claude-ON',
+      stamp: '🗓️ LAST UPDATED — JUNE 2026',
+      links: [],
+      showBackToTop: true,
     },
   })
 

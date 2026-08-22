@@ -1,972 +1,473 @@
-# Way CMS — Design & System Documentation
+# Claude-ON CMS — Design & System Documentation
 
-The CMS is the thin editing layer that lets non-technical bank staff change the
-Way marketing site's copy, images and page structure **without a deploy**. This
-document describes what it does, how it is built, and why each decision was
-made.
+The CMS is the thin editing layer that lets non-technical staff change the
+Claude-ON learning site's copy, images and page structure without touching
+code. This document describes what it does, how it is built, why each decision
+was made — and exactly how the CMS relates to the public site.
 
-It is written against the code in `src/cms/`, `src/shared/` and `src/app/admin/`.
-Where a decision was recorded, the relevant `CLAUDE.md §12` question is cited.
+It is written against the code in `src/cms/`, `src/shared/`, `src/web/`,
+`src/pages/admin/` and `scripts/cms-api.mjs`. The architecture follows the
+portable specification in `CMS-SPEC-PORTABLE.md`, adapted for this repo's
+stack (Vite + React SPA rather than Next.js — the adaptations are listed in
+§14, the decision log).
 
 ---
 
 ## 1. What the CMS is (and is not)
 
 **Content model:** `pages → ordered sections`. A page is a list of sections; a
-section's `type` maps **1:1** to a React component. Every visible band on the
-site — hero, feature grid, footer, nav — is a section, and every section type is
-represented in the CMS.
+section's `type` maps **1:1** to a React component. Every band the CMS owns —
+hero, tables, galleries, callouts, the nav, the footer — is a section row.
 
-**The four operations.** Editors get exactly four verbs, and nothing else:
+**The five operations.** Editors get exactly these verbs, and nothing else:
 
-1. **Add** a section
+1. **Add** a section (it arrives at the bottom, hidden, with example words)
 2. **Remove** a section (steered toward *hide* instead)
-3. **Change an image**
+3. **Reorder** sections
 4. **Change text**
+5. **Change a picture**
 
-Plus page lifecycle (create / rename / publish / delete pages) and reorder /
-hide, which are compositions of the same primitives. There is **no** rich-text
-builder, drag-and-drop designer, versioning, or approval flow. A request that
-needs a fifth operation stops and asks (`CLAUDE.md §5`, §13).
-
-**What it is not:** it holds no banking data, no customer login, no account
-information. The only data the public site collects is a lead-capture email. The
-editor is for marketing copy and imagery only, and the auth model is sized to
-exactly that (§8 below).
+Plus page lifecycle (create / rename / publish / delete). There is **no**
+rich-text builder, drag-and-drop designer, versioning, or approval flow.
+Layout, colour, motion and breakpoints are owned by the design code and are
+not reachable from the editor. A request that needs a sixth operation stops
+and asks.
 
 ---
 
 ## 2. The three-way source split
 
-The repo divides into three trees, and every import states which side of the
-boundary it reaches for:
-
 | Tree | Alias | Role |
 |------|-------|------|
-| `src/web/` | `@web/*` | The public site — section components, primitives, motion, tokens. Nothing here renders in the editor. |
-| `src/cms/` | `@cms/*` | The editor — store, validators, field schemas, auth, actions, admin UI. Nothing here renders on the public site. |
-| `src/shared/` | `@shared/*` | The **contract** between them — types, the registry, the section renderer. Imported by both, owned by neither. |
+| `src/web/` | `@web/*` | The public site's section components. Nothing here renders in the editor (except inside preview frames, which is the point of the frames). |
+| `src/cms/` | `@cms/*` | The editor — store, validators, field schemas, auth, API client, admin UI. Nothing here renders on the public site except the validators, which both sides share by design. |
+| `src/shared/` | `@shared/*` | The **contract** — types, the registry, the section renderer. Imported by both, owned by neither. |
 
-A `@cms` import inside `web/`, or the reverse, is the smell that the split is
-being eroded.
+A `@cms` UI import inside `web/`, or the reverse, is the smell that the split
+is eroding. `src/pages/` holds routes only — thin files that import their
+substance from the trees.
 
-`src/app/` holds routes only — Next.js requires that path, so it cannot move.
-Those files are thin and import their substance from the two trees.
+## 3. The type contract — the four total Records
 
-> **A true two-app split is blocked on storage** (`CLAUDE.md §12 Q29`): content
-> lives in JSON files on the local filesystem, so two separately-deployed apps
-> would have two filesystems and an editor's saves would never reach the site.
-> Database first, then the deploy split — in that order.
-
----
-
-## 3. Where content lives — `src/cms/store.ts`
-
-**`store.ts` is the only module that knows where content is stored.** Everything
-above it goes through a fixed set of functions, so moving to a real database
-later means rewriting *this one file* and nothing else — no ORM, no query
-builder, no migration tool.
-
-### Storage layout
-
-```
-content/pages/<slug>.json     One file per page. This is the database.
-content/shared/nav.json       Site-wide blocks — rendered on every page.
-```
-
-Content is **versioned in git**: diffable in a pull request, restorable with
-`git revert`, and needing no server to provision or back up.
-
-A **page file** (`StoredPage`):
-
-```jsonc
-{
-  "slug": "home",
-  "title": "Way",
-  "description": "…",
-  "published": true,
-  "sections": [
-    { "id": "hero-10", "type": "hero", "sort_order": 10, "visible": true, "content": { … } }
-  ]
-}
-```
-
-A **shared block** (`StoredShared`) is the same shape as a section row minus
-`sort_order` (there is no list to be ordered within).
-
-### Pages vs. shared blocks
-
-- A page's sections belong to that page and nothing else.
-- A **shared block** is one row every page renders — the **nav** today. It is
-  stored apart from any page so that adding a second page does not mean copying
-  the nav into it and keeping two copies in step.
-- The **footer** is *not* yet shared: it is still a section row on each page, so
-  its legal note is duplicated per page — flagged as a compliance risk
-  (`CLAUDE.md §12 Q29`, "ask before the second edit to footer copy").
-
-### Two data views of a page
-
-| Function | Returns | Used by |
-|----------|---------|---------|
-| `getStoredPage(slug)` | The page **exactly as stored** — hidden sections included, nothing validated. | The **admin UI** (you edit the raw truth). |
-| `getPage(slug)` | The page **ready to render** — visible sections only, sorted, each content blob validated; broken sections dropped individually. | The **public site**. |
-
-The same split exists for the nav: `getStoredNav()` (raw, for editing) vs.
-`getNav()` (rendered, or `null` when hidden / missing / invalid).
-
-### Write discipline — the reliability core
-
-Two mechanisms protect the JSON-file store, and both matter:
-
-**1. Atomic writes (`writeJsonFile`).** Every write fills a temp file, then
-`rename`s it over the target. `rename` within a directory is atomic on POSIX, so
-a reader sees either the old file or the complete new one — never a half-written
-document. A plain `writeFile` truncates first, and a crash mid-write would lose
-the *whole page*, not one section. Files are written pretty-printed and
-newline-terminated so a git diff of an edit shows only the changed line.
-
-**2. A serialized write queue (`serialise`).** Every mutation is a
-read-modify-write of an **entire** content file. Without serialization, two
-overlapping saves both read the same starting document and the second write wins
-wholesale — so hiding section A while saving section B would silently revert one
-of them. All writes chain through a single promise queue:
-
-```ts
-let writeQueue: Promise<unknown> = Promise.resolve();
-function serialise<T>(job) {
-  const run = writeQueue.then(job, job);
-  writeQueue = run.then(() => undefined, () => undefined); // one failure can't wedge the queue
-  return run;
-}
-```
-
-It is a promise chain, not a real lock: a single Node process is all the mutual
-exclusion there is to have. It does **not** protect against a second process
-editing `content/` at once — the atomic rename is what keeps that from
-corrupting a file.
-
-`mutate(slug, change)` is the single write path for a page: read → apply → write,
-all inside the queue, so the document `change` sees is the one written back.
-
-### The store's public API
-
-| Function | What it does |
-|----------|--------------|
-| `checkSlug` / `createPage` | Validate a slug, create an **empty, unpublished** page. |
-| `updatePageMeta` | Rename a page, reword its title/description. Slug is immovable. |
-| `setPagePublished` | Whole page on/off the site. Nothing deleted. |
-| `deletePage` | Permanent. `home` is refused. |
-| `listPages` / `getStoredPage` / `getPage` | Read views described above. |
-| `updateSectionContent` | Replace one section's content wholesale. |
-| `setSectionVisible` | Hide/unhide — content and position kept. |
-| `moveSection` | Move up/down by **swapping neighbours' `sort_order`** (no renumber, gaps of 10 preserved for inserts). |
-| `addSection` | Add at the bottom, **hidden**, with starter content. New id is `<type>-<highest+10>`. |
-| `deleteSection` | Permanent. UI steers to hide instead. |
-| `getStoredNav` / `getNav` / `updateNav` / `setNavVisible` | The shared nav's read/write pair. |
-
-### Slug safety
-
-- `pageFile()` runs `path.basename()` so `..` and nested paths can't reach the
-  filesystem — a slug is always a single path segment.
-- **Reserved slugs** are refused because a real route already answers there and
-  the page could never be reached: `admin`, `api`, `_next`, `static`, `preview`
-  (public route shadowed), and `new`, `nav` (editor route shadowed). `home` is
-  taken by definition (it is the root route).
-- Slug uniqueness is re-checked **inside the write queue**, not just in the
-  action — otherwise two editors adding the same name would both pass a check
-  made outside the queue and the second write would replace the first page.
-
----
-
-## 4. The section contract — `src/shared/`
-
-Adding or changing a section type touches typed `Record<SectionType, …>`
-structures across the codebase, and **the type system enforces completeness**:
-adding a value to `SectionType` without the matching entries is a *compile
-error*. This is the enforcement mechanism; it is never weakened with `Partial`
-or a cast.
-
-The four total records a section type must satisfy:
+The set of section types is a TypeScript union (`SectionType`, 15 types), and
+four separate maps are typed as total `Record`s over it. **Adding a type
+without adding it to all four is a compile error.** That compiler enforcement
+is the whole safety mechanism of this CMS; it is never weakened with
+`Partial`, `as`, or a runtime fallback.
 
 | File | Record | Answers |
 |------|--------|---------|
 | `src/shared/content.ts` | `SectionContent[type]` | What shape is its content? |
-| `src/shared/registry.ts` | `SECTION_REGISTRY[type]` | Which component renders it, and its palette mode? |
+| `src/shared/registry.ts` | `SECTION_REGISTRY[type]` | Which component renders it? |
 | `src/cms/content.ts` | `PARSERS[type]` | How is its stored blob validated? |
 | `src/cms/fields.ts` | `SECTION_FIELDS[type]` | What can an editor edit, and what does a new one start as? |
 
-### `content.ts` — the type contract
+### Adding a section type — the four-step rule
 
-- `SectionType` — the union of all section types (18 today).
-- `SectionContent` — one entry per type giving its exact content shape. These
-  are the component props contracts **and** the CMS `content` JSON shapes; the
-  same types will validate rows if the store moves to a database.
-- `Section<T>` — a validated row. Written as a distributive conditional
-  (`T extends SectionType ? … : never`) so TS distributes it into a real union
-  of variants and `if (section.type === "hero")` narrows `section.content` too —
-  which is what lets `SectionList` pass content to each component without a cast.
-- `MediaRef` is `{ src, alt }` where `src` is a **URL** usable directly by
-  `next/image`. CMS rows store `{ path, alt }` (a storage path); the resolution
-  from `path` → URL happens before content reaches a component, so no section
-  component changed for the CMS to exist (`CLAUDE.md §12 Q20`).
-- `ButtonHover = "fade" | "sweep"` — an editor-facing choice whose allowed
-  values live in the contract, not in the button (`§12 Q33`).
+One commit touching exactly four places; steps 2–4 are compile errors until
+done:
 
-### `registry.ts` — type → component
+1. `src/web/sections/PascalCase.tsx` — a component whose props are its content
+   type (`card_grid` → `CardGrid.tsx`).
+2. `src/shared/content.ts` — add the type to `SectionType` + its shape to
+   `SectionContent`.
+3. `src/shared/registry.ts` — add the entry.
+4. `src/cms/content.ts` — its validator; `src/cms/fields.ts` — its
+   `SectionMeta` with a **required `starter`** that passes its own validator
+   (a test enforces this, so no type can be born "Not appearing").
 
-`SECTION_REGISTRY` maps each type to its `Component`, a documentation-only
-`mode` (`primary` / `secondary` / `tertiary` — declared here, never an editor
-field, `§7`/`§12 Q9`), and an optional `runsOn` (two adjacent sections of the
-same type read as one band by dropping the second's top padding).
+### Sealed vs composed
 
-The registry does **not** drive styling: every section component hardcodes its
-own background/text classes. The `mode` field is a reference for what each type
-is *supposed* to be. `card_showcase` (Sage) and `testimonial` (Blush) don't
-cleanly match a named mode and are flagged rather than silently forced (`§12 Q22`).
-
-### `SectionList.tsx` — the renderer
-
-Renders validated sections in order. By the time a section reaches it,
-`parseSection` has already dropped anything unrenderable, so the unknown-type
-branch is a belt-and-braces `return null` — render nothing rather than take the
-page down.
+Composed (the default): every string, picture and link is a field. **Sealed**
+(`ecosystem_map`, `rich_text`): the section exposes copy but never its
+internal layout, motion or timing. A sealed section is still an ordinary row —
+editors add, remove, reorder and hide it; they just cannot reach inside. The
+editor shows a "Fixed layout" chip with one sentence explaining it.
 
 ---
 
-## 5. Validation — `src/cms/content.ts`
+## 4. How the CMS relates to the web — the whole map
 
-**Every stored blob is validated at the section boundary before it renders.** A
-malformed blob drops **one section, never the page** (`CLAUDE.md §11.2`). The
-same rules apply to a hand-edited JSON file and to a form submission.
+This is the part that must hold without any mistakes. Every URL is owned by
+exactly one system:
 
-`parseSection(row)` returns the validated `Section`, or `null` to drop it:
+| Route | Owner | Rendered by |
+|-------|-------|-------------|
+| `/` | **CMS** (`content/pages/home.json`) | `Home` → `CmsPage` |
+| `/<slug>` (any published CMS page) | **CMS** | `SitePage` → `CmsPage` |
+| `/<slug>` the CMS does not own | Retired Notion mirror | `SitePage` → `DynamicPage` (falls back, then redirects home) |
+| Nav (every CMS page) | **CMS** shared block `content/shared/nav.json` | chrome above `<main>` |
+| Footer (**every page on the site**, bespoke ones included) | **CMS** shared block `content/shared/footer.json` | chrome below `<main>`, its own `<footer>` landmark |
+| `/claude-code`, `/claude-code/<slug>`, `/claude-code/init`, `/claude-code/models/<m>`, `/claude-design`, `/login`, `/profile` | **Art-directed code** (progress tracking, curriculum choreography) | bespoke pages in `src/pages/` |
+| `/admin/**`, `/preview` | The editor | gated shell / preview frame |
 
-- `row.type` is typed `string` (not `SectionType`) on purpose — the value comes
-  from a JSON file TS never checked, so an unrecognised type is a real runtime
-  possibility. It is looked up guardedly; an unknown type is dropped with a
-  dev-only warning, never a thrown `undefined(...)`.
-- `PARSERS` is a total `Record<SectionType, …>` — a new type with no parser is a
-  compile error.
+Rules that keep the map honest:
 
-### The required-vs-defaulted policy
+- **The CMS is asked first.** `SitePage` serves any published CMS page at
+  `/<slug>`; only slugs the CMS does not own fall through.
+- **Reserved slugs** (`src/cms/slug.ts`) mirror the route table above, so an
+  editor can never create a page that looks saved but can never be reached
+  (public routes) or never be opened (`new`, `nav`, `footer`, `blocks` — the
+  editor's own static screens resolve before `/admin/<slug>`).
+- **No dead content.** A structural test asserts every file in
+  `content/pages/` sits on a slug the router will actually serve and that
+  every stored section still validates. The machine-imported copies of the
+  bespoke Claude Code pages were removed for exactly this reason: they were
+  shadowed by real routes, so the admin claimed "On the site" for pages that
+  could never render.
+- **Chrome sections** (nav, footer) are real rows with real field schemas, but
+  render *outside* the ordered stack and are off the add menu — adding one to
+  a page would give the site a second bar.
 
-Applied consistently across every parser:
+### The read path (site) and the write path (editor)
+
+**Reads.** The built site is static. `scripts/cms-api.mjs` provides
+`virtual:claude-on-content`, baked into the bundle at build time and rebuilt
+on every content change in dev (a save is on the page in front of you within
+a second). It emits **published pages and visible sections only** — a draft
+page or a hidden section must never ship in JavaScript anyone can read with
+view-source. `src/data/cms.ts` then validates every blob through the *same*
+`parseSection` the editor runs.
+
+**Writes.** A static SPA has no server, so the same plugin serves
+`/api/cms/*` while `npm run dev` runs — the stand-in for the spec's server
+actions. Every route re-checks the session itself: an HTTP endpoint is
+public, and the fact that the only button pointing at it sits behind a
+guarded screen proves nothing about who can call it. Store, validators and
+schemas are loaded through Vite's SSR pipeline, so the server runs the same
+TypeScript the browser does — there is no second implementation to keep in
+step.
+
+**Production (§11 of the spec — decided).** Reads work everywhere: the
+deployed site renders from the bundle. Saving needs the dev server and a
+writable filesystem, then a commit + deploy publishes the change (the
+git-backed variant of the spec's option C, with the commit made by a human).
+Editing directly *on* production would require pointing `store.ts` at a
+database or a git API — a one-module change by design.
+
+---
+
+## 5. Where content lives — `src/cms/store.ts`
+
+The only module that knows. Everything above it goes through a fixed set of
+functions, so moving to a database later means rewriting this one file.
+
+```
+content/pages/<slug>.json   One file per page. This is the database.
+content/shared/nav.json     Site-wide chrome, rendered on every page.
+content/shared/footer.json
+```
+
+Content is versioned in git: diffable, restorable, no server to back up.
+
+### Two views of a page
+
+| Function | Returns | Used by |
+|----------|---------|---------|
+| `getStoredPage(slug)` | Exactly as stored — hidden sections included, nothing validated | the **admin** (you edit the raw truth) |
+| `getPage(slug)` | Ready to render — visible only, sorted, validated, broken ones dropped individually | the **site** |
+
+The same split exists for the shared blocks (`getStoredNav`/`getNav`,
+`getStoredFooter`/`getFooter`).
+
+### Write discipline — the reliability core
+
+- **Atomic writes**: fill a temp file, `rename` over the target. A reader sees
+  the old file or the whole new one, never a torn document. Pretty-printed and
+  newline-terminated so a git diff of one edit shows one line.
+- **A serialised write queue**: every mutation is a read-modify-write of an
+  entire file; without the queue, two overlapping saves both read the same
+  starting document and the second wins wholesale. A promise chain, not a
+  lock — a single Node process is all the mutual exclusion there is. One
+  failure cannot wedge it.
+- **Uniqueness re-checked inside the queue**: two editors creating the same
+  slug at once — exactly one wins (tested).
+- **Path safety**: `path.basename(slug)` before anything reaches the
+  filesystem; a crafted slug cannot escape `content/` (tested).
+- **Unique section ids**: ids derive from `sort_order` at add time, but
+  reordering swaps sort_orders while ids stay put — so the arithmetic alone
+  could mint a taken id after a move + delete. The store bumps until free
+  (tested; the admin addresses sections by id).
+
+### Two invariants worth stating out loud
+
+- **A new page is born unpublished and empty.** A slug is a public URL;
+  naming a page must not publish one in the same click.
+- **A new section is born hidden**, with its type's starter content already in
+  it — the editor replaces placeholder words rather than filling a blank form,
+  and placeholder words can never reach the live site on their own.
+
+---
+
+## 6. Validation — `src/cms/content.ts`
+
+Every stored blob passes through `parseSection` before it reaches a component
+— on content coming out of the store for the site, in the admin (to flag rows
+honestly), and in every preview frame. A malformed blob drops **one section,
+never the page**. The same rules apply to a hand-edited file and a form
+submission.
+
+The required-vs-defaulted policy, applied consistently:
 
 | Case | Rule | Examples |
 |------|------|----------|
-| Feeds an interactive element with no absence-guard | **Required** — missing drops the section | a `Cta`, `card_showcase`'s whole card object |
-| Is the section's entire reason for existing and renders visibly-broken when empty | **Required non-empty** — empty array drops the section | `stat_row.stats`, `how_it_works.steps`, `newsroom.articles`, `nav.links`, `offer_list.offers` |
-| Everything else | **Defaults** to `""` / `[]` / `undefined`, section still renders | plain strings, tolerant arrays, all `MediaRef` fields |
+| Feeds an interactive element with no absence-guard | **Required** — missing drops it | `callout.cta` (dropped as a pair — no button that goes nowhere) |
+| The section's whole reason for existing; renders visibly broken when empty | **Required non-empty** — empty array drops the section | `stat_row.stats`, `nav.links`, `card_grid.cards`, table rows |
+| Everything else | **Defaults** to `""` / `[]` / a documented value; still renders | plain strings, tolerant arrays, every `MediaRef` |
 
-### Notable validator behaviours
-
-- **`media()`** requires `src` but allows empty `alt` (a decorative image is
-  `alt=""`).
-- **`buttonHover()`** — anything not `"sweep"` falls back to `"fade"`, so rows
-  saved before the field existed render unchanged.
-- **`device_showcase`** — trims to 1–3 phones; each phone's parts are optional
-  independently (screenshot without copy still shows the screenshot).
-- **`card_showcase`** — always returns **exactly two** cards (pads short, trims
-  long) so the fan component never has to test the length; an empty card comes
-  back empty rather than absent.
-- **`info_card`** — back-compat: reads the *old single-card* `{title, body}`
-  shape and wraps it in a list, so a card saved before the block held a list
-  survives. Caps at 12.
-- **`button_row`** — drops half-filled buttons (no text or no target), caps at
-  6.
-- **`testimonial`** — caps at 4 people; reads an old single `{quote, author,
-  detail}` row as the first person; `intervalSeconds` clamps into `[3, 60]` with
-  `0` meaning "never on its own", and an **empty string is treated as "unset"**
-  (default 7s) rather than `0`, so clearing the field to retype doesn't silently
-  stop the rotation.
+Numbers clamp (`card_grid.columns` → 1–4); unknown enum values fall back
+(`hover: "sparkle"` → `tilt`) so rows saved before a field existed render
+unchanged; arrays cap so a thousand rows cannot land; identical placeholder
+items all survive (components key by position — spec §16 bug 1).
 
 ---
 
-## 6. Field schemas — `src/cms/fields.ts`
+## 7. The field schema — `src/cms/fields.ts`
 
-**`SECTION_FIELDS` declares what each section type exposes to an editor.** The
-admin UI reads it to draw every form — a section's editable surface is declared
-once, and **no per-section-type form code exists anywhere** (`SectionForm` is
-schema-driven).
+`SECTION_FIELDS` declares what each type exposes to an editor. The admin
+draws **every form** from it — no per-section-type form code exists anywhere.
+It imports a type and nothing else — never a component, never the registry —
+which is what keeps the editor's screens free of the site's three.js orb and
+scroll choreography (the preview *frames* deliberately load them; that is
+what frames are for).
 
-This module **imports nothing but a type.** Loading it never pulls in the section
-components, the WebGL glass renderer, or anything the public page needs — opening
-the editor stays cheap. (The one exception is the live-preview iframes, which
-deliberately *do* render real components; see §9.)
+Field kinds: `text`, `textarea`, `image` (picker, never a path), `link`
+(`{label, href}`), `href` (bare target with the destination picker),
+`strings`, `toggle`, `number` (min/max/unit), `select`, `group`, `list`
+(min/max pin length where the design depends on it — Remove disables at min,
+Add at max). `group` and `list` nest arbitrarily with no extra UI code.
 
-### Field kinds
+Help text is where the couplings live — anything an editor cannot discover by
+looking is a `help` string in their language (the nav's link-order coupling,
+the "a button needs both its words and target" rule).
 
-`text`, `textarea`, `image`, `link` (`{label, href}`), `href` (a bare link
-target with the destination picker), `strings`, `toggle`, `number` (with
-`min`/`max`/`unit`), `select` (fixed options), `group` (nested object), and
-`list` (repeating objects, with `min`/`max` pinning length where the design
-depends on it).
-
-### `SectionMeta`
-
-Each type carries: a `label` and `description` (what editors see instead of the
-type name), a `category` (which shelf of the add menu — Building blocks /
-Content / Lists & grids / Conversion & closing / Site-wide), an optional
-`anchor` (the `#id` its component sets, mirrored here because this module imports
-no component — kept in step so link fields can offer real destinations), a
-`sealed` flag, `noLivePreview` / `previewImage` for scroll-sequence sections that
-can't preview in an iframe, and a **required `starter`**.
-
-**`starter`** is the example content a freshly added section begins with instead
-of `{}`. It is required because it does two jobs:
-
-1. A new section renders immediately, so the editor edits words rather than
-   filling a blank form — and is never born "Not appearing".
-2. The add menu previews a type by rendering its starter with the real
-   component, so a type without a starter would be an empty card.
-
-A test asserts **every starter passes its own validator**, so adding a section
-type cannot ship a placeholder that fails to render. New sections start **hidden**
-either way, so placeholder words never reach the public site on their own.
-
-### Add-menu choices
-
-`SECTION_CHOICES` is derived from `SECTION_FIELDS`, filtered by `NOT_ADDABLE`
-(the `nav` — site-wide chrome; adding one to a page would give it a second bar,
-so it is off the menu but still needs a schema to draw its edit form).
-
----
-
-## 7. Sealed vs. composed
-
-- **Composed** (default): every string, image and link is a CMS field.
-- **Sealed**: exposes copy (headline, per-phone titles) but never internal
-  layout, motion or timing. `device_showcase` and `card_story` are sealed.
-
-A section is sealed if either test fails: (a) could an editor change a field and
-have the layout stay correct at every breakpoint with no designer looking? (b)
-does the motion depend on a fixed element count, order or aspect ratio? A sealed
-component is **still a CMS row** — editors add, remove, reorder and hide it; they
-just cannot reach inside. "Sealed" means *fixed structure*, not literally *one
-field* (`§12 Q24`).
+`starter` is **required** and does two jobs: a freshly added section renders
+immediately, and the add menu previews a type by rendering its starter with
+the real component. `anchor` mirrors the `id=` its component renders — a test
+reads the component source and fails if the mirror drifts.
 
 ---
 
 ## 8. Authentication — `src/cms/auth.ts`
 
-One shared password in `ADMIN_PASSWORD`, exchanged for a signed, `httpOnly`
-session cookie. **No auth library, no user table, no password-reset flow** — for
-a handful of bank staff editing marketing copy, that is the proportionate thing.
+One shared password (`ADMIN_PASSWORD`), exchanged for an HMAC-signed,
+httpOnly, SameSite=Lax cookie, 8-hour sessions, constant-time comparison. The
+signing key is derived from the password, so changing it invalidates every
+session. **No password set ⇒ the editor is OFF, not open.**
 
-- **HMAC-signed cookie, no dependency.** The signing key is derived from the
-  password (`HMAC(password, "way-cms-session-v1")`); the cookie is
-  `expiry.HMAC(key, expiry)`. Sessions last 8 hours. Comparison is constant-time
-  (`timingSafeEqual`).
-- **Changing the password invalidates every existing session** (the key is
-  derived from it).
-- **No password set ⇒ admin is OFF, not open.** A missing env var is never a way
-  in.
-- **Deliberately not enough for anything beyond marketing content.** There is no
-  per-editor identity, so attribution is impossible and the only audit trail is
-  git history. This must be said before anyone proposes putting customer data
-  behind it.
+Said out loud: there is no per-editor identity, so attribution is impossible
+and the audit trail is git history alone. Proportionate for learning-site
+copy; never put customer data behind it.
 
 ---
 
-## 9. The admin UI — `src/app/admin/` + `src/cms/ui/`
+## 9. The admin UI — "Studio"
 
-### The gate and shell (`admin/layout.tsx`)
+The gate (`src/cms/ui/AdminLayout.tsx`) wraps everything under `/admin`, so a
+screen added later is guarded without remembering to check. Three states: no
+password set → "the editor is switched off", with the fix; signed out → the
+sign-in card (errors return as state, shown next to the field); signed in →
+glass top bar + sidebar (pages biggest-first, ties by title; site-wide
+blocks; the block library) + working area. `noindex` on every screen. Its own
+light/dark/system theme, scoped to `.cms` tokens — a site restyle never
+reaches the editor.
 
-Everything under `/admin` renders inside this layout, so an unauthenticated
-visitor gets the sign-in screen instead of any page below — **including pages
-added later, without each having to remember to check**. `dynamic =
-"force-dynamic"` (a cached admin screen would show stale copy) and `robots:
-noindex` (the editor is never indexed). It is deliberately plain: brand tokens
-for legibility, none of the public site's chrome, motion or WebGL, and it imports
-no section component. The signed-out screens use the approved white-on-Midnight
-wordmark pairing.
+**Dashboard** — the site at a glance: page count, total blocks, and **hidden
+blocks** (the health check: if that number surprises you, something is off
+before you open a page), the pages table, and a card for each site-wide
+block.
 
-### Screens
+**Page editor** (`/admin/<slug>`) — the page's CONTENTS on the left (position
+numbers `01, 02…`, the type's friendly label + chips, **the section's own
+words** quoted via `sectionExcerpt` — fifteen rows labelled "Card grid" are
+indistinguishable to someone who thinks in headlines — and the type's
+one-line description; ↑ ↓ / hide / edit per row), **the add menu below the
+list**, shelved by category, every choice a real rendered preview; and the
+page ITSELF on the right — a sticky, self-scrolling rail (publish switch,
+name, description, immovable address, delete zone — whose confirmation says
+that links pointing at a deleted page cannot be found for you).
 
-| Route | Screen |
-|-------|--------|
-| `/admin` | Dashboard: sidebar lists pages **biggest-first** (ties by title, so order never reshuffles between renders). |
-| `/admin/new` | Create a page — slug auto-derived from the name, still editable. |
-| `/admin/[slug]` | The page editor (see below). |
-| `/admin/[slug]/[sectionId]` | The section edit screen. |
-| `/admin/nav` | Edit the site-wide nav. |
-| `/admin/loading.tsx` | Instant skeleton — also what lets Next prefetch the dynamic route. |
+**"Showing" but "Not appearing".** The editor runs the *same validator the
+site runs*; a visible row that fails validation gets a "Not appearing" chip
+and a sentence telling the editor how to bring it back. The public-side
+rescue is silent by design — the editor is exactly where it must not be.
+Hidden rows tint warm (colour **and** the word "Hidden", never colour alone;
+not dimmed — dimming pushes muted text below its contrast floor).
 
-### The page editor — two columns
+**Section editor** (`/admin/<slug>/<id>`) — the live preview above the words
+(left), and a sticky rail (right): a "This block" facts card (Showing/Hidden,
+position *N of M*, its reference id), every **top-level** toggle/select/
+number under "Settings" (a control inside a list item stays beside its
+siblings), and the delete zone. The save bar is sticky to the bottom and
+carries the dirty indicator (`aria-live="polite"`), computed from exactly the
+serialisation a save submits — "Unsaved changes" can never disagree with what
+saving would do. The form holds the whole content blob as one state object,
+schema-drawn by `SectionForm`.
 
-- **Left: the page's CONTENTS.** Sections top-to-bottom in page order. Each row
-  **quotes its own words** (`sectionExcerpt`), because fifteen rows labelled only
-  "Feature grid" are indistinguishable to someone who thinks in headlines. Each
-  row has reorder ↑↓, hide/show, and Edit.
-- **Right: the page ITSELF** — a sticky, self-scrolling rail with the publish
-  switch, page name/description, the (immovable) web address, and the delete
-  zone. These are about the page as a whole, and the rail stays reachable from
-  anywhere in a long list.
+**Pickers.**
 
-**"Showing" but "Not appearing".** The editor runs the *same validator the site
-runs*, so a section that is visible but fails validation (a CTA missing its link,
-a stats row with no figures) is flagged with a "Not appearing" chip and an
-explanation — turning a silent, public-side rescue into a visible one where the
-editor can fix it. Hidden sections tint Terracotta (colour **and** a "Hidden"
-chip — `§9`: wording, not colour alone; not dimmed, because dimming pushed muted
-text below the contrast floor).
+- *Images* (`ImagePicker`): there is no path field — you pick a picture
+  already on the site (grouped by folder, with name and size) or send one
+  from your computer; the path is filled in for you. Opens in place, not in a
+  modal. Alt text stays typed — nothing can generate it; empty alt is valid
+  (a decorative image). A picture uploaded in one field appears in every
+  other picker immediately, before any save.
+- *Destinations* (`DestinationPicker`): a free-text box **beside** a dropdown
+  of the destinations that actually exist — built from the content itself, so
+  a page created a minute ago is offered and a deleted section stops being.
+  The dropdown is an action, not a state: it fills the box and snaps back.
+  Under the box, one line says what the value resolves to ("Goes to …" / "An
+  address on another site." / "Empty — this link will not appear." / "Not a
+  page or section on this site…"). Anchors are page-absolute (`/#products`);
+  offline destinations are offered but flagged.
 
-### The section form (`SectionForm.tsx`)
-
-Schema-driven from `SECTION_FIELDS` — no per-type form code exists. The whole
-section's content is held in React state as one object and submitted as **JSON in
-a single hidden input**. That keeps arbitrarily nested lists (the footer's
-columns each holding their own links) working without inventing a form-encoding
-scheme, and hands the server action exactly the shape the validator expects.
-
-- `action` is a prop, so the same form saves a section on a page or the
-  site-wide nav (which ignores `slug`/`sectionId`).
-- Every top-level ON/OFF switch, dropdown and number sits in a right column
-  ("Settings"), leaving words and pictures on the left. This works without nested
-  forms because **no field input carries a `name`** — everything flows through
-  state into the one hidden `content` input, so switch inputs can sit outside the
-  `<form>` and the delete zone can keep its own `<form>`.
-
-### Live preview (`§12 Q45`, `Q47`)
-
-Sections preview by **rendering for real**, not by a hand-drawn sketch:
-
-- The add menu shows each type rendered by its real component (from its
-  `starter`).
-- The section edit screen carries a live block above the form that redraws as
-  you type, unsaved edits included.
-
-Both load `src/app/preview` in a scaled-down `<iframe>` at 1280px logical width —
-a frame because sections own fixed-position motion, scroll behaviour and a WebGL
-canvas that would otherwise drive the editor's own document, and because inside a
-frame a section meets the same root layout, fonts and tokens the public site
-gives it. Everything renders through `parseSection`, so a block that wouldn't
-appear on the page doesn't appear in its preview either. Frames start loading a
-screen and a half early (`IntersectionObserver`), and scroll-sequence sections
-opt out (`noLivePreview`) in favour of a static screenshot.
-
-Consequences: the abstract sketch component was **deleted** (a real preview can't
-drift from the design, so the "a design change doesn't propagate into the CMS"
-rule now costs nothing), `starter` became required, and `preview` joined the
-reserved slugs.
+**Media** (`src/cms/media.ts`): listing `public/` *is* the library — no index
+to keep in step. Uploads land in `public/uploads/` (kept apart from the
+site's own art), 8 MB cap, image extensions only, names sanitised to a single
+safe segment, collisions numbered rather than overwritten, temp-then-rename
+writes. Rejections return a sentence, never an exception — the picker sits in
+a form holding unsaved edits.
 
 ---
 
-## 10. Media — `src/cms/media.ts`
+## 10. Live previews
 
-The picture library, and the only module that knows where pictures live.
+Editors preview sections by **rendering them for real** — an abstract sketch
+drifts the moment anyone restyles anything; a real preview cannot.
 
-- The library **is** the files under `public/` — listing the directory is
-  listing the library; there is no index to keep in step. A component's `src` is
-  the path the browser asks for.
-- "Change an image" is a **path swap** — editors pick from a picker over the
-  pictures on the site, they never type a path.
-- Uploads land in `public/uploads/` (kept apart from `public/brand/`, which came
-  from `assets/` at 300 DPI and is not an editor's to overwrite). Uploads:
-  8 MB cap, image extensions only, filenames sanitized (`safeFileName` strips
-  directories and unsafe characters), colliding names get a number rather than
-  overwriting, and the same temp-then-rename atomic write as the store.
+Both the add menu and the edit screen load `/preview` in an `<iframe>` at a
+fixed **1280px logical width**, scaled down by a measured factor — a small
+photograph of the real band with desktop proportions, not a phone-width
+version, which is a different design. A frame, because sections own
+fixed-position motion and a WebGL canvas that would otherwise drive the
+editor's own document — and because inside one, a section meets the same
+root layout, fonts and tokens the public site gives it.
 
----
+The frame contract (`LivePreview` ↔ `PreviewPage`):
 
-## 11. Link destinations — `src/cms/destinations.ts`
+- Content travels by `postMessage`, **origin-checked both ways**.
+- Height, two modes: the add menu passes a fixed height and the box is sized
+  by `aspect-ratio` — resolved during the first layout, before any
+  JavaScript, so cards never shove each other down the page as frames load.
+  The edit screen follows the section's **real height**, reported back by the
+  frame, with a ±8px deadband to ignore ResizeObserver chatter.
+- Frames load a screen and a half early (`IntersectionObserver`,
+  `rootMargin: 1200px`) — never native `loading="lazy"`, which reads as
+  scrolling into empty boxes. A frame never scrolled to is never loaded.
+- A pulse stands in until the frame draws — behind it, not swapped for it.
+- `pointer-events: none`, `tabIndex={-1}`, `aria-hidden` — nothing in a
+  preview is usable; a click on a link inside one would navigate the frame
+  away from the thing being previewed.
 
-So link fields offer real destinations instead of asking an editor to remember
-that the features band answers to `#features`.
-
-- Built **from the content itself** — the pages that exist and the sections
-  actually on them — so a page created a minute ago is offered and a deleted
-  section stops being. Nothing is a hardcoded URL list.
-- Section anchors come from `SECTION_FIELDS[type].anchor` (which mirrors the
-  component's `id`); a test reads the components and fails if the mirror drifts.
-- Anchors are **page-absolute** (`/#features`, not `#features`) because the nav
-  is site-wide and a bare hash scrolls nowhere from another page (`§12 Q31`).
-- Off-site destinations (unpublished pages, hidden sections) are still offered
-  but flagged `offline`, because they may be about to be switched back on.
-- Free text is always allowed, for external addresses.
-
----
-
-## 12. Server actions — `src/cms/actions.ts`
-
-Every write the admin UI can perform. **Each one re-checks the session itself** —
-a server action is a public HTTP endpoint, so the fact that the only button
-pointing at it sits behind a guarded layout proves nothing about who can call it.
-
-`assertSignedIn()` redirects to `/admin`; `refresh(slug)` revalidates the public
-layout and the admin view after a change.
-
-Notable shapes:
-
-- `signInAction` and `createPageAction` **return state** (for `useActionState`)
-  instead of redirecting on failure, because the form has to display the error —
-  a wrong password or a bad slug shows next to the field, not as a silent reload.
-- `uploadImageAction` **returns a value** rather than redirecting: the picker is
-  a live control inside a form holding unsaved edits, so navigating would throw
-  them away. It never throws — an editor who picked a 40 MB photo gets a
-  sentence, not a crashed form.
-- `saveSectionAction` / `saveNavAction` parse the hidden `content` JSON and
-  redirect back with a `?saved=` / `?error=json` marker.
-- Page lifecycle actions (`createPageAction`, `togglePublishedAction`,
-  `deletePageAction`, `updatePageMetaAction`) enforce that a new page is born
-  **unpublished** and publishing is always a separate, deliberate click.
+**An honest preview**: everything renders through the same validator, so a
+block that would not appear on the page does not appear in its preview
+either — a "nothing to show yet" panel says why. Scroll-driven sections
+(`ecosystem_map`) set `noLivePreview` and explain themselves. The nav shows
+no preview at all: it floats over whatever page it is on; alone it is a strip
+of links over an empty box.
 
 ---
 
-## 13. Revalidation (planned)
+## 11. Testing — `npm test`
 
-The public content routes use `export const revalidate = 60` (ISR), with a
-Supabase Database Webhook on `pages`/`sections` posting to
-`/api/revalidate?secret=$REVALIDATE_SECRET` → `revalidatePath`, so editors see
-changes without a redeploy. In the current filesystem store, writes call
-`revalidatePath` directly from the server actions.
+The content pipeline and nothing else (no snapshots, no e2e). Alongside the
+validator/store/media/excerpt behaviour suites, the **structural tests** stop
+the architecture rotting:
 
----
-
-## 14. Testing
-
-Per `CLAUDE.md §10`, tests cover the **content pipeline and nothing else** — no
-component snapshots, no e2e, no visual regression before the deadline. The suite
-(`vitest`) lives alongside the code:
-
-- `content.test.ts` — the section-schema validators.
-- `store.test.ts` — the store's read/write/queue behaviour.
-- `media.test.ts` — filename sanitization and the library listing.
-- Plus the headline parser (`src/web/headline.ts`).
-
-Cross-cutting assertions worth naming: every `starter` passes its own validator;
-every dropdown option offered by a field survives validation; the
-`SECTION_FIELDS[type].anchor` mirror matches each component's real `id`.
+- every type has a registry entry, a validator and a field schema — reported
+  in the editor's language;
+- every declared `anchor` matches the `id` its component really renders (the
+  component source is read);
+- every `starter` passes its own validator and produces words for its row;
+- every `select` option offered survives validation;
+- no form writes the same key twice;
+- **every stored section in every real content file survives validation** —
+  nothing on the live site is being silently dropped;
+- no stored page sits on a slug the router already owns;
+- six identical placeholder items all survive;
+- store: atomicity, the queue (overlapping saves both land), concurrent
+  same-slug creation, id uniqueness after moves, path traversal, `home` is
+  undeletable.
 
 ---
 
-## 15. Known limitations & open decisions
+## 12. Bugs the spec warned about, and where they stand here
 
-| # | Limitation | Detail |
-|---|-----------|--------|
-| **Production writes** | **Blocks editing in production** (`§12 Q30`). | `store.ts` and `media.ts` need a **writable filesystem**. Vercel's serverless runtime has none, and `public/` is served from the build output. **Reads work everywhere** (the site renders fine); **saving and uploading do not on Vercel**. The fix is to point `store.ts` at a network Postgres (`DATABASE_URL`) or make saves commit to GitHub — a single-module change, blocked on choosing a database host. |
-| **Footer duplication** | Compliance risk (`§12 Q29`). | The footer is a section row on *each* page, so the same legal note lives in two files. Making it shared is a small change but an architecture change — needs a yes before the second edit to footer copy. |
-| **No per-editor identity** | (`§8` above). | One shared password; attribution comes only from git history. Never put customer data behind it. |
-| **Concurrent editors** | (`§3`). | The write queue serializes writes within one Node process only; it does not guard against a second process editing `content/` — the atomic rename prevents corruption, not lost updates. |
-| **375px horizontal scroll** | Pre-existing, small, unowned (`§12 Q44`). | A footer link chip overruns the viewport at 375px. Unrelated to the CMS itself. |
+| Spec §16 | Status |
+|----------|--------|
+| 1. React keys collide on placeholder content | Components key by position; validator test pins six identical items surviving |
+| 2. Validator silently drops half-filled items | Said in field help ("a link needs both its words and a destination"); the pair-dropping is tested |
+| 4. Nav marker reads scroll position during smooth scroll | A click **commits** its destination and holds measurement ~1.6s until the page arrives; wheel/touch cancels the hold (`src/web/sections/Nav.tsx`) |
+| 9. "Showing" but not rendering | Surfaced as "Not appearing" in both the page list and the edit screen |
 
----
-
-## 16. Adding a section type — the checklist
-
-All in one commit; steps 2–4 are compile errors until done (`CLAUDE.md §5`):
-
-1. **`src/web/sections/PascalCase.tsx`** — server component, props are its
-   content type. Name matches the CMS type (`feature_grid` → `FeatureGrid.tsx`).
-2. **`src/shared/content.ts`** — add the type to `SectionType`, add its shape to
-   `SectionContent`.
-3. **`src/shared/registry.ts`** — add the entry (component + mode);
-   **`src/cms/content.ts`** — add its validator to `PARSERS`;
-   **`src/cms/fields.ts`** — add its `SectionMeta` (label, description, category,
-   `anchor` if it sets an `id`, and a **`starter`** that passes its own
-   validator). All three are total `Record`s, so step 2 without them won't
-   compile.
-4. **(Database path, when live)** — extend the `section_type` enum and seed an
-   example row, in two migrations (`docs/CMS.md §4.1`).
+(3, 5, 6, 7 concern patterns this site does not currently use; 8 — the 375px
+sweep — is a site-wide visual check outside the CMS.)
 
 ---
 
-## 17. Design principles, distilled
+## 13. The editor runbook — hand this to the staff
 
-- **One module owns storage** (`store.ts`). Swapping to a database is a
-  one-file change.
-- **Validate at the boundary, degrade gracefully.** A bad blob drops its own
-  section, never the page. Missing optional fields render a sensible subset or
-  nothing — never a throw.
-- **The type system enforces completeness.** Four total `Record`s make an
-  incomplete section type a compile error, not a runtime gap.
-- **The CMS follows the content contract, not the design.** A restyle stops at
-  `src/web/`; only a changed *content shape* (a field added/removed/renamed)
-  touches `src/cms/`.
-- **Four operations, no fifth without a yes.** No admin scope creep, no
-  dependencies without asking.
-- **Editors think in words, not component names.** Rows quote themselves, links
-  offer real destinations, previews render the real thing, and every screen
-  says what a button *does*.
-- **Auth sized to the job.** A shared password for marketing copy — and an
-  explicit refusal to be trusted with anything more.
-
----
-
-## 18. How the website looks
-
-The public site is a static, single-column stack of full-bleed **bands**, one
-per section, rendered top-to-bottom in the order the CMS gives. The look is
-driven entirely by the brand tokens (`src/web/styles/tokens.css`) and the shared
-`Section` primitive — no section invents a colour, size, or grid.
-
-### 18.1 The visual language in one paragraph
-
-A dark, calm, product-led marketing site. Bands alternate between the three
-palette modes (dark Midnight, Periwinkle→white gradient, light Sage Gray), each
-band **curving into the next** rather than meeting on a flat line, with the app
-shown on a lit phone frame that travels through scroll sequences. Type is the
-brand's Tajawal at a wide weight range — hairline-Light display headlines down to
-Black stat figures — with a single sage phrase highlighted in each headline. It
-reads as one system because every value on the page comes from the token layer.
-
-### 18.2 Colour — the three palette modes
-
-Declared per section type in `SECTION_REGISTRY` (documentation) and hardcoded in
-each component; **never an editor field** (`§7`, `§12 Q9`).
-
-| Mode | Background | Text | Highlights | Used by (e.g.) |
-|------|-----------|------|-----------|----------------|
-| **Primary** (default) | Midnight `#051024` | White | Sage / Terracotta / Periwinkle | hero, stat_row, how_it_works, cta_banner, footer |
-| **Secondary** | Periwinkle→white gradient | Midnight | Sage / Terracotta | feature_grid, download |
-| **Tertiary** | White or Sage Gray | Midnight | Sage / Terracotta / Periwinkle | offer_list, security, card_showcase, testimonial |
-
-**Contrast is an acceptance criterion, not polish** (`§9`). Sage, Periwinkle,
-Blush and Terracotta are **background or on-Midnight-highlight colours only** —
-on any light surface, text is Midnight. Measured ratios: white-on-Midnight
-19.1:1, Midnight-on-Periwinkle 12.7:1, Sage-on-Midnight 10.7:1 (the approved
-highlight). Sage-on-white (1.8:1) and Periwinkle-on-white (1.5:1) are forbidden
-for text.
-
-Two comp-derived surfaces sit outside the book and are flagged for sign-off:
-`--color-surface-raised` (`#0b1a33`, nav glass / phone bezel / card face) and the
-sage tints for the icon chips that stand in for the app icons (`§12 Q6`).
-
-### 18.3 Typography
-
-**Tajawal** — one family across English, Arabic and Kurdish, loaded via
-`next/font/google` in `src/app/layout.tsx`. Weights map to the brand hierarchy:
-
-- **300 Light** — display headlines
-- **400 Regular** — body
-- **500 Medium** — subheads, nav
-- **700 Bold** — buttons, emphasis
-- **900 Black** — stat figures, step numerals
-
-Book display scale is 57pt headline, 21pt body, 24pt button. **Body line-height
-is 1.5 on web** — a documented deviation from the book's 1.0 print leading, for
-readability and WCAG 1.4.12 (`§9`, `§12 Q8`).
-
-**Headlines are authored, not auto-wrapped** (`§8`). Editors type real newlines
-(rendered as breaks) and mark the highlight with `[[…]]`, parsed in
-`src/web/headline.ts` into a sage-on-midnight span. The parser enforces brand
-rules: one contiguous span, never a partial word, never >50% of words, never
-inverting the highlight/headline colours, sage-on-midnight only.
-
-### 18.4 Layout & spatial system — the `Section` primitive
-
-Every band is wrapped by `src/web/primitives/Section.tsx`, which owns the two
-spatial rules every band shares:
-
-- **A 1440px content column, centred**, inside a full-bleed background band.
-- **A responsive page gutter** — `24px` / `48px` / `80px` (`px-6 sm:px-12
-  xl:px-20`).
-
-Vertical rhythm is a **per-section preset** (`pad`), because the comp varies it —
-a stats band is tighter than a closing CTA:
-
-| Preset | Padding (mobile / desktop) | For |
-|--------|---------------------------|-----|
-| `section` | 88 / 140px | standard content band |
-| `hero` | asymmetric, more below | the opening band |
-| `continuation` | no top padding | a band that continues the one above |
-| `band` | 72 / 100px | the stats row |
-| `feature` | 80 / 120px | testimonial, download |
-| `cta` | 104 / 160px | the closing CTA — the most open band |
-| `footerTop` / `footerBottom` | — | footer columns / legal row |
-
-Breakpoints override Tailwind's defaults so the comp maps 1:1: `xs 640` /
-`sm 720` / `md 900` / `lg 1024` (two-column collapse) / `xl 1100` (gutter widens)
-/ `2xl 1180` (nav becomes a hamburger).
-
-### 18.5 Corner-radius & the band step (comp decisions, not brand facts)
-
-The brand book gives **no corner treatment at all**, so both of these are design
-decisions flagged for sign-off (`§12 Q28`).
-
-A four-step **radius scale**, each a nesting level, with the rule `inner = outer
-− gap` so concentric curves look deliberate:
-
-- `--radius-band: 44px` — a full-bleed section curving into its neighbour
-- `--radius-card: 28px` — a card or image on a band
-- `--radius-nested: 16px` — something inset inside a card
-- `--radius-chip: 12px` — icon chips, tags, small controls
-
-The **band step** (`.band-step-tab` / `.band-step-fillet` in `globals.css`) is
-the tab one section pushes up into the one above, so sections **step into each
-other** instead of meeting on a flat line (modelled on fib.iq at the owner's
-request). Which curve — height, offset, which side is raised — is **cycled by the
-section's position in the page**, not a prop, so it keeps varying correctly when
-an editor reorders the stack. It is on by default and turned off for the first
-band (nothing above it) and for continuation bands.
-
-### 18.6 Signature components
-
-- **The phone frame** (`PhoneFrame`) carries its own drawn light — a diagonal
-  chassis wash, a directional chamfer rim, a shaded screen seam and buttons — so
-  it reads as a solid device on both Midnight and Periwinkle (`§12 Q39`). One
-  phone **travels from the hero into the device showcase** as a single
-  fixed-position element (`§12 Q27`).
-- **The two cards** (`CardShowcase` / `CardDuo`) are real artwork — a blue
-  virtual card and a navy physical one — fanned over each other, tilting under
-  the mouse and turning over on click, with a depth-exchange when you switch
-  between them (`§12 Q42`). ⚠️ The card artwork is AI-generated and currently
-  contradicts the brand book (`.com` domain, Lebanon number, Visa mark) — needs
-  real artwork before launch (`§12 Q43`).
-- **The store buttons** (`StoreButtons`) are fixed (Apple / Google name
-  themselves), drawn as SVG stand-ins — the real badge artwork is still needed
-  (`§12 Q38`).
-- **The logo** follows the book's clearspace rule (`X = ⅓ wordmark width`,
-  bottom-left) and approved pairings only (white-on-Midnight, Midnight-on-
-  Periwinkle, Sage-on-Sage-Gray, white-on-Sage).
-
-### 18.7 Motion
-
-- **CSS transitions by default**; Framer Motion (`motion@12`, imported as
-  `motion/react`) only for the sealed heavy-design pieces — one component,
-  `DeviceScrollSequence` (`§12 Q23`).
-- Easing is a token: `--ease-way: cubic-bezier(0.2, 0.8, 0.2, 1)`.
-- **Every animation has a `prefers-reduced-motion: reduce` path** that renders
-  the final state immediately — an acceptance criterion, not a nicety (`§9`,
-  `§11.5`). The testimonial rotator, for instance, never starts its timer under
-  reduced motion and always renders a Pause control (WCAG 2.2.2).
-
-### 18.8 The pages, as composed today
-
-Sections, order and visibility all come from the CMS JSON — nothing below the nav
-is hand-composed in `page.tsx` (`§12 Q35`). The nav is site-wide chrome rendered
-above `<main>`; the footer is a real section pulled out of the ordered stack and
-placed below `<main>` as a `<footer>` landmark.
-
-- **`/` (home)** — hero → device_showcase → feature_grid → card_showcase →
-  stat_row → how_it_works → security → testimonial → faq → cta_banner → download
-  → newsroom → footer. (The JSON also carries a few hidden/extra rows editors can
-  switch on.)
-- **`/offers`** — offer_list → feature_grid → testimonial. Every offer is a
-  placeholder pending compliance sign-off (`§12 Q30`).
-- **`/view-card-details`** — a single card_showcase band.
-
-### 18.9 Accessibility & performance floor
-
-`§9` is a requirement: one `<h1>` per page with no skipped heading levels, a
-visible focus ring on every interactive element (never bare `outline: none`), a
-real `<label>` and accessible error on the lead form, semantic landmarks, and
-Lighthouse performance **and** accessibility ≥ 90 on mobile. The site is static
-and stays that way — no client-side data fetching, no carousel libraries, no web
-fonts beyond Tajawal's used weights.
-
-### 18.10 Language & direction (today)
-
-`<html lang="en" dir="ltr">` is **hardcoded** until `§12 Q2` is answered. The
-brand mandates English, Arabic and Kurdish (two of three RTL); locale routing,
-`dir="rtl"` mirroring and a language switcher are deliberately not built yet
-because they change every URL. `pages.locale` exists in the schema from day one
-so the retrofit is cheap.
+- **Signing in.** Open `/admin`, type the shared password. If it says the
+  editor is switched off, the dev server isn't running or the password isn't
+  set — ask a developer.
+- **The dashboard.** Three numbers: pages, blocks, and blocks *hidden*. Hidden
+  means kept but not showing — if that number isn't what you expect, look
+  before you edit.
+- **Opening a page.** The list on the left is the page, top to bottom, in
+  order. Each row quotes its own words so you can find the block you mean.
+- **The things you can do to a block:** change its words, change its
+  pictures, move it up or down, hide it. Hiding deletes nothing.
+- **Adding a block.** Scroll below the list — every block is shown as it will
+  really look. It arrives at the bottom, hidden, with example words. Make it
+  yours, then switch it on.
+- **"Not appearing."** The block is switched on but missing something it
+  needs. Open Edit, fill in every field, save — it comes back on its own.
+- **Pictures.** Pick one already on the site, or send one from your computer.
+  Never type an address. The "describe it" line is for people who cannot see
+  the picture — write one short sentence; leave it empty only if the picture
+  is decoration.
+- **Links.** Use the "Pick…" dropdown beside the box. The line underneath
+  tells you where the link really goes — read it. "Not live yet" means the
+  page or block exists but is currently off the site.
+- **Creating a page.** It starts empty and off the site. Publishing is a
+  separate, deliberate click in the right-hand rail.
+- **Deleting.** Deleting is permanent, and links pointing at a deleted page
+  will not be found for you — prefer taking a page off the site.
+- **The site menu and footer.** One edit changes every page. Keep the menu's
+  links in the same order as the sections down the page — the bar highlights
+  the link whose section you are reading by walking the list from the top,
+  and hiding a section does not remove its link.
+- **What you cannot change, and who to ask:** colours, layout, animation,
+  anything inside a "Fixed layout" block, and the Claude Code learning pages
+  — those are built by hand.
+- **When your change goes live:** saving updates the site running next to the
+  editor immediately. The public site updates when a developer commits and
+  deploys the content.
 
 ---
 
-## 19. The Makefile
+## 14. Decision log
 
-A thin convenience wrapper over the npm scripts (`CLAUDE.md §10`) — **never the
-source of truth for how the project builds**. Its real value is `make up`: it
-starts the dev server in the background and **waits until it actually answers on
-the port** before returning, so scripts and humans get a server that is genuinely
-ready, not merely spawned.
+| # | Decision | Status | Detail / what changes if wrong |
+|---|----------|--------|-------------------------------|
+| 1 | **Vite SPA, not Next.js.** The spec is written for server components + server actions; this site is an existing Vite SPA. Server actions → a dev-server middleware; server-rendered reads → a build-time virtual module; route-level code splitting for `/preview` → one SPA bundle (chunks shared anyway). | Deviation, deliberate | Moving to Next would restore per-route splitting and real server writes; the store/validators/schemas move unchanged. |
+| 2 | **Production writes** = spec §11 option C-by-hand: edit locally on the dev server, commit, deploy. | Assumed | If editors must edit *on* production, point `store.ts` at Postgres/a git API — one module. |
+| 3 | **Bespoke pages stay bespoke.** `/claude-code` and its curriculum are art-directed and wired to the Supabase progress tracker; serving them from generic CMS sections would be a downgrade. The CMS reaches them through links; their machine-imported CMS copies were deleted (git history keeps them). | Decided | If the curriculum should become editable, its pages need their own (sealed) section types first. |
+| 4 | **Drafts never ship.** The public bundle carries published pages / visible sections only (the virtual module prunes). Previously the whole `content/` tree was bundled. | Fixed | — |
+| 5 | **Icons**: the editor uses `lucide-react`, which the site already ships — the spec's "no icon package" rule exists to avoid *new* dependencies, and hand-drawn SVGs would duplicate an existing one. | Deviation, justified | — |
+| 6 | **`image` field kind** binds the `src` string, with alt text as a sibling typed field (see `idea_board`). The spec packages `{src, alt}` as one field; the behaviour (picker, alt never generated, empty alt valid) is identical — only the packaging differs, and repackaging would churn stored content shapes. | Deviation, cosmetic | — |
+| 7 | **`/preview` is public but inert**: an SPA cannot 404 server-side; the route renders a blank page and only accepts same-origin messages, so nothing leaks. | Deviation, harmless | — |
+| 8 | **Saves reload open tabs in dev** (the content module rebuild triggers a full reload). The site next door shows the saved words instantly; an admin screen mid-edit comes back on the saved state. | Accepted | — |
+| 9 | The **Blocks library** (`/admin/blocks`) is a fifth screen beyond the spec — a browsable, searchable kit of every block, added before this rebuild. Kept; its slug joined the reserved list (it was shadowing `/admin/blocks` vs `/admin/<slug>`). | Kept | — |
+| 10 | The old **Notion mirror** (`generated.json`, `DynamicPage`, the bespoke sub-pages' data) remains for the routes the CMS does not own. `npm run sync` stays retired; `npm run import-content` re-imports the snapshot for CMS-owned pages only. | Status quo | — |
 
-### 19.1 Targets
+---
 
-| Target | What it does |
-|--------|--------------|
-| `make help` | (default) Lists targets, self-generated from the `## …` comments. |
-| `make up` | Start the dev server **in the background**, wait until it answers on `$(URL)`. |
-| `make down` | Stop the dev server and its whole process group. |
-| `make restart` | `down` then `up`. |
-| `make status` | Report whether a server we started is up. |
-| `make logs` | `tail -f` the dev log. |
-| `make dev` | Run the dev server in the **foreground** (Ctrl-C to quit). |
-| `make check` | `typecheck lint build` — everything CI would run; must pass before deploy. |
-| `make typecheck` / `lint` / `build` | The individual npm scripts. |
-| `make install` | `npm install` (via the `node_modules` target). |
-| `make clean` | Stop the server, remove `.next` and `.run` (keeps `node_modules`). |
-| `make reset` | `clean`, then wipe `node_modules` and reinstall. |
+## 15. The Makefile
 
-Port defaults to `3000`; override with `make up PORT=4000`.
-
-### 19.2 The rules that make it robust
-
-The interesting part of the Makefile is the guards around background process
-management — each exists because of a specific failure it prevents:
-
-- **`RUNNING` is one braced shell test.** `{ test -f $(PID_FILE) && kill -0 … ; }`
-  — the braces bind the `!` (when negated) to the whole test. Without them,
-  `! test -f F && kill -0 …` binds `!` to the first command only, so a missing
-  PID file still runs the `kill`. And it is *inlined*, not a target, because a
-  failing sub-make prints its own noise and each recipe line is a separate shell
-  (so `exit` in one line can't stop the next) — anything branching on it must
-  live in **one continued shell block**.
-- **`PORT_BUSY` checks the port with pure bash** (`/dev/tcp`, no `ss`/`lsof`).
-  Without it, `up` could report "ready" against a *stranger's* server on that
-  port while our own process dies of `EADDRINUSE`.
-- **`up` is idempotent and honest.** If a server we started is already running it
-  says so and exits 0; if the port is taken by something else it refuses and
-  tells you how to pick another; on boot it polls `curl` for up to `BOOT_WAIT`
-  (90s), and if the process dies during startup it prints the **last 25 log
-  lines** and fails instead of hanging.
-- **`up` uses `setsid` to make a new process group**, writing the group leader's
-  PID to `$(PID_FILE)`. That is what lets **`down` kill the whole tree**
-  (`kill -TERM -$$pid`, the negative pid targeting the group), escalating to
-  `KILL` after 15s if it will not stop — so no orphaned `next dev` child is left
-  holding the port.
-- **`node_modules` is a real dependency target** (`node_modules: package.json
-  package-lock.json`), so `install` re-runs only when the manifests change, and
-  every build/check target depends on it — you can't typecheck against stale or
-  missing deps.
-- **`SHELL := /bin/bash`** is set explicitly, because the guards rely on bash
-  features (`/dev/tcp`, `setsid`, process-group signalling) that `sh` may not
-  provide.
-
-### 19.3 The code
-
-```makefile
-# Way — project tasks.
-#
-# `make up` starts the dev server in the background and waits until it actually
-# answers on the port; `make down` stops it and its children. Everything else
-# here is a thin wrapper over the npm scripts in CLAUDE.md §10 — the Makefile
-# is a convenience, never the source of truth for how the project builds.
-#
-# Override the port with:  make up PORT=4000
-
-SHELL := /bin/bash
-.DEFAULT_GOAL := help
-
-PORT      ?= 3000
-RUN_DIR   := .run
-PID_FILE  := $(RUN_DIR)/dev.pid
-LOG_FILE  := $(RUN_DIR)/dev.log
-URL       := http://localhost:$(PORT)
-BOOT_WAIT := 90
-
-# Shell test for "a dev server we started is still alive". Inlined rather than
-# made a target: a failing sub-make prints its own error noise, and every
-# recipe line is a separate shell, so `exit` in one line cannot stop the next.
-# Anything that branches on this has to live in ONE continued shell block.
-#
-# The braces matter. Without them `! test -f F && kill -0 ...` binds the `!` to
-# the first command only, so a missing PID file still runs the `cat`.
-RUNNING = { test -f $(PID_FILE) && kill -0 $$(cat $(PID_FILE)) 2>/dev/null; }
-
-# True when *anything* is listening on the port. Pure bash, no ss/lsof needed.
-# Without this check `up` can report ready against a stranger's server while
-# our own dev process is dying of EADDRINUSE.
-PORT_BUSY = (exec 3<>/dev/tcp/127.0.0.1/$(PORT)) 2>/dev/null
-
-.PHONY: help up down restart status logs dev install build check typecheck lint clean reset
-
-## ── Running ──────────────────────────────────────────────────────────────
-
-help: ## Show this help
-	@echo "Way — available targets:"
-	@echo
-	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
-		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
-	@echo
-	@echo "  Port defaults to $(PORT); override with 'make up PORT=4000'."
-
-up: node_modules ## Start the dev server in the background
-	@mkdir -p $(RUN_DIR); \
-	if $(RUNNING); then \
-		echo "Already running (pid $$(cat $(PID_FILE))) on $(URL)"; \
-		exit 0; \
-	fi; \
-	rm -f $(PID_FILE); \
-	if $(PORT_BUSY); then \
-		echo "Port $(PORT) is already in use by a process we did not start."; \
-		echo "Free it, or pick another:  make up PORT=3001"; \
-		exit 1; \
-	fi; \
-	echo "Starting dev server on port $(PORT)…"; \
-	setsid bash -c 'echo $$$$ > $(PID_FILE); exec npm run dev -- --port $(PORT)' \
-		> $(LOG_FILE) 2>&1 < /dev/null & \
-	for i in $$(seq 1 $(BOOT_WAIT)); do \
-		if [ -f $(PID_FILE) ] && ! kill -0 $$(cat $(PID_FILE)) 2>/dev/null; then \
-			echo "Dev server exited during startup:"; echo; \
-			tail -n 25 $(LOG_FILE); rm -f $(PID_FILE); exit 1; \
-		fi; \
-		if curl -sfo /dev/null $(URL); then \
-			echo "Ready on $(URL)  (pid $$(cat $(PID_FILE)), logs: make logs)"; \
-			exit 0; \
-		fi; \
-		sleep 1; \
-	done; \
-	echo "Did not answer on $(URL) within $(BOOT_WAIT)s. Last output:"; echo; \
-	tail -n 25 $(LOG_FILE); exit 1
-
-down: ## Stop the dev server
-	@if ! $(RUNNING); then \
-		echo "Not running."; rm -f $(PID_FILE); exit 0; \
-	fi; \
-	pid=$$(cat $(PID_FILE)); \
-	echo "Stopping dev server (pid $$pid)…"; \
-	kill -TERM -$$pid 2>/dev/null || kill -TERM $$pid 2>/dev/null || true; \
-	for i in $$(seq 1 15); do \
-		kill -0 $$pid 2>/dev/null || break; \
-		sleep 1; \
-	done; \
-	if kill -0 $$pid 2>/dev/null; then \
-		echo "Still up after 15s — sending KILL."; \
-		kill -KILL -$$pid 2>/dev/null || kill -KILL $$pid 2>/dev/null || true; \
-	fi; \
-	rm -f $(PID_FILE); \
-	echo "Stopped."
-
-restart: ## Restart the dev server
-	@$(MAKE) --no-print-directory down
-	@$(MAKE) --no-print-directory up
-
-status: ## Report whether the dev server is up
-	@if $(RUNNING); then \
-		echo "Running — pid $$(cat $(PID_FILE)), $(URL)"; \
-	else \
-		echo "Stopped."; \
-	fi
-
-logs: ## Follow the dev server log
-	@test -f $(LOG_FILE) || { echo "No log yet — run 'make up' first."; exit 1; }
-	@tail -f $(LOG_FILE)
-
-dev: node_modules ## Run the dev server in the foreground (Ctrl-C to quit)
-	@npm run dev -- --port $(PORT)
-
-## ── Checks & build ───────────────────────────────────────────────────────
-
-check: typecheck lint build ## Run everything CI would (must pass before deploy)
-	@echo "All checks passed."
-
-typecheck: node_modules ## tsc --noEmit
-	@npm run typecheck
-
-lint: node_modules ## eslint
-	@npm run lint
-
-build: node_modules ## Production build
-	@npm run build
-
-install: node_modules ## Install dependencies
-
-node_modules: package.json package-lock.json
-	@echo "Installing dependencies…"
-	@npm install
-	@touch node_modules
-
-## ── Housekeeping ─────────────────────────────────────────────────────────
-
-clean: ## Remove build output and run state (keeps node_modules)
-	@$(MAKE) --no-print-directory down
-	@rm -rf .next $(RUN_DIR)
-	@echo "Cleaned .next and $(RUN_DIR)."
-
-reset: clean ## Clean, then reinstall dependencies from scratch
-	@rm -rf node_modules
-	@$(MAKE) --no-print-directory install
-```
+A thin convenience wrapper over the npm scripts — never the source of truth
+for how the project builds. `make up` starts the dev server in the background
+and waits until it genuinely answers (refusing a port a stranger holds);
+`make down` kills the whole process group so no vite child is orphaned;
+`make check` = typecheck + lint + test + build. State lives per-port in
+`.run/dev-<port>.pid`.

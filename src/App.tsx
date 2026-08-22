@@ -7,7 +7,7 @@ import { ThemeProvider } from './context/ThemeProvider'
 import Home from './pages/Home'
 import ClaudeCodePage from './pages/ClaudeCodePage'
 import ClaudeDesignPage from './pages/ClaudeDesignPage'
-import DynamicPage from './pages/DynamicPage'
+import SitePage from './pages/SitePage'
 import CodeSectionPage from './pages/CodeSectionPage'
 import InitPage from './pages/InitPage'
 import ModelDetailPage from './pages/ModelDetailPage'
@@ -19,8 +19,13 @@ import Dashboard from './pages/admin/Dashboard'
 import BlocksLibrary from './pages/admin/BlocksLibrary'
 import NewPage from './pages/admin/NewPage'
 import PageEditor from './pages/admin/PageEditor'
+import FooterEditor from './pages/admin/FooterEditor'
 import SectionEditor from './pages/admin/SectionEditor'
 import NavEditor from './pages/admin/NavEditor'
+import ReviewScreen from './pages/admin/ReviewScreen'
+import PeopleScreen from './pages/admin/PeopleScreen'
+import ActivityScreen from './pages/admin/ActivityScreen'
+import ProfileScreen from './pages/admin/ProfileScreen'
 
 /**
  * Scroll handling per route change:
@@ -83,6 +88,11 @@ export default function App() {
             <Route path="/admin/blocks" element={<AdminLayout><BlocksLibrary /></AdminLayout>} />
             <Route path="/admin/new" element={<AdminLayout><NewPage /></AdminLayout>} />
             <Route path="/admin/nav" element={<AdminLayout><NavEditor /></AdminLayout>} />
+            <Route path="/admin/footer" element={<AdminLayout><FooterEditor /></AdminLayout>} />
+            <Route path="/admin/review" element={<AdminLayout><ReviewScreen /></AdminLayout>} />
+            <Route path="/admin/people" element={<AdminLayout><PeopleScreen /></AdminLayout>} />
+            <Route path="/admin/activity" element={<AdminLayout><ActivityScreen /></AdminLayout>} />
+            <Route path="/admin/profile" element={<AdminLayout><ProfileScreen /></AdminLayout>} />
             <Route path="/admin/:slug" element={<AdminLayout><PageEditor /></AdminLayout>} />
             <Route
               path="/admin/:slug/:sectionId"
@@ -108,8 +118,9 @@ export default function App() {
                     {/* every Claude Code curriculum section */}
                     <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
                     <Route path="/claude-design" element={<ClaudeDesignPage />} />
-                    {/* any page the CMS owns */}
-                    <Route path="/:slug" element={<DynamicPage />} />
+                    {/* any page the CMS owns; unknown slugs fall through to the
+                        retired Notion mirror, then home */}
+                    <Route path="/:slug" element={<SitePage />} />
                     <Route path="*" element={<Home />} />
                   </Routes>
                 </div>

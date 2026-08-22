@@ -163,6 +163,20 @@ describe('tolerant defaults', () => {
   })
 })
 
+describe('placeholder content survives whole', () => {
+  it('six identical, un-renamed items all survive — none is folded into another', () => {
+    // every item an editor has added but not yet written looks the same; the
+    // pipeline (and the components, which key by position) must keep them all
+    const cards = Array.from({ length: 6 }, () => ({ title: 'First card', body: '' }))
+    const grid = parseContent('card_grid', { cards }) as { cards: unknown[] }
+    expect(grid.cards).toHaveLength(6)
+
+    const links = Array.from({ length: 6 }, () => ({ label: 'Words', href: '/x' }))
+    const footer = parseContent('footer', { links }) as { links: unknown[] }
+    expect(footer.links).toHaveLength(6)
+  })
+})
+
 describe('sectionRenders', () => {
   it('agrees with the validator the site runs', () => {
     const good = { id: 'a', type: 'hero', sort_order: 10, visible: true, content: { title: 'x' } }

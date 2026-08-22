@@ -30,6 +30,15 @@ export type CardHover = 'tilt' | 'lift' | 'none'
 export const CARD_HOVERS: readonly CardHover[] = ['tilt', 'lift', 'none']
 
 /**
+ * The named surfaces an editor may paint behind any band. Each maps to a CSS
+ * class built from the theme tokens (`.surface-*` in index.css), so the ink
+ * colours adapt with the theme and no choice an editor can reach loses
+ * contrast. Absent = the section's own default (transparent over the page).
+ */
+export type SectionSurface = 'tint' | 'panel' | 'elevated'
+export const SECTION_SURFACES: readonly SectionSurface[] = ['tint', 'panel', 'elevated']
+
+/**
  * A rich-content block, as produced by the Notion importer and rendered by
  * `NotionBlocks`. Recursive: a toggle or list item owns its children.
  */
@@ -44,7 +53,7 @@ export interface NBlock {
 }
 
 /* ------------------------------------------------------------------ *
- * The section types. 14 today.
+ * The section types. 15 today.
  * Adding a value here without the matching entries in SectionContent,
  * SECTION_REGISTRY, PARSERS and SECTION_FIELDS is a compile error.
  * ------------------------------------------------------------------ */
@@ -64,6 +73,7 @@ export type SectionType =
   | 'idea_board'
   | 'rich_text'
   | 'nav'
+  | 'footer'
 
 /** One entry per type, giving its exact content shape. */
 export interface SectionContent {
@@ -181,6 +191,18 @@ export interface SectionContent {
     showThemeToggle: boolean
     showAccount: boolean
   }
+
+  footer: {
+    /** the oversized outline word that drifts across the top */
+    marquee: string
+    /** the small line on the left */
+    note: string
+    /** the monospace stamp on the right, e.g. a "last updated" line */
+    stamp: string
+    /** optional small links (legal, contact) between note and stamp */
+    links: { label: string; href: string }[]
+    showBackToTop: boolean
+  }
 }
 
 /**
@@ -196,6 +218,10 @@ export type Section<T extends SectionType = SectionType> = T extends SectionType
       type: T
       sort_order: number
       visible: boolean
+      /** row property: the surface painted behind the band; absent = the type's own default */
+      background?: SectionSurface
+      /** row property: entrance animation; absent = on, only an explicit false turns it off */
+      reveal?: boolean
       content: SectionContent[T]
     }
   : never
@@ -211,6 +237,8 @@ export interface Page {
   title: string
   description: string
   published: boolean
+  /** page-level animation switch; absent = on */
+  reveal?: boolean
   sections: Section[]
 }
 
@@ -220,6 +248,8 @@ export interface StoredPage {
   title: string
   description: string
   published: boolean
+  /** absent = on; only an explicit false is ever written (defaults are absence) */
+  reveal?: boolean
   sections: StoredSection[]
 }
 
@@ -229,6 +259,10 @@ export interface StoredSection {
   type: string
   sort_order: number
   visible: boolean
+  /** row properties, raw. Stored as absence: only a set surface / an explicit
+   *  `false` reveal is ever written to disk. */
+  background?: string
+  reveal?: boolean
   content: unknown
 }
 

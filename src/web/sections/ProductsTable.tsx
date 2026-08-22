@@ -1,8 +1,10 @@
 import { motion } from 'motion/react'
 import type { SectionContent } from '@shared/content'
+import { useRevealOn } from '@shared/reveal'
 import Reveal from '../../components/ui/Reveal'
 
 export default function ProductsTable({ heading, columns, rows }: SectionContent['products_table']) {
+  const revealOn = useRevealOn()
   return (
     <Reveal className="h-full">
       <div className="card h-full rounded-3xl p-5 md:p-6">
@@ -22,7 +24,7 @@ export default function ProductsTable({ heading, columns, rows }: SectionContent
               {rows.map((p, i) => (
                 <motion.tr
                   key={`${p.title}-${i}`}
-                  initial={{ opacity: 0, x: -12 }}
+                  initial={revealOn ? { opacity: 0, x: -12 } : false}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: '-40px' }}
                   transition={{ delay: i * 0.05, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}

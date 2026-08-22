@@ -15,6 +15,7 @@ import ReferenceList from '@web/sections/ReferenceList'
 import IdeaBoard from '@web/sections/IdeaBoard'
 import RichText from '@web/sections/RichText'
 import Nav from '@web/sections/Nav'
+import Footer from '@web/sections/Footer'
 
 /**
  * `mode` is documentation only — declared here, never an editor field, and it
@@ -51,4 +52,5 @@ export const SECTION_REGISTRY: Registry = {
   idea_board: { Component: IdeaBoard, mode: 'tertiary', runsOn: true },
   rich_text: { Component: RichText, mode: 'secondary' },
   nav: { Component: Nav, mode: 'primary' },
+  footer: { Component: Footer, mode: 'primary' },
 }

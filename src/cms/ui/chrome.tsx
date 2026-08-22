@@ -147,6 +147,8 @@ const CHIP_TONES = {
   hidden: 'border-[var(--cms-warn)]/35 bg-[var(--cms-warn-soft)] text-[var(--cms-warn)]',
   warn: 'border-[var(--cms-danger)]/35 bg-[var(--cms-danger-soft)] text-[var(--cms-danger)]',
   live: 'border-[var(--cms-ok)]/35 bg-[var(--cms-ok-soft)] text-[var(--cms-ok)]',
+  /* a fact — in review, site-wide, sealed — not a state to worry about */
+  info: 'border-[var(--cms-info)]/35 bg-[var(--cms-info-soft)] text-[var(--cms-info)]',
 }
 
 export function Chip({
@@ -201,6 +203,7 @@ const NOTICE_TONES = {
   error: 'border-[var(--cms-danger)]/30 bg-[var(--cms-danger-soft)] text-[var(--cms-danger)]',
   warn: 'border-[var(--cms-warn)]/30 bg-[var(--cms-warn-soft)] text-[var(--cms-warn)]',
   ok: 'border-[var(--cms-ok)]/30 bg-[var(--cms-ok-soft)] text-[var(--cms-ok)]',
+  info: 'border-[var(--cms-info)]/30 bg-[var(--cms-info-soft)] text-[var(--cms-info)]',
 }
 
 export function Notice({
@@ -212,7 +215,8 @@ export function Notice({
 }) {
   return (
     <div
-      role={tone === 'error' ? 'alert' : undefined}
+      // an error interrupts; a confirmation or a warning does not (design.md §9)
+      role={tone === 'error' ? 'alert' : 'status'}
       className={`rounded-[var(--cms-radius)] border px-3 py-2 text-[13px] leading-relaxed ${NOTICE_TONES[tone]}`}
     >
       {children}

@@ -9,8 +9,11 @@
 
 /**
  * Refused because a real route already answers there and the page could never
- * be reached: `admin`, `api`, `preview` are shadowed by the editor's own
- * routes; the rest by the public site's.
+ * be reached — or never be *opened*: `admin`, `api`, `preview` shadow the
+ * public page; `new`, `nav`, `footer` and `blocks` shadow the editor's own
+ * screens (`/admin/blocks` answers before `/admin/<slug>`, so a page named
+ * "blocks" would save fine and never open); the rest are the site's own
+ * routes and asset directories.
  */
 export const RESERVED_SLUGS: readonly string[] = [
   'admin',
@@ -18,7 +21,14 @@ export const RESERVED_SLUGS: readonly string[] = [
   'preview',
   'new',
   'nav',
+  'footer',
+  'blocks',
+  'review',
+  'people',
+  'activity',
+  'profile',
   'assets',
+  'uploads',
   'login',
   'profile',
   'claude-code',
@@ -35,9 +45,10 @@ export const slugify = (name: string) =>
 /** Validate a slug's shape. Uniqueness is checked separately, inside the queue. */
 export function checkSlug(slug: string): string | null {
   if (!slug) return 'Enter a web address.'
-  if (slug !== slugify(slug)) return 'Use lowercase letters, numbers and hyphens only.'
+  if (slug !== slugify(slug))
+    return 'A web address can only use lowercase letters, numbers and hyphens — like “offers” or “setup-notes”.'
   if (slug.length > 60) return 'That web address is too long.'
   if (slug === 'home') return '“home” is the front page — it already exists.'
-  if (RESERVED_SLUGS.includes(slug)) return `“${slug}” is reserved by the site.`
+  if (RESERVED_SLUGS.includes(slug)) return `“${slug}” is used by the site itself. Pick another word.`
   return null
 }

@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Claude-ON is a Vite + React 19 + TypeScript single-page app: an animated, guided learning site about Anthropic's Claude family. It layers a Supabase-backed login + per-module progress tracker, and ships **its own CMS** — a thin editing layer at `/admin` that changes the site's copy, images and page structure without touching code. Content used to be mirrored from Notion; the CMS is now the source of truth (see `design.md`).
+Claude-ON is a Vite + React 19 + TypeScript single-page app: an animated, guided learning site about Anthropic's Claude family. It layers a Supabase-backed login + per-module progress tracker, and ships **its own CMS** — a thin editing layer at `/admin` that changes the site's copy, images and page structure without touching code. Content used to be mirrored from Notion; the CMS is now the source of truth for `/`, every `/:slug` page, the site menu and the footer (see `design.md`; the architecture spec it follows is `CMS-SPEC-PORTABLE.md`). The art-directed pages (`/claude-code` and its curriculum, `/claude-design`, login/profile) stay code-owned; their slugs are reserved in `src/cms/slug.ts`.
+
+**CMS data flow:** `content/pages/*.json` + `content/shared/{nav,footer}.json` are the database. `scripts/cms-api.mjs` provides (a) `virtual:claude-on-content` — the public read path, bundling **published pages / visible sections only** so drafts never ship in client JS — and (b) the dev-only `/api/cms/*` write middleware (session re-checked on every route). `src/data/cms.ts` validates everything through the same `parseSection` the editor runs. Adding a section type touches exactly four total `Record`s (`SectionContent`, `SECTION_REGISTRY`, `PARSERS`, `SECTION_FIELDS`) — the compiler enforces completeness; never weaken it.
 
 ## Commands
 
@@ -41,7 +43,7 @@ Copy `.env.example` to `.env.local`:
 
 2. **Typed adapter layer.** `src/data/content.ts` and `src/data/subpages.ts` wrap `generated.json` with types, routes, and slug normalization. Slug/route maps live here and normalize Notion names so links don't break when labels change — keep them in sync with Notion section names.
 
-**Routing** (`src/App.tsx`) is client-side via `react-router-dom`. Order matters: `/claude-code/init` is registered before `/claude-code/:slug`, and `/:slug` (DynamicPage, for "what you need" database pages) is the catch-all before `*`. `ScrollReset` does custom scroll restoration — top when entering a child, restore position when returning child→parent — and must route through GSAP `ScrollTrigger` (`clearScrollMemory('manual')`, `refresh()`) and Lenis (`resize()` before `scrollTo`), or ScrollTrigger re-applies its own remembered scroll and undoes a plain assignment.
+**Routing** (`src/App.tsx`) is client-side via `react-router-dom`. Order matters: `/claude-code/init` is registered before `/claude-code/:slug`, and `/:slug` (SitePage) is the catch-all before `*` — it serves any **published CMS page** first and falls back to DynamicPage (the retired Notion mirror) for slugs the CMS doesn't own. `/admin/**` is the editor (gated by `AdminLayout`), `/preview` is the page inside every live-preview iframe. `ScrollReset` does custom scroll restoration — top when entering a child, restore position when returning child→parent — and must route through GSAP `ScrollTrigger` (`clearScrollMemory('manual')`, `refresh()`) and Lenis (`resize()` before `scrollTo`), or ScrollTrigger re-applies its own remembered scroll and undoes a plain assignment.
 
 **Motion stack** is already wired together: Lenis (smooth scroll, via `useLenis`), GSAP + ScrollTrigger (scroll-driven: ecosystem map, hero), Motion/Framer (entrances, layout, collapsibles), `split-type` (text splitting), three.js (`HeroOrb` shader). Extend these patterns; do not introduce a second scrolling or animation system. Respect existing reduced-motion guards and effect cleanup.
 

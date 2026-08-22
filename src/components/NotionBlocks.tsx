@@ -5,51 +5,10 @@ import Reveal from './ui/Reveal'
 import CodeBlock from './ui/CodeBlock'
 import Collapse from './ui/Collapse'
 import InlineMd from './ui/InlineMd'
+import { cleanHeading, headingSlug } from './notionHeadings'
 
 /** Renders synced Notion blocks with the site's design system. */
 
-/* ---- heading helpers (shared with the section table-of-contents) ---- */
-
-/** Strip Notion sync artifacts ("- ", stray "**", leading "#") from headings. */
-export function cleanHeading(text: string): string {
-  return (text ?? '')
-    .replace(/\*\*/g, '')
-    .replace(/`/g, '')
-    .replace(/^\s*#+\s*/, '')
-    .replace(/^\s*[-*]\s+/, '')
-    .trim()
-}
-
-function headingSlug(text: string): string {
-  return (
-    cleanHeading(text)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '') || 'section'
-  )
-}
-
-export interface TocItem {
-  id: string
-  label: string
-  level: 1 | 2
-}
-
-/** Deterministic, de-duplicated heading list — drives both anchors and the TOC. */
-export function headingList(blocks: NBlock[]): TocItem[] {
-  const seen = new Map<string, number>()
-  const out: TocItem[] = []
-  for (const b of blocks) {
-    if (b.type !== 'heading_1' && b.type !== 'heading_2') continue
-    const label = cleanHeading(b.text ?? '')
-    if (!label) continue
-    const base = headingSlug(b.text ?? '')
-    const n = seen.get(base) ?? 0
-    seen.set(base, n + 1)
-    out.push({ id: n ? `${base}-${n}` : base, label, level: b.type === 'heading_1' ? 1 : 2 })
-  }
-  return out
-}
 
 function headingIdMap(blocks: NBlock[]): WeakMap<NBlock, string> {
   const map = new WeakMap<NBlock, string>()
@@ -292,7 +251,7 @@ export default function Blocks({ blocks, nested = false }: { blocks: NBlock[]; n
   return (
     <div className={nested ? 'space-y-4' : 'space-y-7'}>
       {groups.map((g, i) => {
-        let el: ReactNode = null
+        let el: ReactNode
         if ((g as { type?: string }).type === 'list') {
           el = <List blocks={(g as { items: NBlock[] }).items} ordered={(g as { ordered: boolean }).ordered} />
         } else if ((g as { type?: string }).type === 'steps') {

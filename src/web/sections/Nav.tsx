@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { UserRound, Sun, Moon } from 'lucide-react'
@@ -29,15 +29,28 @@ export default function Nav({
   const { theme, toggleTheme } = useTheme()
   const [active, setActive] = useState('')
   const [scrolled, setScrolled] = useState(false)
+  /**
+   * A click *commits* its destination: while the smooth scroll travels
+   * (~1.4s), the pill would otherwise report every section it crosses.
+   * Measurement is held until the page arrives; scrolling by hand cancels
+   * the hold, because the reader has taken back control. (design.md §16)
+   */
+  const committedUntil = useRef(0)
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 })
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
+    const cancelHold = () => {
+      committedUntil.current = 0
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('wheel', cancelHold, { passive: true })
+    window.addEventListener('touchstart', cancelHold, { passive: true })
 
     const observer = new IntersectionObserver(
       (entries) => {
+        if (performance.now() < committedUntil.current) return
         for (const entry of entries) {
           if (entry.isIntersecting) setActive(entry.target.id)
         }
@@ -53,6 +66,8 @@ export default function Nav({
 
     return () => {
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('wheel', cancelHold)
+      window.removeEventListener('touchstart', cancelHold)
       observer.disconnect()
     }
   }, [links])
@@ -86,8 +101,15 @@ export default function Nav({
                     type="button"
                     onClick={() => {
                       const hash = hashOnThisPage(link.href)
-                      if (hash) scrollToTarget(hash)
-                      else window.location.assign(link.href)
+                      if (hash) {
+                        // commit the destination and hold measurement while
+                        // the page travels; hand-scrolling cancels the hold
+                        setActive(hash.slice(1))
+                        committedUntil.current = performance.now() + 1600
+                        scrollToTarget(hash)
+                      } else {
+                        window.location.assign(link.href)
+                      }
                     }}
                     className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
                       isActive ? 'text-ink' : 'text-muted hover:text-ink'

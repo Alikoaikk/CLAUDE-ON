@@ -1,23 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ProgressContext } from './ProgressContext'
-import { createClient, type Session } from '@supabase/supabase-js'
+import { type Session } from '@supabase/supabase-js'
+import { supabase, supabaseReady } from './supabaseClient'
 import {
   progressModules,
   type ProgressModule,
   type ProgressState,
   progressStates,
 } from '../data/claudeCodeProgress'
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-
-export const supabaseReady = Boolean(supabaseUrl && supabaseAnonKey)
-
-export const supabase = supabaseReady
-  ? createClient(supabaseUrl!, supabaseAnonKey!, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-    })
-  : null
 
 type ProgressRow = { module_id: string; state: ProgressState }
 
@@ -27,7 +17,7 @@ function emptyStates() {
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(supabaseReady)
   const [states, setStates] = useState<Record<string, ProgressState>>(emptyStates)
 
   const user = session?.user ?? null
@@ -53,10 +43,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [user])
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false)
-      return
-    }
+    // no client ⇒ loading already started false; nothing to subscribe to
+    if (!supabase) return
 
     let mounted = true
     supabase.auth.getSession().then(({ data }) => {
@@ -78,6 +66,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loading) {
+      // a fetch from an external system that sets state in its callbacks; the
+      // signed-out branch resets synchronously, which the rule cannot tell
+      // apart from a cascading render
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       void loadProgress()
     }
   }, [loadProgress, loading, user?.id])

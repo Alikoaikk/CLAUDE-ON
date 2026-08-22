@@ -16,6 +16,13 @@ const UPLOADS_DIR = path.join(PUBLIC_DIR, 'uploads')
 
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.avif']
+/**
+ * Only what a browser will actually render. `.mov` is refused by name: it is
+ * what a phone hands you, and outside one browser it will not play — listing
+ * it means an editor uploads a file, picks it, and gets a black rectangle.
+ * A silent failure is the one kind this picker exists to prevent.
+ */
+const VIDEO_EXTENSIONS = ['.mp4', '.webm']
 
 /**
  * Strip directories and unsafe characters. A filename is always a single
@@ -30,11 +37,17 @@ export function safeFileName(name: string): string {
     .replace(/[^a-z0-9._-]+/g, '-')
     .replace(/^[-.]+|[-.]+$/g, '')
     .slice(0, 80)
-  return `${stem || 'image'}${IMAGE_EXTENSIONS.includes(ext) ? ext : ''}`
+  const keepExt = IMAGE_EXTENSIONS.includes(ext) || VIDEO_EXTENSIONS.includes(ext)
+  return `${stem || 'image'}${keepExt ? ext : ''}`
 }
 
 export const isImageFile = (name: string): boolean =>
   IMAGE_EXTENSIONS.includes(path.extname(name).toLowerCase())
+
+export const isVideoFile = (name: string): boolean =>
+  VIDEO_EXTENSIONS.includes(path.extname(name).toLowerCase())
+
+export const isMediaFile = (name: string): boolean => isImageFile(name) || isVideoFile(name)
 
 /** Every picture under `public/`, newest-looking directories first. */
 export async function listImages(): Promise<LibraryImage[]> {
@@ -53,7 +66,7 @@ export async function listImages(): Promise<LibraryImage[]> {
       const url = `${prefix}/${entry.name}`
       if (entry.isDirectory()) {
         await walk(full, url, depth + 1)
-      } else if (isImageFile(entry.name)) {
+      } else if (isMediaFile(entry.name)) {
         const info = await stat(full).catch(() => null)
         out.push({ src: url, name: entry.name, bytes: info?.size ?? 0 })
       }
@@ -78,8 +91,15 @@ export async function saveUpload(filename: string, data: Buffer): Promise<string
     const mb = (data.byteLength / 1024 / 1024).toFixed(1)
     throw new UploadError(`That picture is ${mb} MB — the limit is 8 MB.`)
   }
-  if (!isImageFile(filename)) {
-    throw new UploadError('That file isn’t a picture. Use a PNG, JPG, GIF, WEBP, SVG or AVIF.')
+  if (path.extname(filename).toLowerCase() === '.mov') {
+    throw new UploadError(
+      'That video is a .mov, which most browsers won’t play. Export it as MP4 or WEBM and send that instead.',
+    )
+  }
+  if (!isMediaFile(filename)) {
+    throw new UploadError(
+      'That file isn’t a picture or a video. Use PNG, JPG, GIF, WEBP, SVG, AVIF, MP4 or WEBM.',
+    )
   }
 
   const safe = safeFileName(filename)
