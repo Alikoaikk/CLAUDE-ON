@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import type { SectionContent } from '@shared/content'
+import { useRevealOn } from '@shared/reveal'
 import Reveal from '../../components/ui/Reveal'
 import TiltCard from '../../components/ui/TiltCard'
 
 type Card = SectionContent['knowledge_gallery']['cards'][number]
 
 function CardItem({ card, index }: { card: Card; index: number }) {
+  const revealOn = useRevealOn()
   const external = /^https?:/.test(card.href)
   const inner = (
     <>
@@ -39,7 +41,7 @@ function CardItem({ card, index }: { card: Card; index: number }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 22 }}
+      initial={revealOn ? { opacity: 0, y: 22 } : false}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.6, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}

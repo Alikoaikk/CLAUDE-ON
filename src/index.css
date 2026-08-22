@@ -86,6 +86,25 @@
   --color-code-fg: #f3ddc4;
 }
 
+/* ------------------------------------------------------------------ *
+ * Editor-paintable band surfaces (CMS row property `background`).
+ * Built ONLY from the theme tokens, so ink colours adapt with the theme
+ * and no choice an editor can reach loses contrast. Absent = transparent
+ * over the page, which is every band's own default.
+ * ------------------------------------------------------------------ */
+.surface-band {
+  transition: background-color 0.3s ease;
+}
+.surface-tint {
+  background-color: var(--color-tint-1);
+}
+.surface-panel {
+  background-color: var(--color-surface);
+}
+.surface-elevated {
+  background-color: var(--color-elevated);
+}
+
 html {
   scroll-behavior: auto;
 }

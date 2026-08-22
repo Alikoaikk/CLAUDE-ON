@@ -1,0 +1,12 @@
+{
+  "id": "footer",
+  "type": "footer",
+  "visible": true,
+  "content": {
+    "marquee": "CLAUDE-ON",
+    "note": "Claude-ON",
+    "stamp": "🗓️ LAST UPDATED — JUNE 2026",
+    "links": [],
+    "showBackToTop": true
+  }
+}

@@ -34,8 +34,12 @@
      tsconfig.node.json against Node's types instead. */
   "exclude": [
     "src/cms/store.ts",
+    "src/cms/files.ts",
     "src/cms/media.ts",
     "src/cms/auth.ts",
+    "src/cms/users.ts",
+    "src/cms/pending.ts",
+    "src/cms/activity.ts",
     "src/cms/destinations.ts",
     "src/cms/*.test.ts"
   ]

@@ -26,6 +26,9 @@ export type Field =
   | (Base & { kind: 'text'; placeholder?: string })
   | (Base & { kind: 'textarea'; rows?: number })
   | (Base & { kind: 'image' })
+  /** a bare path string; its description must survive the editor supplying the
+   *  video as a link, so alt never rides beside it (spec §6.1) */
+  | (Base & { kind: 'video' })
   | (Base & { kind: 'link' })
   | (Base & { kind: 'href' })
   | (Base & { kind: 'strings'; itemLabel: string; max?: number })
@@ -41,6 +44,11 @@ export type Field =
       min?: number
       max?: number
     })
+
+/** A settings field is a switch, a dropdown or a number — on an edit screen it
+ *  belongs in the sticky rail, apart from the words. (design.md §9) */
+export const isSetting = (field: Field): boolean =>
+  field.kind === 'toggle' || field.kind === 'select' || field.kind === 'number'
 
 /** Which shelf of the add menu a type sits on. */
 export type Category =
@@ -540,6 +548,8 @@ export const SECTION_FIELDS: Fields = {
         itemLabel: 'Link',
         min: 1,
         max: 12,
+        hint:
+          'Keep these in the same order as the sections down the page: the bar highlights the link whose section you are reading, and it works that out by walking this list from the top. Hiding a section does not remove its link — take the link out here too.',
         fields: [
           { key: 'label', label: 'Words', kind: 'text' },
           { key: 'href', label: 'Goes to', kind: 'href' },
@@ -559,15 +569,64 @@ export const SECTION_FIELDS: Fields = {
       showAccount: true,
     },
   },
+
+  footer: {
+    label: 'Site footer',
+    description:
+      'The closing band at the bottom of every page. Site-wide — editing it changes all pages.',
+    category: 'Site-wide',
+    fields: [
+      {
+        key: 'marquee',
+        label: 'Drifting word',
+        kind: 'text',
+        hint: 'The oversized outline word that slides across the top. Leave empty to remove it.',
+      },
+      { key: 'note', label: 'Small line', kind: 'text' },
+      {
+        key: 'stamp',
+        label: 'Stamp',
+        kind: 'text',
+        hint: 'The typewriter line on the right — e.g. a “last updated” note.',
+      },
+      {
+        key: 'links',
+        label: 'Footer links',
+        kind: 'list',
+        itemLabel: 'Link',
+        max: 12,
+        hint: 'A link needs both its words and a destination before it appears.',
+        fields: [
+          { key: 'label', label: 'Words', kind: 'text' },
+          { key: 'href', label: 'Goes to', kind: 'href' },
+        ],
+      },
+      {
+        key: 'showBackToTop',
+        label: 'Back-to-top button',
+        kind: 'toggle',
+        onLabel: 'Showing',
+        offLabel: 'Hidden',
+      },
+    ],
+    starter: {
+      marquee: 'CLAUDE-ON',
+      note: 'Claude-ON',
+      stamp: '🗓️ LAST UPDATED — JUNE 2026',
+      links: [],
+      showBackToTop: true,
+    },
+  },
 }
 
 /* ------------------------------- add menu ------------------------------- */
 
 /**
- * Off the add menu, but still schema'd so its edit form can be drawn.
- * The nav is site-wide chrome — adding one to a page would give it a second bar.
+ * Off the add menu, but still schema'd so their edit forms can be drawn.
+ * The nav and footer are site-wide chrome — adding one to a page would give it
+ * a second bar or a second closing band.
  */
-const NOT_ADDABLE: readonly SectionType[] = ['nav']
+const NOT_ADDABLE: readonly SectionType[] = ['nav', 'footer']
 
 export interface SectionChoice {
   type: SectionType

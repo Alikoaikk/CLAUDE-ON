@@ -159,6 +159,20 @@ describe('sections', () => {
     await expect(store.addSection('home', 'not_a_type')).rejects.toThrow()
   })
 
+  it('never mints an id that is already taken, even after moves and deletes', async () => {
+    // ids derive from sort_order at add time, but reordering swaps sort_orders
+    // while ids stay put — the arithmetic alone would collide here
+    const first = await store.addSection('home', 'callout') // callout-20, sort 20
+    await store.moveSection('home', first, 'up') // callout-20 now sits at sort 10
+    await store.deleteSection('home', 'hero-10') // highest sort is now 10
+    const second = await store.addSection('home', 'callout') // naive id: callout-20 — taken
+
+    const page = await store.getStoredPage('home')
+    const ids = page!.sections.map((s) => s.id)
+    expect(second).not.toBe(first)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
   it('moves by swapping neighbours, preserving the gaps', async () => {
     await store.addSection('home', 'callout') // sort_order 20
     await store.moveSection('home', 'callout-20', 'up')
@@ -169,6 +183,52 @@ describe('sections', () => {
       { id: 'callout-20', sort_order: 10 },
       { id: 'hero-10', sort_order: 20 },
     ])
+  })
+
+  it('breaks a sort_order tie by renumbering, so the arrow keeps working', async () => {
+    // only a hand-edited file can produce a tie — and a swap of two equal
+    // numbers is a permanent no-op: the arrow works once and then never again
+    await seedPage('tied', [
+      { id: 'a', type: 'hero', sort_order: 10, visible: true, content: {} },
+      { id: 'b', type: 'hero', sort_order: 10, visible: true, content: {} },
+      { id: 'c', type: 'hero', sort_order: 20, visible: true, content: {} },
+    ])
+    await store.moveSection('tied', 'c', 'up')
+    const page = await store.getStoredPage('tied')
+    expect(page!.sections.map((s) => s.id)).toEqual(['a', 'c', 'b'])
+    const orders = page!.sections.map((s) => s.sort_order)
+    expect(new Set(orders).size).toBe(3)
+  })
+
+  it('stores row properties as ABSENCE: on-by-default switches never write true', async () => {
+    await store.updateSectionRow('home', 'hero-10', {
+      content: { title: 'Claude' },
+      visible: true,
+      background: 'tint',
+      reveal: false,
+    })
+    let section = (await store.getStoredPage('home'))!.sections[0]
+    expect(section.background).toBe('tint')
+    expect(section.reveal).toBe(false)
+
+    // toggled back to the defaults, the keys VANISH — byte-identical to a row
+    // saved before the switches existed, which is what removes migrations
+    await store.updateSectionRow('home', 'hero-10', {
+      content: { title: 'Claude' },
+      visible: true,
+      background: '',
+      reveal: true,
+    })
+    section = (await store.getStoredPage('home'))!.sections[0]
+    expect('background' in section).toBe(false)
+    expect('reveal' in section).toBe(false)
+  })
+
+  it('stores the page-level reveal as absence too', async () => {
+    await store.updatePageMeta('home', 'Home', '', false)
+    expect((await store.getStoredPage('home'))!.reveal).toBe(false)
+    await store.updatePageMeta('home', 'Home', '', true)
+    expect('reveal' in (await store.getStoredPage('home'))!).toBe(false)
   })
 
   it('does nothing when moving past the end', async () => {
@@ -232,6 +292,35 @@ describe('write discipline', () => {
     const { readdir } = await import('node:fs/promises')
     const files = await readdir(path.join(root, 'pages'))
     expect(files.filter((f) => f.includes('.tmp'))).toEqual([])
+  })
+})
+
+describe('concurrent page creation', () => {
+  it('two editors adding the same address at once: exactly one wins', async () => {
+    // uniqueness is re-checked *inside* the write queue — a check made outside
+    // it would pass for both and the second write would replace the first page
+    const results = await Promise.allSettled([
+      store.createPage('offers', 'Offers A'),
+      store.createPage('offers', 'Offers B'),
+    ])
+    const fulfilled = results.filter((r) => r.status === 'fulfilled')
+    expect(fulfilled).toHaveLength(1)
+    expect(await store.getStoredPage('offers')).not.toBeNull()
+  })
+})
+
+describe('the shared footer', () => {
+  it('is created on first save and hides without being deleted', async () => {
+    expect(await store.getStoredFooter()).toBeNull()
+
+    await store.updateFooter({ marquee: 'CLAUDE-ON', note: '', stamp: '', links: [] })
+    expect(await store.getStoredFooter()).not.toBeNull()
+    expect(await store.getFooter()).not.toBeNull()
+
+    await store.setFooterVisible(false)
+    expect(await store.getFooter()).toBeNull()
+    // still editable — hiding is not deleting
+    expect(await store.getStoredFooter()).not.toBeNull()
   })
 })
 

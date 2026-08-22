@@ -35,8 +35,12 @@
     "vite.config.ts",
     "scripts/cms-api.d.ts",
     "src/cms/store.ts",
+    "src/cms/files.ts",
     "src/cms/media.ts",
     "src/cms/auth.ts",
+    "src/cms/users.ts",
+    "src/cms/pending.ts",
+    "src/cms/activity.ts",
     "src/cms/destinations.ts",
     "src/cms/*.test.ts"
   ]

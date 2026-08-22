@@ -53,6 +53,8 @@
   --cms-warn-soft: light-dark(#fffaeb, #2c1e0a);
   --cms-ok: light-dark(#067647, #47cd89);
   --cms-ok-soft: light-dark(#ecfdf3, #0d2419);
+  --cms-info: light-dark(#175cd3, #7ab3ff);
+  --cms-info-soft: light-dark(#eff4ff, #101c2e);
 
   /* ── radii ────────────────────────────────────────────────── */
   --cms-radius: 7px;

@@ -35,5 +35,10 @@ shots/
 public/uploads/*
 !public/uploads/.gitkeep
 
+# The CMS's private files: password hashes and the operational audit log.
+# Everything else under content/ is tracked because it IS the site.
+content/users.json
+content/activity/
+
 # Claude Code local settings
 .claude/settings.local.json

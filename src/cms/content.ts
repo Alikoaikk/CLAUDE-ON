@@ -13,6 +13,7 @@
 
 import {
   CARD_HOVERS,
+  SECTION_SURFACES,
   STATUS_VALUES,
   type CardHover,
   type LinkRef,
@@ -20,6 +21,7 @@ import {
   type NBlock,
   type Section,
   type SectionContent,
+  type SectionSurface,
   type SectionType,
   type SharedBlock,
   type StatusValue,
@@ -328,6 +330,25 @@ export const PARSERS: Parsers = {
       showAccount: bool(r.showAccount, true),
     }
   },
+
+  // Chrome: renders sensibly however little it holds, so nothing is required.
+  // Half-filled links are dropped like every other link.
+  footer: (r) => ({
+    marquee: str(r.marquee),
+    note: str(r.note),
+    stamp: str(r.stamp),
+    links: list(
+      r.links,
+      (item) => {
+        if (!isObj(item)) return null
+        const label = str(item.label).trim()
+        const href = str(item.href).trim()
+        return label && href ? { label, href } : null
+      },
+      12,
+    ),
+    showBackToTop: bool(r.showBackToTop, true),
+  }),
 }
 
 /* ------------------------- the section boundary ------------------------- */
@@ -353,6 +374,17 @@ export function parseContent(type: string, content: unknown): SectionContent[Sec
   return parser(raw)
 }
 
+/** An unrecognised surface becomes `undefined`, never a fallback — guessing a
+ *  colour because a value was mistyped repaints a band for no reason. */
+function surface(v: unknown): SectionSurface | undefined {
+  return SECTION_SURFACES.includes(v as SectionSurface) ? (v as SectionSurface) : undefined
+}
+
+/** Absent-means-on: only an explicit `false` turns the switch off. */
+export function revealOf(v: unknown): false | undefined {
+  return v === false ? false : undefined
+}
+
 /** Validate a stored page row. Returns the `Section`, or `null` to drop it. */
 export function parseSection(row: StoredSection): Section | null {
   const content = parseContent(row.type, row.content)
@@ -360,11 +392,15 @@ export function parseSection(row: StoredSection): Section | null {
     warn(`section "${row.id}" (${row.type}) failed validation — dropped`)
     return null
   }
+  const background = surface(row.background)
+  const reveal = revealOf(row.reveal)
   return {
     id: str(row.id, row.type),
     type: row.type,
     sort_order: num(row.sort_order, 0, -1e6, 1e6),
     visible: bool(row.visible),
+    ...(background ? { background } : {}),
+    ...(reveal === false ? { reveal } : {}),
     content,
   } as Section
 }

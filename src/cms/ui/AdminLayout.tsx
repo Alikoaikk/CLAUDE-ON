@@ -1,34 +1,39 @@
 /**
  * The gate and the shell — "Studio".
  *
- * Everything under `/admin` renders inside this, so an unauthenticated visitor
- * gets the sign-in screen instead of any screen below — **including ones added
- * later, without each having to remember to check**.
+ * Everything under /admin renders inside this, so an unauthenticated visitor
+ * gets the sign-in screen instead of any screen below — **including screens
+ * added later, without each having to remember to check**. Signed in, the
+ * chrome offers only the screens this account's capabilities can use, from
+ * ONE rule (`visibleScreens`) worn by the sidebar and nothing else — a rule
+ * that lived in two files would eventually be widened in only one of them.
  *
- * The shell is application chrome, not a page: a glass top bar carrying the
- * hologram mark and the wordmark, a fixed sidebar of the pages and the block
- * library, and a scrolling work area. It shares no tokens, type or motion with
- * the public site — but it wears the site's coral signature so the two read as
- * one product. Light/dark/system is the editor's own, decided here and applied
- * by `data-cms-theme` on the single `.cms` root.
+ * An account whose roles were all removed lands on a plain "this account
+ * cannot reach anything" panel — a page, not a redirect loop.
  */
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
+  Activity,
   ExternalLink,
   FileText,
+  Inbox,
   LayoutGrid,
   LogOut,
   Menu,
   Monitor,
   Moon,
   Navigation,
+  PanelBottom,
   Plus,
   Sun,
+  UserRound,
+  Users,
 } from 'lucide-react'
-import { getSession, listPages, signIn, signOut } from '../api'
-import type { PageSummary } from '../types'
+import { getMyCounts, getSession, listPages, signIn, signOut } from '../api'
+import type { PageSummary, QueueCounts, SessionUser } from '../types'
+import { SessionContext } from './session'
 import { Button, Chip, Field, Input, Notice, Panel } from './chrome'
 import HologramMark from './HologramMark'
 import './admin.css'
@@ -139,70 +144,168 @@ const railLink = (active: boolean) =>
 const railHeadingText = 'text-[10px] font-semibold tracking-[0.1em] text-[var(--cms-faint)] uppercase'
 const railHeading = `mb-1.5 px-2.5 ${railHeadingText}`
 
-function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+function Sidebar({
+  user,
+  counts,
+  onNavigate,
+}: {
+  user: SessionUser
+  counts: QueueCounts | null
+  onNavigate?: () => void
+}) {
   const { slug } = useParams()
   const { pathname } = useLocation()
   const [pages, setPages] = useState<PageSummary[]>([])
+  const can = (cap: string) => user.capabilities.includes(cap as never)
 
   useEffect(() => {
+    if (!can('view_content')) return
     listPages().then(setPages, () => setPages([]))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
+
+  // what needs THIS person: a reviewer sees the actionable number, an editor
+  // their own sent-back work
+  const badge = can('review') ? (counts?.actionable ?? 0) : (counts?.mine ?? 0)
 
   return (
     <nav className="flex h-full flex-col gap-6 overflow-y-auto p-3">
-      <div>
-        <div className="mb-1.5 flex items-center justify-between px-2.5">
-          <span className={railHeadingText}>Pages</span>
-          <Link to="/admin/new" onClick={onNavigate} title="Create a page">
-            <Button variant="quiet" size="sm" aria-label="Create a page">
-              <Plus size={14} />
-            </Button>
+      {can('view_content') && (
+        <div>
+          <div className="mb-1.5 flex items-center justify-between px-2.5">
+            <span className={railHeadingText}>Pages</span>
+            {can('edit_content') && (
+              <Link to="/admin/new" onClick={onNavigate} title="Create a page">
+                <Button variant="quiet" size="sm" aria-label="Create a page">
+                  <Plus size={14} />
+                </Button>
+              </Link>
+            )}
+          </div>
+
+          <ul className="space-y-px">
+            {pages.map((page) => (
+              <li key={page.slug}>
+                <Link
+                  to={`/admin/${page.slug}`}
+                  onClick={onNavigate}
+                  className={railLink(slug === page.slug && pathname.startsWith('/admin/'))}
+                >
+                  <FileText size={14} className="shrink-0 opacity-70" />
+                  <span className="min-w-0 flex-1 truncate">{page.title}</span>
+                  {!page.published && <Chip tone="hidden">Off</Chip>}
+                </Link>
+              </li>
+            ))}
+            {pages.length === 0 && (
+              <li className="px-2.5 py-1.5 text-[12px] text-[var(--cms-faint)]">No pages yet.</li>
+            )}
+          </ul>
+        </div>
+      )}
+
+      {can('view_content') && (
+        <div>
+          <p className={railHeading}>Library</p>
+          <Link
+            to="/admin/blocks"
+            onClick={onNavigate}
+            className={railLink(pathname === '/admin/blocks')}
+          >
+            <LayoutGrid size={14} className="shrink-0 opacity-70" />
+            <span className="flex-1">Blocks</span>
           </Link>
         </div>
+      )}
 
-        <ul className="space-y-px">
-          {pages.map((page) => (
-            <li key={page.slug}>
-              <Link
-                to={`/admin/${page.slug}`}
-                onClick={onNavigate}
-                className={railLink(slug === page.slug && pathname.startsWith('/admin/'))}
-              >
-                <FileText size={14} className="shrink-0 opacity-70" />
-                <span className="min-w-0 flex-1 truncate">{page.title}</span>
-                {!page.published && <Chip tone="hidden">Off</Chip>}
+      {can('view_content') && (
+        <div>
+          <p className={railHeading}>Site-wide</p>
+          <ul className="space-y-px">
+            <li>
+              <Link to="/admin/nav" onClick={onNavigate} className={railLink(pathname === '/admin/nav')}>
+                <Navigation size={14} className="shrink-0 opacity-70" />
+                Site menu
               </Link>
             </li>
-          ))}
-          {pages.length === 0 && (
-            <li className="px-2.5 py-1.5 text-[12px] text-[var(--cms-faint)]">No pages yet.</li>
+            <li>
+              <Link
+                to="/admin/footer"
+                onClick={onNavigate}
+                className={railLink(pathname === '/admin/footer')}
+              >
+                <PanelBottom size={14} className="shrink-0 opacity-70" />
+                Site footer
+              </Link>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      <div>
+        <p className={railHeading}>Working</p>
+        <ul className="space-y-px">
+          {can('view_queue') && (
+            <li>
+              <Link
+                to="/admin/review"
+                onClick={onNavigate}
+                className={railLink(pathname === '/admin/review')}
+              >
+                <Inbox size={14} className="shrink-0 opacity-70" />
+                <span className="flex-1">Review</span>
+                {badge > 0 && <Chip tone="warn">{badge}</Chip>}
+              </Link>
+            </li>
           )}
+          {!can('view_queue') && can('edit_content') && (
+            <li>
+              <Link
+                to="/admin/review"
+                onClick={onNavigate}
+                className={railLink(pathname === '/admin/review')}
+              >
+                <Inbox size={14} className="shrink-0 opacity-70" />
+                <span className="flex-1">My changes</span>
+                {badge > 0 && <Chip tone="warn">{badge}</Chip>}
+              </Link>
+            </li>
+          )}
+          {can('manage_users') && (
+            <li>
+              <Link
+                to="/admin/people"
+                onClick={onNavigate}
+                className={railLink(pathname === '/admin/people')}
+              >
+                <Users size={14} className="shrink-0 opacity-70" />
+                People
+              </Link>
+            </li>
+          )}
+          {can('view_activity') && (
+            <li>
+              <Link
+                to="/admin/activity"
+                onClick={onNavigate}
+                className={railLink(pathname === '/admin/activity')}
+              >
+                <Activity size={14} className="shrink-0 opacity-70" />
+                Activity
+              </Link>
+            </li>
+          )}
+          <li>
+            <Link
+              to="/admin/profile"
+              onClick={onNavigate}
+              className={railLink(pathname === '/admin/profile')}
+            >
+              <UserRound size={14} className="shrink-0 opacity-70" />
+              Profile
+            </Link>
+          </li>
         </ul>
-      </div>
-
-      <div>
-        <p className={railHeading}>Library</p>
-        <Link
-          to="/admin/blocks"
-          onClick={onNavigate}
-          className={railLink(pathname === '/admin/blocks')}
-        >
-          <LayoutGrid size={14} className="shrink-0 opacity-70" />
-          <span className="flex-1">Blocks</span>
-          <span className="text-[11px] text-[var(--cms-faint)]">Add to any page</span>
-        </Link>
-      </div>
-
-      <div>
-        <p className={railHeading}>Site-wide</p>
-        <Link
-          to="/admin/nav"
-          onClick={onNavigate}
-          className={railLink(pathname === '/admin/nav')}
-        >
-          <Navigation size={14} className="shrink-0 opacity-70" />
-          Site menu
-        </Link>
       </div>
 
       <a
@@ -224,6 +327,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const { pref, resolved, cycle } = useCmsTheme()
   const [state, setState] = useState<'checking' | 'in' | 'out' | 'off'>('checking')
+  const [user, setUser] = useState<SessionUser | null>(null)
+  const [counts, setCounts] = useState<QueueCounts | null>(null)
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -242,24 +348,38 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   const check = useCallback(() => {
     getSession().then(
-      ({ signedIn, enabled }) => setState(!enabled ? 'off' : signedIn ? 'in' : 'out'),
+      ({ enabled, user: sessionUser }) => {
+        setUser(sessionUser)
+        setState(!enabled ? 'off' : sessionUser ? 'in' : 'out')
+      },
       () => setState('off'),
     )
   }, [])
 
   useEffect(check, [check, pathname])
 
+  // the badge follows the person around the editor
+  useEffect(() => {
+    if (state !== 'in') return
+    getMyCounts().then(setCounts, () => setCounts(null))
+  }, [state, pathname])
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const result = await signIn(password).catch((err: Error) => ({ ok: false, error: err.message }))
+    const result = await signIn(username, password).catch((err: Error) => ({
+      ok: false as const,
+      error: err.message,
+      user: undefined,
+    }))
     setBusy(false)
-    if (!result.ok) {
-      setError(result.error ?? 'That password is not right.')
+    if (!result.ok || !result.user) {
+      setError(result.error ?? 'That name and password don’t match.')
       return
     }
     setPassword('')
+    setUser(result.user)
     setState('in')
   }
 
@@ -302,10 +422,17 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <SignedOutFrame theme={resolved}>
         <form onSubmit={submit}>
           <Panel className="space-y-4 p-5">
+            <Field label="Name" hint="Your account name — or “owner” for the built-in account.">
+              <Input
+                autoFocus
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+            </Field>
             <Field label="Password">
               <Input
                 type="password"
-                autoFocus
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -319,7 +446,33 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </form>
       </SignedOutFrame>
     )
-  } else {
+  } else if (user && user.capabilities.length === 0) {
+    // an account whose roles were all removed has nowhere to be sent — a
+    // guard that redirected anyway would spin; this is a page, not a loop
+    body = (
+      <SignedOutFrame theme={resolved}>
+        <Panel className="space-y-3 p-5 text-center">
+          <p className="text-[14px] font-semibold text-[var(--cms-ink)]">
+            This account can’t reach anything
+          </p>
+          <p className="text-[13px] leading-relaxed text-[var(--cms-muted)]">
+            Every role has been removed from “{user.name}”. Ask whoever manages accounts to give it
+            one back.
+          </p>
+          <Button
+            variant="secondary"
+            onClick={async () => {
+              await signOut().catch(() => {})
+              setUser(null)
+              setState('out')
+            }}
+          >
+            <LogOut size={14} /> Sign out
+          </Button>
+        </Panel>
+      </SignedOutFrame>
+    )
+  } else if (user) {
     body = (
       <>
         <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-[var(--cms-line)] bg-[var(--cms-glass)] px-3 backdrop-blur-xl sm:px-4">
@@ -327,7 +480,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             variant="quiet"
             size="sm"
             className="lg:hidden"
-            aria-label="Pages"
+            aria-label="Menu"
             onClick={() => setDrawer((v) => !v)}
           >
             <Menu size={16} />
@@ -350,11 +503,19 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 <ExternalLink size={14} /> View site
               </Button>
             </a>
+            <Link
+              to="/admin/profile"
+              className="hidden items-center gap-1.5 rounded-[var(--cms-radius)] px-2 py-1 text-[12px] text-[var(--cms-muted)] transition-colors hover:bg-[var(--cms-sunken)] hover:text-[var(--cms-ink)] sm:flex"
+              title="Your profile"
+            >
+              <UserRound size={13} /> {user.name}
+            </Link>
             <Button
               variant="secondary"
               size="sm"
               onClick={async () => {
                 await signOut().catch(() => {})
+                setUser(null)
                 setState('out')
               }}
             >
@@ -368,13 +529,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             drawer ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          <Sidebar onNavigate={() => setDrawer(false)} />
+          <Sidebar user={user} counts={counts} onNavigate={() => setDrawer(false)} />
         </aside>
 
         {drawer && (
           <button
             type="button"
-            aria-label="Close the page list"
+            aria-label="Close the menu"
             onClick={() => setDrawer(false)}
             className="fixed inset-0 top-14 z-10 bg-black/30 lg:hidden"
           />
@@ -388,8 +549,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="cms min-h-screen" data-cms-theme={themeAttr}>
-      {body}
-    </div>
+    <SessionContext.Provider value={state === 'in' ? user : null}>
+      <div className="cms min-h-screen" data-cms-theme={themeAttr}>
+        {body}
+      </div>
+    </SessionContext.Provider>
   )
 }

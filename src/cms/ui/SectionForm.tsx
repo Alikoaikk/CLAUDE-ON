@@ -5,12 +5,16 @@
  * arbitrarily nested lists work without inventing a form-encoding scheme, and
  * the save hands the server exactly the shape the validator expects.
  *
- * Every top-level switch, dropdown and number sits in a right-hand "Settings"
- * column, leaving words and pictures on the left. (design.md §9)
+ * The edit screens split a section's fields semantically: words, pictures and
+ * lists in the main column; every **top-level** switch, dropdown and number in
+ * a sticky "Settings" rail (`only="settings"`), so an editor writing copy is
+ * never interrupted by a "cards across" dropdown. Only top-level ones move — a
+ * toggle inside a list item belongs to that item and stays beside its
+ * siblings, or it is torn away from the card it describes. (design.md §9)
  */
 
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react'
-import type { Field } from '../fields'
+import { isSetting, type Field } from '../fields'
 import { Button, Chip, Field as Labelled, Input, Select, Textarea, Toggle } from './chrome'
 import ImagePicker from './ImagePicker'
 import DestinationPicker from './DestinationPicker'
@@ -19,10 +23,6 @@ type Content = Record<string, unknown>
 
 const asObject = (v: unknown): Content => (typeof v === 'object' && v !== null ? (v as Content) : {})
 const asArray = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
-
-/** A settings field is a switch, a dropdown or a number — it belongs in the rail. */
-const isSetting = (field: Field) =>
-  field.kind === 'toggle' || field.kind === 'select' || field.kind === 'number'
 
 /** A field that wants the full width of its row. */
 const isWide = (field: Field) =>
@@ -43,7 +43,7 @@ function blankItem(fields: Field[]): Content {
   return item
 }
 
-function FieldInput({
+export function FieldInput({
   field,
   value,
   onChange,
@@ -73,6 +73,11 @@ function FieldInput({
 
     case 'image':
       return <ImagePicker value={typeof value === 'string' ? value : ''} onChange={onChange} />
+
+    case 'video':
+      return (
+        <ImagePicker accept="video" value={typeof value === 'string' ? value : ''} onChange={onChange} />
+      )
 
     case 'href':
       return <DestinationPicker value={typeof value === 'string' ? value : ''} onChange={onChange} />
@@ -281,49 +286,38 @@ export default function SectionForm({
   content,
   onChange,
   sealed,
+  only,
 }: {
   fields: Field[]
   content: Content
   onChange: (next: Content) => void
   sealed?: boolean
+  /** draw only the words (main column) or only the settings (the rail) */
+  only?: 'words' | 'settings'
 }) {
-  const words = fields.filter((f) => !isSetting(f))
-  const settings = fields.filter(isSetting)
+  const shown = fields.filter((f) =>
+    only === 'settings' ? isSetting(f) : only === 'words' ? !isSetting(f) : true,
+  )
 
   const set = (key: string, value: unknown) => onChange({ ...content, [key]: value })
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_15rem]">
-      <div className="space-y-4">
-        {sealed && (
-          <div className="flex items-start gap-2.5 rounded-[var(--cms-radius)] border border-[var(--cms-line)] bg-[var(--cms-sunken)] p-3">
-            <Chip>Fixed layout</Chip>
-            <p className="text-[12px] leading-relaxed text-[var(--cms-muted)]">
-              You can change the words below. This block’s layout, spacing and movement are fixed, so
-              it keeps working at every screen size without a designer looking at it.
-            </p>
-          </div>
-        )}
-
-        {words.map((field) => (
-          <Labelled key={field.key} label={field.label} hint={field.hint}>
-            <FieldInput field={field} value={content[field.key]} onChange={(v) => set(field.key, v)} />
-          </Labelled>
-        ))}
-      </div>
-
-      {settings.length > 0 && (
-        <div className="h-fit space-y-4 rounded-[var(--cms-radius)] border border-[var(--cms-line)] bg-[var(--cms-sunken)] p-3.5">
-          <p className="text-[11px] font-semibold tracking-[0.06em] text-[var(--cms-faint)] uppercase">
-            Settings
+    <div className="space-y-4">
+      {sealed && only !== 'settings' && (
+        <div className="flex items-start gap-2.5 rounded-[var(--cms-radius)] border border-[var(--cms-line)] bg-[var(--cms-sunken)] p-3">
+          <Chip>Fixed layout</Chip>
+          <p className="text-[12px] leading-relaxed text-[var(--cms-muted)]">
+            You can change the words below. This block’s layout, spacing and movement are fixed, so
+            it keeps working at every screen size without a designer looking at it.
           </p>
-          {settings.map((field) => (
-            <Labelled key={field.key} label={field.label} hint={field.hint}>
-              <FieldInput field={field} value={content[field.key]} onChange={(v) => set(field.key, v)} />
-            </Labelled>
-          ))}
         </div>
       )}
+
+      {shown.map((field) => (
+        <Labelled key={field.key} label={field.label} hint={field.hint}>
+          <FieldInput field={field} value={content[field.key]} onChange={(v) => set(field.key, v)} />
+        </Labelled>
+      ))}
     </div>
   )
 }

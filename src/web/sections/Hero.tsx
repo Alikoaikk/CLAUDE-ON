@@ -3,16 +3,21 @@ import { motion } from 'motion/react'
 import gsap from 'gsap'
 import SplitType from 'split-type'
 import type { SectionContent } from '@shared/content'
+import { useRevealOn } from '@shared/reveal'
 import { prefersReducedMotion } from '../../hooks/useLenis'
 
 const HeroOrb = lazy(() => import('../../components/HeroOrb'))
 
 export default function Hero({ title, accent, heading, intro, showOrb, scrollCue }: SectionContent['hero']) {
+  // one flag for every entrance: the band's reveal switch off, or the reader's
+  // reduced-motion preference, both render the final state immediately. The
+  // headline may start hidden ONLY when the intro that reveals it will run.
+  const revealOn = useRevealOn() && !prefersReducedMotion()
   const rootRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   useLayoutEffect(() => {
-    if (prefersReducedMotion()) return
+    if (!revealOn) return
     const ctx = gsap.context(() => {
       const split = new SplitType(titleRef.current!, { types: 'chars' })
       // background-clip:text doesn't survive SplitType's nested spans —
@@ -42,7 +47,7 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
     }, rootRef)
     return () => ctx.revert()
     // re-run when the words change, so a CMS edit re-splits the headline
-  }, [title, accent])
+  }, [revealOn, title, accent])
 
   return (
     <div
@@ -63,7 +68,7 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
       <div className="hero-content relative z-10 mx-auto max-w-5xl px-6 text-center">
         <h1
           ref={titleRef}
-          className="font-display text-[clamp(4rem,14vw,11rem)] leading-[0.95] font-semibold tracking-tight opacity-0 [&_.char]:inline-block"
+          className={`font-display text-[clamp(4rem,14vw,11rem)] leading-[0.95] font-semibold tracking-tight [&_.char]:inline-block ${revealOn ? 'opacity-0' : ''}`}
           style={{ perspective: 600 }}
         >
           <span className="text-ink">{title}</span>
@@ -75,7 +80,7 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
 
         {heading && (
           <motion.h2
-            initial={{ opacity: 0, y: 24 }}
+            initial={revealOn ? { opacity: 0, y: 24 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="mt-10 font-display text-2xl font-medium text-ink italic md:text-4xl"
@@ -86,7 +91,7 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
 
         {intro && (
           <motion.p
-            initial={{ opacity: 0, y: 24 }}
+            initial={revealOn ? { opacity: 0, y: 24 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.05, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted md:text-xl"
@@ -98,7 +103,7 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
 
       {scrollCue && (
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={revealOn ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.7, duration: 1 }}
           className="absolute bottom-10 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3"

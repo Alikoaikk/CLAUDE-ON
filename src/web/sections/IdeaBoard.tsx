@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { Lightbulb, Image as ImageIcon, Sparkles, CircleHelp, Wrench } from 'lucide-react'
 import type { SectionContent } from '@shared/content'
+import { useRevealOn } from '@shared/reveal'
 import Collapse from '../../components/ui/Collapse'
 import TagChip from '../../components/ui/TagChip'
 import Lightbox from '../../components/ui/Lightbox'
@@ -17,6 +18,7 @@ function ListBlock({
   icon: React.ReactNode
   ordered?: boolean
 }) {
+  const revealOn = useRevealOn()
   if (items.length === 0) return null
   const List = ordered ? 'ol' : 'ul'
 
@@ -29,7 +31,7 @@ function ListBlock({
         {items.map((item, i) => (
           <motion.li
             key={`${item}-${i}`}
-            initial={{ opacity: 0, x: -14 }}
+            initial={revealOn ? { opacity: 0, x: -14 } : false}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.07, duration: 0.45 }}

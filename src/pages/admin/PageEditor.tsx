@@ -1,16 +1,21 @@
 /**
  * The page editor — two columns.
  *
- *   Left:  the page's CONTENTS, top to bottom in page order. Each row quotes
- *          its own words, because fifteen rows labelled "Card grid" are
- *          indistinguishable to someone who thinks in headlines.
- *   Right: the page ITSELF — a sticky rail for the things that are about the
- *          whole page, reachable from anywhere in a long list.
+ *   Left:  the page's CONTENTS in the order YOU are arranging them — your own
+ *          drafts overlay the live truth, so your second move builds on your
+ *          first. Each row quotes its own words and wears one chip that says
+ *          where it stands (Draft / In review / Sent back / Locked by …).
+ *   Right: the page ITSELF — name, address, published, page-level switches —
+ *          in a sticky rail, saved as one reviewable change.
+ *
+ * Reorder arrows are disabled only when the order is locked to SOMEBODY ELSE:
+ * disabling them whenever any order change exists would kill them for the
+ * change's own author — the "moves once, then the button stops working" bug.
  */
 
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Send, Trash2 } from 'lucide-react'
 import type { StoredPage, StoredSection } from '@shared/content'
 import {
   addSection,
@@ -18,13 +23,16 @@ import {
   deleteSection,
   getPage,
   moveSection,
-  setPublished,
-  setSectionVisible,
-  updatePageMeta,
+  savePageMeta,
+  saveSection,
+  submitChange,
+  type CmsError,
+  type SaveMode,
 } from '@cms/api'
 import { sectionRenders } from '@cms/content'
 import { sectionExcerpt } from '@cms/excerpt'
 import { SECTION_FIELDS, isSectionType } from '@cms/fields'
+import type { PendingChange, SectionRowValue } from '@cms/types'
 import {
   Button,
   Chip,
@@ -38,37 +46,59 @@ import {
   Textarea,
   Toggle,
 } from '@cms/ui/chrome'
+import { ChangeChip } from '@cms/ui/queue'
+import { useSession } from '@cms/ui/session'
 import AddSectionMenu from '@cms/ui/AddSectionMenu'
+
+/** A row as this editor is working on it: their draft when they have one. */
+interface WorkingRow {
+  section: StoredSection
+  change: PendingChange | null
+  /** the values the list should show — the draft's when it is this person's */
+  shown: { type: string; visible: boolean; content: unknown; deleted: boolean }
+}
 
 function SectionRow({
   slug,
-  section,
+  row,
+  index,
   first,
   last,
+  moveLocked,
+  canEdit,
   onChanged,
+  onError,
 }: {
   slug: string
-  section: StoredSection
+  row: WorkingRow
+  index: number
   first: boolean
   last: boolean
+  /** the order change belongs to somebody else */
+  moveLocked: boolean
+  canEdit: boolean
   onChanged: () => void
+  onError: (message: string) => void
 }) {
+  const me = useSession()
   const [busy, setBusy] = useState(false)
-  const [confirming, setConfirming] = useState(false)
+  const { section, change, shown } = row
 
-  // `type` came off disk, so it may be one this build doesn't know
-  const label = isSectionType(section.type) ? SECTION_FIELDS[section.type].label : section.type
-  const known = isSectionType(section.type)
-  const excerpt = sectionExcerpt(section)
-
-  // the editor runs the *same validator the site runs*
-  const renders = sectionRenders(section)
+  const meta = isSectionType(shown.type) ? SECTION_FIELDS[shown.type] : null
+  const label = meta?.label ?? shown.type
+  const excerpt = sectionExcerpt({ content: shown.content })
+  const renders = sectionRenders({ ...section, content: shown.content, type: shown.type })
+  const lockedByOther = change !== null && change.authorId !== me?.id
+  const inReview = change !== null && change.authorId === me?.id && change.status === 'submitted'
+  const rowLocked = lockedByOther || inReview
 
   const run = async (job: () => Promise<unknown>) => {
     setBusy(true)
     try {
       await job()
       onChanged()
+    } catch (err) {
+      onError((err as CmsError).message)
     } finally {
       setBusy(false)
     }
@@ -77,107 +107,103 @@ function SectionRow({
   return (
     <div
       className={`border-b border-[var(--cms-line)] last:border-0 ${
-        section.visible ? '' : 'bg-[var(--cms-warn-soft)]/40'
+        shown.visible && !shown.deleted ? '' : 'bg-[var(--cms-warn-soft)]/40'
       }`}
     >
       <div className="flex items-center gap-3 px-3 py-2">
-        {/* reorder, tight against the row it moves */}
-        <div className="flex shrink-0 flex-col">
-          <button
-            type="button"
-            disabled={busy || first}
-            aria-label="Move up"
-            onClick={() => run(() => moveSection(slug, section.id, 'up'))}
-            className="rounded px-1 text-[var(--cms-faint)] transition-colors hover:text-[var(--cms-ink)] disabled:opacity-25"
-          >
-            <ChevronUp size={13} />
-          </button>
-          <button
-            type="button"
-            disabled={busy || last}
-            aria-label="Move down"
-            onClick={() => run(() => moveSection(slug, section.id, 'down'))}
-            className="rounded px-1 text-[var(--cms-faint)] transition-colors hover:text-[var(--cms-ink)] disabled:opacity-25"
-          >
-            <ChevronDown size={13} />
-          </button>
-        </div>
+        {/* position number: how editors relate this list to what they see when
+            they scroll the site */}
+        <span className="w-6 shrink-0 text-right font-[family-name:var(--cms-mono)] text-[12px] text-[var(--cms-faint)] tabular-nums">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+
+        {canEdit && (
+          <div className="flex shrink-0 flex-col">
+            <button
+              type="button"
+              disabled={busy || first || moveLocked}
+              aria-label="Move up"
+              title={moveLocked ? 'The running order is locked to someone else right now.' : 'Move up'}
+              onClick={() => run(() => moveSection(slug, section.id, 'up'))}
+              className="rounded px-1 text-[var(--cms-faint)] transition-colors hover:text-[var(--cms-ink)] disabled:opacity-25"
+            >
+              <ChevronUp size={13} />
+            </button>
+            <button
+              type="button"
+              disabled={busy || last || moveLocked}
+              aria-label="Move down"
+              title={moveLocked ? 'The running order is locked to someone else right now.' : 'Move down'}
+              onClick={() => run(() => moveSection(slug, section.id, 'down'))}
+              className="rounded px-1 text-[var(--cms-faint)] transition-colors hover:text-[var(--cms-ink)] disabled:opacity-25"
+            >
+              <ChevronDown size={13} />
+            </button>
+          </div>
+        )}
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-medium text-[var(--cms-faint)]">{label}</span>
-            {!section.visible && <Chip tone="hidden">Hidden</Chip>}
-            {section.visible && !renders && <Chip tone="warn">Not appearing</Chip>}
-            {!known && <Chip tone="warn">Unknown block</Chip>}
+            {shown.deleted && <Chip tone="warn">Deletion in your draft</Chip>}
+            {!shown.visible && !shown.deleted && <Chip tone="hidden">Hidden</Chip>}
+            {shown.visible && !shown.deleted && !renders && <Chip tone="warn">Not appearing</Chip>}
+            {!meta && <Chip tone="warn">Unknown block</Chip>}
+            <ChangeChip change={change} me={me} />
           </div>
           <p className="truncate text-[13px] text-[var(--cms-ink)]">
             {excerpt || <span className="text-[var(--cms-faint)] italic">No words yet</span>}
           </p>
+          {meta && <p className="truncate text-[12px] text-[var(--cms-faint)]">{meta.description}</p>}
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          <Button
-            variant="quiet"
-            size="sm"
-            disabled={busy}
-            aria-label={section.visible ? 'Hide from the page' : 'Show on the page'}
-            title={section.visible ? 'Hide from the page' : 'Show on the page'}
-            onClick={() => run(() => setSectionVisible(slug, section.id, !section.visible))}
-          >
-            {section.visible ? <Eye size={14} /> : <EyeOff size={14} />}
-          </Button>
-          <Button
-            variant="quiet"
-            size="sm"
-            disabled={busy}
-            aria-label="Delete this block"
-            onClick={() => setConfirming(true)}
-            className="hover:text-[var(--cms-danger)]"
-          >
-            <Trash2 size={14} />
-          </Button>
+          {canEdit && !rowLocked && !shown.deleted && (
+            <Button
+              variant="quiet"
+              size="sm"
+              disabled={busy}
+              aria-label={shown.visible ? 'Hide from the page' : 'Show on the page'}
+              title={shown.visible ? 'Hide from the page' : 'Show on the page'}
+              onClick={() =>
+                run(() =>
+                  saveSection(slug, section.id, {
+                    content: shown.content,
+                    visible: !shown.visible,
+                    background: (change?.after as SectionRowValue | null)?.background ?? section.background,
+                    reveal: (change?.after as SectionRowValue | null)?.reveal ?? section.reveal,
+                  }),
+                )
+              }
+            >
+              {shown.visible ? <Eye size={14} /> : <EyeOff size={14} />}
+            </Button>
+          )}
+          {canEdit && !rowLocked && (
+            <Button
+              variant="quiet"
+              size="sm"
+              disabled={busy}
+              aria-label="Delete this block"
+              title="Delete this block"
+              onClick={() => run(() => deleteSection(slug, section.id))}
+              className="hover:text-[var(--cms-danger)]"
+            >
+              <Trash2 size={14} />
+            </Button>
+          )}
           <Link to={`/admin/${slug}/${section.id}`}>
-            <Button size="sm">Edit</Button>
+            <Button size="sm">{canEdit && !rowLocked ? 'Edit' : 'Open'}</Button>
           </Link>
         </div>
       </div>
 
-      {section.visible && !renders && (
-        <p className="px-3 pb-2 pl-[2.6rem] text-[12px] leading-relaxed text-[var(--cms-danger)]">
-          Switched on, but still missing something it needs — so it isn’t showing on the page. Open
-          it to see what.
+      {shown.visible && !shown.deleted && !renders && (
+        <p className="px-3 pb-2 pl-[4.4rem] text-[12px] leading-relaxed text-[var(--cms-danger)]">
+          This block is switched on but does not appear on the site, because something it needs is
+          missing or empty. Open Edit and fill in every field, then save — it will come back on its
+          own.
         </p>
-      )}
-
-      {confirming && (
-        <div className="mx-3 mb-2 rounded-[var(--cms-radius)] border border-[var(--cms-danger)]/30 bg-[var(--cms-danger-soft)] p-3">
-          <p className="text-[13px] text-[var(--cms-ink)]">
-            Delete this block for good? Hiding it keeps the words in case you want them back.
-          </p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              disabled={busy}
-              onClick={() => {
-                setConfirming(false)
-                void run(() => setSectionVisible(slug, section.id, false))
-              }}
-            >
-              Hide it instead
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              disabled={busy}
-              onClick={() => run(() => deleteSection(slug, section.id))}
-            >
-              Delete for good
-            </Button>
-            <Button variant="quiet" size="sm" disabled={busy} onClick={() => setConfirming(false)}>
-              Cancel
-            </Button>
-          </div>
-        </div>
       )}
     </div>
   )
@@ -185,36 +211,92 @@ function SectionRow({
 
 export default function PageEditor() {
   const { slug = '' } = useParams()
+  const me = useSession()
   const [page, setPage] = useState<StoredPage | null>(null)
+  const [changes, setChanges] = useState<PendingChange[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [adding, setAdding] = useState(false)
   const [busy, setBusy] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [savedMeta, setSavedMeta] = useState(false)
+  const [published, setPublished] = useState(false)
+  const [pageReveal, setPageReveal] = useState(true)
+  const [metaLoaded, setMetaLoaded] = useState(false)
+  const [savedMeta, setSavedMeta] = useState<SaveMode | null>(null)
+
+  const canEdit = me?.capabilities.includes('edit_content') ?? false
 
   const load = useCallback(() => {
     getPage(slug).then(
-      (p) => {
+      ({ page: p, changes: c }) => {
         setPage(p)
-        if (p) {
-          setTitle(p.title)
-          setDescription(p.description ?? '')
+        setChanges(c)
+        if (p && !metaLoaded) {
+          // the page rail's working copy: your own page draft when you have one
+          const pageChange = c.find((ch) => ch.target.kind === 'page')
+          const meta =
+            pageChange && pageChange.authorId === me?.id && pageChange.after
+              ? (pageChange.after as { title: string; description: string; published: boolean; reveal?: boolean })
+              : { title: p.title, description: p.description ?? '', published: p.published, reveal: p.reveal }
+          setTitle(meta.title)
+          setDescription(meta.description)
+          setPublished(Boolean(meta.published))
+          setPageReveal(meta.reveal !== false)
+          setMetaLoaded(true)
         }
       },
       (err: Error) => setError(err.message),
     )
-  }, [slug])
+  }, [slug, metaLoaded, me?.id])
 
   useEffect(load, [load])
 
-  if (error) return <Notice tone="error">{error}</Notice>
+  if (error && !page) return <Notice tone="error">{error}</Notice>
   if (!page) return <p className="text-[13px] text-[var(--cms-muted)]">Opening…</p>
 
-  const sections = page.sections
-  const metaDirty = title !== page.title || description !== (page.description ?? '')
+  const orderChange = changes.find((c) => c.target.kind === 'order') ?? null
+  const pageChange = changes.find((c) => c.target.kind === 'page') ?? null
+  const moveLocked =
+    (orderChange !== null && orderChange.authorId !== me?.id) ||
+    (orderChange !== null &&
+      orderChange.authorId === me?.id &&
+      orderChange.status === 'submitted')
+
+  // ---- your working view: your drafts laid over the live truth ----
+  const byId = new Map(page.sections.map((s) => [s.id, s]))
+  const rowChange = (id: string) =>
+    changes.find((c) => c.target.kind === 'section' && c.target.sectionId === id) ?? null
+
+  const order =
+    orderChange && orderChange.authorId === me?.id && Array.isArray(orderChange.after)
+      ? (orderChange.after as string[]).filter((id) => byId.has(id))
+      : page.sections.map((s) => s.id)
+  for (const s of page.sections) if (!order.includes(s.id)) order.push(s.id)
+
+  const rows: WorkingRow[] = order.map((id) => {
+    const section = byId.get(id)!
+    const change = rowChange(id)
+    const mine = change !== null && change.authorId === me?.id
+    const after = mine ? (change!.after as SectionRowValue | null) : undefined
+    return {
+      section,
+      change,
+      shown:
+        after === null
+          ? { type: section.type, visible: false, content: section.content, deleted: true }
+          : after
+            ? { type: after.type, visible: Boolean(after.visible), content: after.content, deleted: false }
+            : { type: section.type, visible: section.visible, content: section.content, deleted: false },
+    }
+  })
+
+  const metaDirty =
+    metaLoaded &&
+    (title !== page.title ||
+      description !== (page.description ?? '') ||
+      published !== page.published ||
+      pageReveal !== (page.reveal !== false))
 
   const run = async (job: () => Promise<unknown>) => {
     setBusy(true)
@@ -223,10 +305,17 @@ export default function PageEditor() {
       await job()
       load()
     } catch (err) {
-      setError((err as Error).message)
+      setError((err as CmsError).message)
     } finally {
       setBusy(false)
     }
+  }
+
+  const metaSavedLine: Record<SaveMode, string> = {
+    live: 'Saved — it’s on the site.',
+    staged: 'Saved to your draft. Send it to Review to go live.',
+    reverted: 'Back to what’s live.',
+    blocked: '',
   }
 
   return (
@@ -235,6 +324,8 @@ export default function PageEditor() {
         <h1 className="text-[19px] font-semibold text-[var(--cms-ink)]">{page.title}</h1>
         <Mono>{slug === 'home' ? '/' : `/${slug}`}</Mono>
         {page.published ? <Chip tone="live">On the site</Chip> : <Chip tone="hidden">Off the site</Chip>}
+        <ChangeChip change={pageChange} me={me} />
+        {orderChange && <ChangeChip change={orderChange} me={me} />}
       </div>
 
       {error && (
@@ -243,82 +334,161 @@ export default function PageEditor() {
         </div>
       )}
 
+      {!page.published && canEdit && (
+        <div className="mt-4">
+          <Notice tone="info">
+            This page is off the site, so it’s a private workspace: everything saves directly.
+            Build it, then switch it on in the rail — that one change goes to Review.
+          </Notice>
+        </div>
+      )}
+
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
         {/* ---------------------------- the CONTENTS ---------------------------- */}
         <div>
           <div className="mb-2 flex items-center justify-between">
             <GroupLabel>What’s on this page</GroupLabel>
-            <Button variant="primary" size="sm" onClick={() => setAdding(true)}>
-              <Plus size={14} /> Add a block
-            </Button>
+            {canEdit && (
+              <a href="#add-a-block">
+                <Button variant="primary" size="sm">
+                  <Plus size={14} /> Add a block
+                </Button>
+              </a>
+            )}
           </div>
 
-          {sections.length === 0 ? (
+          {rows.length === 0 ? (
             <Empty
               title="This page is empty"
-              body="Add your first block. New blocks start hidden, so you can get the words right before anyone sees them."
+              body="Add your first block from the shelves below. New blocks start hidden, so you can get the words right before anyone sees them."
             />
           ) : (
             <Panel className="overflow-hidden">
-              {sections.map((section, i) => (
+              {rows.map((row, i) => (
                 <SectionRow
-                  key={section.id}
+                  key={row.section.id}
                   slug={slug}
-                  section={section}
+                  row={row}
+                  index={i}
                   first={i === 0}
-                  last={i === sections.length - 1}
+                  last={i === rows.length - 1}
+                  moveLocked={moveLocked}
+                  canEdit={canEdit}
                   onChanged={load}
+                  onError={setError}
                 />
               ))}
             </Panel>
           )}
+
+          {orderChange && orderChange.authorId === me?.id && orderChange.status !== 'submitted' && (
+            <div className="mt-2 flex items-center gap-2">
+              <p className="text-[12px] text-[var(--cms-muted)]">
+                This running order is your draft — the site keeps the old order until it’s approved.
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={busy}
+                onClick={() => run(() => submitChange(orderChange.target))}
+              >
+                <Send size={12} /> Send to Review
+              </Button>
+            </div>
+          )}
+
+          {/* below the list — the add menu, shelved by category */}
+          {canEdit && (
+            <div id="add-a-block" className="mt-8 scroll-mt-20">
+              <AddSectionMenu busy={busy} onPick={(type) => run(() => addSection(slug, type))} />
+            </div>
+          )}
         </div>
 
         {/* ------------------------------ the PAGE ------------------------------ */}
-        <div className="lg:sticky lg:top-[4.5rem] lg:self-start">
+        <div className="lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
           <Panel className="space-y-4 p-4">
             <GroupLabel>This page</GroupLabel>
 
-            <div>
-              <Toggle
-                checked={page.published}
-                disabled={busy}
-                onChange={(next) => run(() => setPublished(slug, next))}
-                onLabel="On the site"
-                offLabel="Off the site"
-              />
-              <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--cms-faint)]">
-                {page.published
-                  ? 'Anyone can reach this page.'
-                  : 'Only you can see this. Nothing is deleted while it’s off.'}
-              </p>
-            </div>
+            <fieldset
+              disabled={!canEdit || (pageChange !== null && pageChange.authorId !== me?.id)}
+              className="space-y-4 disabled:opacity-70"
+            >
+              <div>
+                <Toggle
+                  checked={published}
+                  onChange={setPublished}
+                  onLabel="On the site"
+                  offLabel="Off the site"
+                />
+                <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--cms-faint)]">
+                  {published
+                    ? 'Anyone can reach this page.'
+                    : 'Only editors can see this. Nothing is deleted while it’s off.'}
+                </p>
+              </div>
 
-            <Field label="Page name">
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} />
-            </Field>
+              <Field label="Page name">
+                <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+              </Field>
 
-            <Field label="Description" hint="A sentence for search results.">
-              <Textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
-            </Field>
+              <Field label="Description" hint="A sentence for search results.">
+                <Textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+              </Field>
 
-            <div className="flex items-center gap-2">
-              <Button
-                variant="primary"
-                size="sm"
-                disabled={busy || !metaDirty}
-                onClick={() =>
-                  run(async () => {
-                    await updatePageMeta(slug, title, description)
-                    setSavedMeta(true)
-                    setTimeout(() => setSavedMeta(false), 2500)
-                  })
-                }
-              >
-                Save
-              </Button>
-              {savedMeta && <span className="text-[12px] text-[var(--cms-ok)]">Saved</span>}
-            </div>
+              <div>
+                <Toggle
+                  checked={pageReveal}
+                  onChange={setPageReveal}
+                  onLabel="Blocks animate in"
+                  offLabel="Blocks appear still"
+                />
+                <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--cms-faint)]">
+                  The whole page’s entrance animation. Each block can also turn its own off.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={busy || !metaDirty}
+                  onClick={() =>
+                    run(async () => {
+                      const { mode } = await savePageMeta(slug, {
+                        title,
+                        description,
+                        published,
+                        ...(pageReveal ? {} : { reveal: false as const }),
+                      })
+                      setSavedMeta(mode)
+                      setMetaLoaded(false)
+                      setTimeout(() => setSavedMeta(null), 4000)
+                    })
+                  }
+                >
+                  Save
+                </Button>
+                {pageChange &&
+                  pageChange.authorId === me?.id &&
+                  pageChange.status !== 'submitted' &&
+                  !metaDirty && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => run(() => submitChange(pageChange.target))}
+                    >
+                      <Send size={12} /> Send to Review
+                    </Button>
+                  )}
+                <span aria-live="polite" className="text-[12px]">
+                  {savedMeta && savedMeta !== 'blocked' && (
+                    <span className="text-[var(--cms-ok)]">{metaSavedLine[savedMeta]}</span>
+                  )}
+                </span>
+              </div>
+            </fieldset>
 
             <div className="border-t border-[var(--cms-line)] pt-3">
               <p className="text-[13px] font-medium text-[var(--cms-ink)]">Web address</p>
@@ -330,37 +500,31 @@ export default function PageEditor() {
               </p>
             </div>
 
-            {slug !== 'home' && (
+            {slug !== 'home' && canEdit && (
               <div className="border-t border-[var(--cms-line)] pt-3">
                 {confirmingDelete ? (
                   <div className="space-y-2.5">
                     <p className="text-[13px] leading-relaxed text-[var(--cms-ink)]">
-                      Delete “{page.title}” and everything on it? This can’t be undone from here.
+                      {page.published
+                        ? 'This page is on the site — take it off the site first (that change goes through Review), then delete it.'
+                        : `Delete “${page.title}” and everything on it? This can’t be undone from here — and links elsewhere that point at it can’t be found for you, so they will simply stop working.`}
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      <Button
-                        size="sm"
-                        disabled={busy}
-                        onClick={() => {
-                          setConfirmingDelete(false)
-                          void run(() => setPublished(slug, false))
-                        }}
-                      >
-                        Take it off the site instead
-                      </Button>
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        disabled={busy}
-                        onClick={() =>
-                          run(async () => {
-                            await deletePage(slug)
-                            window.location.assign('/admin')
-                          })
-                        }
-                      >
-                        Delete for good
-                      </Button>
+                      {!page.published && (
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          disabled={busy}
+                          onClick={() =>
+                            run(async () => {
+                              await deletePage(slug)
+                              window.location.assign('/admin')
+                            })
+                          }
+                        >
+                          Delete for good
+                        </Button>
+                      )}
                       <Button
                         variant="quiet"
                         size="sm"
@@ -372,11 +536,7 @@ export default function PageEditor() {
                     </div>
                   </div>
                 ) : (
-                  <Button
-                    variant="dangerQuiet"
-                    size="sm"
-                    onClick={() => setConfirmingDelete(true)}
-                  >
+                  <Button variant="dangerQuiet" size="sm" onClick={() => setConfirmingDelete(true)}>
                     <Trash2 size={13} /> Delete this page
                   </Button>
                 )}
@@ -385,18 +545,6 @@ export default function PageEditor() {
           </Panel>
         </div>
       </div>
-
-      {adding && (
-        <AddSectionMenu
-          onClose={() => setAdding(false)}
-          onPick={(type) =>
-            run(async () => {
-              await addSection(slug, type)
-              setAdding(false)
-            })
-          }
-        />
-      )}
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import type { SectionContent } from '@shared/content'
+import { useRevealOn } from '@shared/reveal'
 import TiltCard from '../../components/ui/TiltCard'
 
 const COLS: Record<number, string> = {
@@ -12,6 +13,7 @@ const COLS: Record<number, string> = {
 }
 
 export default function CardGrid({ heading, lead, columns, hover, cards }: SectionContent['card_grid']) {
+  const revealOn = useRevealOn()
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-6">
       {heading && <h3 className="font-display text-3xl font-medium text-ink">{heading}</h3>}
@@ -58,7 +60,7 @@ export default function CardGrid({ heading, lead, columns, hover, cards }: Secti
           return (
             <motion.div
               key={`${card.title}-${i}`}
-              initial={{ opacity: 0, y: 20 }}
+              initial={revealOn ? { opacity: 0, y: 20 } : false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-60px' }}
               transition={{ duration: 0.6, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }}
