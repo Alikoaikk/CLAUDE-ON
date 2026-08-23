@@ -17,7 +17,6 @@ export default function BlankPage({ page }: { page: BlankPageData }) {
     <SubpageLayout
       icon={page.icon}
       title={page.title}
-      notionUrl={page.notionUrl}
       crumbs={crumbs}
     >
       <motion.div

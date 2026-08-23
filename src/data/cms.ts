@@ -13,8 +13,9 @@
  */
 
 import content from 'virtual:claude-on-content'
-import { parseSection, parseShared } from '@cms/content'
+import { parsePageProperties, parseSection, parseShared } from '@cms/content'
 import type { Page, Section, SharedBlock } from '@shared/content'
+import { pageAnswersAt } from '@shared/routes'
 
 /** Every published page as stored, keyed by slug. */
 const bySlug = new Map(content.pages.map((page) => [page.slug, page]))
@@ -36,8 +37,8 @@ export function getPage(slug: string): Page | null {
     title: stored.title,
     description: stored.description ?? '',
     published: Boolean(stored.published),
-    // absent = on; only an explicit false is meaningful
-    ...(stored.reveal === false ? { reveal: false } : {}),
+    // every default stays absent, so `page.layout === undefined` reads as `site`
+    ...parsePageProperties(stored, stored.slug),
     sections,
   }
 }
@@ -46,6 +47,26 @@ export function getPage(slug: string): Page | null {
 export function getPublishedPage(slug: string): Page | null {
   const page = getPage(slug)
   return page?.published ? page : null
+}
+
+/**
+ * The published page that answers a matched address, or null.
+ *
+ * `parent` is the first segment of a two-segment address and `undefined` at the
+ * top level. Going through `pageAnswersAt` is what keeps a page with a parent
+ * from ALSO answering at `/<slug>` — the router asks the same question the
+ * tests do.
+ */
+export function getPageAt(parent: string | undefined, slug: string): Page | null {
+  const page = getPublishedPage(slug)
+  return page && pageAnswersAt(page, parent, slug) ? page : null
+}
+
+/** Every published page, for menus, breadcrumbs and destination pickers. */
+export function allPublishedPages(): Page[] {
+  return content.pages
+    .map((p) => getPage(p.slug))
+    .filter((p): p is Page => p !== null && p.published)
 }
 
 /** The site-wide menu, or `null` when hidden, missing or invalid. */

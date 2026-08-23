@@ -16,12 +16,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Send, Trash2 } from 'lucide-react'
+import { PAGE_PROPERTY_KEYS } from '@shared/content'
 import type { StoredPage, StoredSection } from '@shared/content'
 import {
   addSection,
   deletePage,
   deleteSection,
   getPage,
+  listPages,
   moveSection,
   savePageMeta,
   saveSection,
@@ -31,8 +33,38 @@ import {
 } from '@cms/api'
 import { sectionRenders } from '@cms/content'
 import { sectionExcerpt } from '@cms/excerpt'
-import { SECTION_FIELDS, isSectionType } from '@cms/fields'
-import type { PendingChange, SectionRowValue } from '@cms/types'
+import { SECTION_FIELDS, isSectionType, pageFieldGroups } from '@cms/fields'
+import SectionForm from '@cms/ui/SectionForm'
+import type { PageMetaValue, PageSummary, PendingChange, SectionRowValue } from '@cms/types'
+
+/**
+ * The page's properties, lifted out of whatever shape carries them — the stored
+ * page, or the editor's own pending change, which have the same keys.
+ *
+ * `reveal` is deliberately left out: it has its own switch in the rail with its
+ * own wording, so letting the schema draw it too would put two controls for one
+ * value on the same screen.
+ */
+const RAIL_KEYS = PAGE_PROPERTY_KEYS.filter((k) => k !== 'reveal')
+
+function propertiesOf(source: object): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  const from = source as Record<string, unknown>
+  for (const key of RAIL_KEYS) if (from[key] !== undefined) out[key] = from[key]
+  return out
+}
+
+/** Are two property sets the same? Blank and absent mean the same thing here —
+ *  an editor clearing a field must not leave the page looking permanently
+ *  dirty just because the input holds "" where the file holds nothing. */
+function sameProperties(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const meaningful = (v: unknown) => v !== undefined && v !== '' && v !== false
+  return RAIL_KEYS.every((key) => {
+    const av = meaningful(a[key]) ? a[key] : undefined
+    const bv = meaningful(b[key]) ? b[key] : undefined
+    return JSON.stringify(av) === JSON.stringify(bv)
+  })
+}
 import {
   Button,
   Chip,
@@ -222,6 +254,11 @@ export default function PageEditor() {
   const [description, setDescription] = useState('')
   const [published, setPublished] = useState(false)
   const [pageReveal, setPageReveal] = useState(true)
+  /* Every other page property, held as ONE object — the same way a section's
+     content is — so the schema-driven rail can write to it without this file
+     growing a useState per property. */
+  const [properties, setProperties] = useState<Record<string, unknown>>({})
+  const [pages, setPages] = useState<PageSummary[]>([])
   const [metaLoaded, setMetaLoaded] = useState(false)
   const [savedMeta, setSavedMeta] = useState<SaveMode | null>(null)
 
@@ -235,14 +272,16 @@ export default function PageEditor() {
         if (p && !metaLoaded) {
           // the page rail's working copy: your own page draft when you have one
           const pageChange = c.find((ch) => ch.target.kind === 'page')
-          const meta =
+          const meta = (
             pageChange && pageChange.authorId === me?.id && pageChange.after
-              ? (pageChange.after as { title: string; description: string; published: boolean; reveal?: boolean })
-              : { title: p.title, description: p.description ?? '', published: p.published, reveal: p.reveal }
+              ? pageChange.after
+              : p
+          ) as PageMetaValue
           setTitle(meta.title)
-          setDescription(meta.description)
+          setDescription(meta.description ?? '')
           setPublished(Boolean(meta.published))
           setPageReveal(meta.reveal !== false)
+          setProperties(propertiesOf(meta))
           setMetaLoaded(true)
         }
       },
@@ -251,6 +290,12 @@ export default function PageEditor() {
   }, [slug, metaLoaded, me?.id])
 
   useEffect(load, [load])
+
+  // the parent dropdown offers the other pages, so it can never name one that
+  // does not exist — and never this page, which would parent itself
+  useEffect(() => {
+    listPages().then(setPages, () => setPages([]))
+  }, [])
 
   if (error && !page) return <Notice tone="error">{error}</Notice>
   if (!page) return <p className="text-[13px] text-[var(--cms-muted)]">Opening…</p>
@@ -296,7 +341,8 @@ export default function PageEditor() {
     (title !== page.title ||
       description !== (page.description ?? '') ||
       published !== page.published ||
-      pageReveal !== (page.reveal !== false))
+      pageReveal !== (page.reveal !== false) ||
+      !sameProperties(properties, propertiesOf(page)))
 
   const run = async (job: () => Promise<unknown>) => {
     setBusy(true)
@@ -448,6 +494,22 @@ export default function PageEditor() {
                 </p>
               </div>
 
+              {/* The rest of the page's properties, drawn from their schema —
+                  the same machinery every section form uses, so adding one is a
+                  data change rather than more form code here. */}
+              {pageFieldGroups(
+                pages.filter((candidate) => candidate.slug !== slug),
+              ).map((group) => (
+                <div key={group.label} className="space-y-3 border-t border-[var(--cms-line)] pt-4">
+                  <GroupLabel>{group.label}</GroupLabel>
+                  <SectionForm
+                    fields={group.fields}
+                    content={properties}
+                    onChange={setProperties}
+                  />
+                </div>
+              ))}
+
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="primary"
@@ -459,7 +521,7 @@ export default function PageEditor() {
                         title,
                         description,
                         published,
-                        ...(pageReveal ? {} : { reveal: false as const }),
+                        properties: { ...properties, reveal: pageReveal },
                       })
                       setSavedMeta(mode)
                       setMetaLoaded(false)

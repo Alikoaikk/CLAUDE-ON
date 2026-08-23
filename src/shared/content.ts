@@ -42,6 +42,18 @@ export const SECTION_SURFACES: readonly SectionSurface[] = ['tint', 'panel', 'el
 export type MediaSide = 'left' | 'right'
 export const MEDIA_SIDES: readonly MediaSide[] = ['left', 'right']
 
+/**
+ * How a page is framed.
+ *
+ * `site` is the front-of-site layout: the shared bar above the bands and the
+ * shared footer below them. `lesson` is the reading layout used by anything
+ * inside a course — a breadcrumb rail, the page's own header, and a reading
+ * progress line — so a curriculum page is a CMS page like any other rather
+ * than a hand-built component. Absent = `site`.
+ */
+export type PageLayout = 'site' | 'lesson'
+export const PAGE_LAYOUTS: readonly PageLayout[] = ['site', 'lesson']
+
 /** How a written block sets its own words. Centred copy stays narrow by force. */
 export type TextAlign = 'left' | 'center'
 export const TEXT_ALIGNS: readonly TextAlign[] = ['left', 'center']
@@ -369,25 +381,93 @@ export type SharedBlock<T extends SectionType = SectionType> = T extends Section
   ? { id: string; type: T; visible: boolean; content: SectionContent[T] }
   : never
 
+/**
+ * The page-level properties an editor sets in the page's own rail, as opposed
+ * to the properties of a section row inside it.
+ *
+ * Declared once and spread into both `Page` and `StoredPage`, so the stored
+ * shape and the rendered shape cannot drift apart. Every one is optional and
+ * **stored as absence**, the same rule the row properties follow: a page that
+ * never touched these is byte-identical to one saved before they existed,
+ * which is what removes the migration.
+ */
+export interface PageProperties {
+  /** page-level animation switch; absent = on */
+  reveal?: boolean
+
+  /** how the page is framed; absent = `site` */
+  layout?: PageLayout
+  /**
+   * The slug of the page this one sits under. A page with a parent answers at
+   * `/<parent>/<slug>` and is NOT served at `/<slug>` — one page, one address.
+   * It is also what the lesson layout draws its breadcrumb from.
+   */
+  parent?: string
+  /** the glyph in the lesson header */
+  icon?: string
+  /**
+   * The id this page reports progress against. It is deliberately separate
+   * from the slug: these ids are rows in someone's Supabase progress table, so
+   * renaming a page's address must not erase what they have finished.
+   */
+  progressId?: string
+  /** the "On this page" rail on a lesson; absent = off */
+  showToc?: boolean
+
+  /** overrides `title` in the browser tab and in a shared link; absent = use `title` */
+  metaTitle?: string
+  /** the picture a shared link shows; absent = the site-wide default */
+  socialImage?: string
+
+  /** offer this page in the site menu; absent = off */
+  inNav?: boolean
+  /** its words in the menu; absent = use `title` */
+  navLabel?: string
+  /** its position in the menu, low first; absent = after every numbered one */
+  navOrder?: number
+}
+
+/**
+ * Every page-property key, in one list.
+ *
+ * The store deletes all of them before writing the validated set back — walking
+ * the incoming object instead would leave a cleared property on disk forever —
+ * and the bundle emitter copies exactly these through. A test pins the emitter's
+ * copy against this one, so a property added here cannot be silently dropped on
+ * the way to the public site.
+ *
+ * `satisfies` makes the compiler reject a key that is not a real property; the
+ * test covers the other direction, a property missing from the list.
+ */
+export const PAGE_PROPERTY_KEYS = [
+  'reveal',
+  'layout',
+  'parent',
+  'icon',
+  'progressId',
+  'showToc',
+  'metaTitle',
+  'socialImage',
+  'inNav',
+  'navLabel',
+  'navOrder',
+] as const satisfies readonly (keyof PageProperties)[]
+
 /** A page, ready to render: visible sections only, sorted, each blob validated. */
-export interface Page {
+export interface Page extends PageProperties {
   slug: string
   title: string
   description: string
   published: boolean
-  /** page-level animation switch; absent = on */
-  reveal?: boolean
   sections: Section[]
 }
 
 /** A page exactly as stored — hidden sections included, nothing validated. */
-export interface StoredPage {
+export interface StoredPage extends PageProperties {
   slug: string
   title: string
   description: string
   published: boolean
-  /** absent = on; only an explicit false is ever written (defaults are absence) */
-  reveal?: boolean
   sections: StoredSection[]
 }
 

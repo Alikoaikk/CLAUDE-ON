@@ -42,6 +42,7 @@
     "src/cms/pending.ts",
     "src/cms/activity.ts",
     "src/cms/destinations.ts",
-    "src/cms/*.test.ts"
+    "src/cms/*.test.ts",
+    "src/shared/*.test.ts"
   ]
 }

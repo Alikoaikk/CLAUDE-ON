@@ -22,12 +22,14 @@
 
 import path from 'node:path'
 import { listJsonStems, readJson, removeFile, serialise, writeJson } from './files'
-import { parseSection, parseShared } from './content'
+import { parsePageProperties, parseSection, parseShared } from './content'
 import { starterFor, isSectionType } from './fields'
 import { checkSlug } from './slug'
 import type { PageSummary } from './types'
+import { PAGE_PROPERTY_KEYS } from '@shared/content'
 import type {
   Page,
+  PageProperties,
   Section,
   SectionType,
   SharedBlock,
@@ -150,21 +152,27 @@ export function createPage(slug: string, title: string, description = ''): Promi
 }
 
 /**
- * Rename a page, reword its title/description, flip its page-level switches.
- * The slug is immovable. `reveal` is stored as absence: only `false` is
- * written; anything else removes the key.
+ * Rename a page, reword its title/description, set its page-level properties.
+ *
+ * The slug is immovable. Properties are stored as ABSENCE: the incoming set is
+ * run through the validator, every key it does not return is deleted, and the
+ * ones it does are written. That is why a page toggled off and back on is
+ * byte-identical to one saved before the toggle existed — and why the delete
+ * loop walks the full key list rather than the incoming object, which would
+ * leave a cleared property behind forever.
  */
 export function updatePageMeta(
   slug: string,
   title: string,
   description: string,
-  reveal?: boolean,
+  properties: PageProperties = {},
 ): Promise<void> {
   return mutate(slug, (page) => {
     page.title = title.trim() || page.slug
     page.description = description
-    if (reveal === false) page.reveal = false
-    else delete page.reveal
+    const next = parsePageProperties(properties, page.slug)
+    for (const key of PAGE_PROPERTY_KEYS) delete page[key]
+    Object.assign(page, next)
   })
 }
 

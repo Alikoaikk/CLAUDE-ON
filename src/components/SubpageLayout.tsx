@@ -18,11 +18,19 @@ interface SubpageLayoutProps {
   title: string
   subtitle?: string
   status?: SectionStatus
-  notionUrl: string
   crumbs: Crumb[]
   children: ReactNode
   /** widen the content column (used by pages with a far-right table of contents) */
   wide?: boolean
+  /**
+   * The children bring their own container.
+   *
+   * CMS section bands are already `mx-auto max-w-7xl px-6`, so wrapping them in
+   * this layout's own padded column insets them a second time and the body
+   * stops lining up with the title above it. Pair with `wide` so the header
+   * measures the same as the bands underneath it.
+   */
+  bare?: boolean
   /** optional control rendered top-right of the title row (e.g. a "next lesson" link) */
   headerAction?: ReactNode
 }
@@ -36,6 +44,7 @@ export default function SubpageLayout({
   crumbs,
   children,
   wide = false,
+  bare = false,
   headerAction,
 }: SubpageLayoutProps) {
   const { user } = useProgress()
@@ -156,7 +165,9 @@ export default function SubpageLayout({
         </div>
       </div>
 
-      <main className={`relative mx-auto ${container} px-6 pb-32`}>{children}</main>
+      <main className={bare ? 'relative pb-32' : `relative mx-auto ${container} px-6 pb-32`}>
+        {children}
+      </main>
 
       <Footer />
     </motion.div>

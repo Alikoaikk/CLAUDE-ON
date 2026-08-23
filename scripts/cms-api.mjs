@@ -45,6 +45,31 @@ async function readShared(name) {
   }
 }
 
+/**
+ * The page-level property keys, mirrored from `PageProperties` in
+ * `src/shared/content.ts`. Listed rather than spread wholesale so a field added
+ * to a page file for some private purpose cannot leak into the public bundle by
+ * accident — the same allow-list discipline the rest of this function follows.
+ */
+const PAGE_PROPERTY_KEYS = [
+  'reveal',
+  'layout',
+  'parent',
+  'icon',
+  'progressId',
+  'showToc',
+  'metaTitle',
+  'socialImage',
+  'inNav',
+  'navLabel',
+  'navOrder',
+]
+
+const copyProperties = (page) =>
+  Object.fromEntries(
+    PAGE_PROPERTY_KEYS.filter((k) => page[k] !== undefined).map((k) => [k, page[k]]),
+  )
+
 /** Everything the public site is allowed to see, and nothing more. */
 async function readPublicContent() {
   const pages = []
@@ -65,7 +90,10 @@ async function readPublicContent() {
         title: page.title,
         description: page.description ?? '',
         published: true,
-        ...(page.reveal === false ? { reveal: false } : {}),
+        // Page properties travel as stored and are validated on the far side by
+        // parsePageProperties, exactly like section content: this plugin's job
+        // is to decide what the public may SEE, not what is well-formed.
+        ...copyProperties(page),
         sections: (page.sections ?? []).filter((s) => s?.visible), // nor do hidden sections
       })
     } catch {
@@ -186,7 +214,7 @@ function cmsApi() {
         const route = url.pathname.replace('/api/cms/', '')
 
         try {
-          const [auth, roles, users, store, pending, activity, media, destinations, fields] =
+          const [auth, roles, users, store, pending, activity, media, destinations, fields, cms] =
             await Promise.all([
               load('/src/cms/auth.ts'),
               load('/src/cms/roles.ts'),
@@ -197,6 +225,7 @@ function cmsApi() {
               load('/src/cms/media.ts'),
               load('/src/cms/destinations.ts'),
               load('/src/cms/fields.ts'),
+              load('/src/cms/content.ts'),
             ])
 
           const actor = await auth.currentActor(req.headers.cookie)
@@ -396,11 +425,18 @@ function cmsApi() {
               const page = await store.getStoredPage(body.slug)
               if (!page) return refuse(404, 'No such page.')
               const live = pending.pageMetaValue(page)
+              // Properties arrive raw and are validated by the store, which is
+              // also what defaults them away. Missing keys mean "unchanged", so
+              // the page's current values are the base — a form that posts only
+              // the field it touched must not clear the other ten.
               const after = {
                 title: String(body.title ?? page.title),
                 description: String(body.description ?? page.description ?? ''),
                 published: Boolean(body.published ?? page.published),
-                ...(body.reveal === false ? { reveal: false } : {}),
+                ...cms.parsePageProperties(
+                  { ...page, ...(body.properties ?? {}) },
+                  page.slug,
+                ),
               }
               const result = await applyOrStage({
                 target: { kind: 'page', slug: page.slug },
@@ -409,8 +445,9 @@ function cmsApi() {
                 liveValue: live,
                 after,
                 apply: async () => {
-                  await store.updatePageMeta(page.slug, after.title, after.description, after.reveal)
-                  await store.setPagePublished(page.slug, after.published)
+                  const { title, description, published, ...properties } = after
+                  await store.updatePageMeta(page.slug, title, description, properties)
+                  await store.setPagePublished(page.slug, published)
                 },
               })
               if (result.mode === 'blocked') return refuse(409, result.error)

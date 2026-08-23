@@ -1122,3 +1122,123 @@ export const isSectionType = (t: string): t is SectionType => t in SECTION_FIELD
 export function starterFor(type: SectionType): SectionContent[SectionType] {
   return structuredClone(SECTION_FIELDS[type].starter)
 }
+
+/* ------------------------- the page's own properties ------------------------- */
+
+/**
+ * The page-level properties, as field schemas — so the page rail is drawn the
+ * same way every other form in this editor is, and adding a property is a data
+ * change rather than new form code.
+ *
+ * They are split into the three questions an editor actually asks, because a
+ * single rail of eleven inputs reads as a settings dump: where does this page
+ * live, how does it look when shared, and is it in the menu.
+ *
+ * `parent` is the one that cannot be static — its options are the other pages,
+ * which only exist at runtime — so the whole set is built by a function.
+ */
+export interface PageFieldGroup {
+  /** the card's heading in the rail */
+  label: string
+  fields: Field[]
+}
+
+/** A page that could be a parent: everything except the page being edited. */
+export interface ParentChoice {
+  slug: string
+  title: string
+}
+
+export function pageFieldGroups(candidates: readonly ParentChoice[]): PageFieldGroup[] {
+  return [
+    {
+      label: 'Where it lives',
+      fields: [
+        {
+          key: 'layout',
+          label: 'Layout',
+          kind: 'select',
+          hint: 'A normal page carries the site menu and the closing band. A lesson page carries a breadcrumb, its own header and a reading progress line instead — use it for anything inside a course.',
+          options: [
+            { value: '', label: 'Normal page' },
+            { value: 'lesson', label: 'Lesson page' },
+          ],
+        },
+        {
+          key: 'parent',
+          label: 'Sits under',
+          kind: 'select',
+          hint: 'Putting a page under another one MOVES its web address to /parent/this-page, and it stops answering at its old one. Links pointing at the old address will not be found for you.',
+          options: [
+            { value: '', label: 'Nothing — it is a top-level page' },
+            ...candidates.map((p) => ({ value: p.slug, label: `${p.title} (/${p.slug})` })),
+          ],
+        },
+        {
+          key: 'icon',
+          label: 'Header symbol',
+          kind: 'text',
+          hint: 'One emoji, shown beside the title on a lesson page. Ignored on a normal page.',
+        },
+        {
+          key: 'showToc',
+          label: 'Show “on this page”',
+          kind: 'toggle',
+          onLabel: 'Show the contents rail',
+          offLabel: 'No contents rail',
+          hint: 'A list of the page’s own headings, down the side. Worth it on a long lesson, noise on a short one.',
+        },
+        {
+          key: 'progressId',
+          label: 'Progress name',
+          kind: 'text',
+          hint: 'Fill this in and the page becomes something a reader can tick off. It is remembered against their account, so once set it must never be changed — changing it erases everyone’s record of finishing this page. Leave empty for a page that is not part of the course.',
+        },
+      ],
+    },
+    {
+      label: 'Search & sharing',
+      fields: [
+        {
+          key: 'metaTitle',
+          label: 'Title for search and tabs',
+          kind: 'text',
+          hint: 'Used instead of the page name in the browser tab and in search results. Leave empty to use the page name — worth setting when the name reads well as a heading but poorly on its own.',
+        },
+        {
+          key: 'socialImage',
+          label: 'Picture when shared',
+          kind: 'image',
+          hint: 'Shown when someone pastes a link to this page into a chat. Leave empty to use the site-wide one.',
+        },
+      ],
+    },
+    {
+      label: 'In the menu',
+      fields: [
+        {
+          key: 'inNav',
+          label: 'Show in the site menu',
+          kind: 'toggle',
+          onLabel: 'In the menu',
+          offLabel: 'Not in the menu',
+          hint: 'Off by default. A page can be perfectly reachable without sitting in the bar.',
+        },
+        {
+          key: 'navLabel',
+          label: 'Words in the menu',
+          kind: 'text',
+          hint: 'Leave empty to use the page name. Menus want short words.',
+        },
+        {
+          key: 'navOrder',
+          label: 'Position',
+          kind: 'number',
+          min: 0,
+          max: 999,
+          hint: 'Low numbers come first. Pages sharing a number fall back to their name.',
+        },
+      ],
+    },
+  ]
+}
