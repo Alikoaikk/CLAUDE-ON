@@ -1,7 +1,7 @@
 {
   "id": "nav",
   "type": "nav",
-  "visible": false,
+  "visible": true,
   "content": {
     "wordmark": "Claude",
     "accent": "-ON",
@@ -19,16 +19,12 @@
         "href": "/#ecosystem"
       },
       {
-        "label": "Notes",
-        "href": "/#notes"
-      },
-      {
         "label": "Knowledge",
         "href": "/#knowledge"
       },
       {
-        "label": "new-Page",
-        "href": "/new-page"
+        "label": "Notes",
+        "href": "/#notes"
       }
     ],
     "showThemeToggle": true,

@@ -63,6 +63,14 @@
   --color-code-header: #1c1714;
   --color-code-line: rgba(245, 235, 220, 0.14);
   --color-code-fg: #f0dcc6;
+
+  /* The hero orb's WebGL palette. three.js cannot read a CSS variable, so the
+     component reads these three at runtime — which is what keeps the orb's
+     colours in this file with every other colour on the site, instead of a
+     second palette living in a shader. */
+  --orb-coral: #d97757;
+  --orb-peach: #e8a87c;
+  --orb-deep: #3a1d14;
 }
 
 /* warm light palette — cream/off-white surfaces, dark warm ink.
@@ -90,6 +98,12 @@
   --color-code-header: #211b16;
   --color-code-line: rgba(245, 235, 220, 0.12);
   --color-code-fg: #f3ddc4;
+
+  /* Light mode keeps the orb pale and translucent so the dark hero text stays
+     readable on top of it, rather than tinting the dark palette. */
+  --orb-coral: #eaa078;
+  --orb-peach: #f3d2b6;
+  --orb-deep: #e8a481;
 }
 
 /* ------------------------------------------------------------------ *
@@ -262,6 +276,26 @@ a, button, [role='button'], summary, label, select, .card-hover, .cursor-pointer
     /* soft floating drop shadow */
     0 10px 30px rgba(0, 0, 0, 0.32),
     0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* The glass language at panel opacity.
+   `.glass` is 45% translucent — right for a thin bar riding over the page,
+   wrong for anything holding a list of words: page content shows straight
+   through the labels. This keeps the same border, blur and float shadow but
+   paints a near-solid surface underneath, built from the theme token so it
+   is correct in both themes.
+
+   Note it is declared here, unlayered, exactly like `.glass` — which means it
+   OUTRANKS Tailwind's `bg-*` utilities. Setting a background on an element
+   carrying either class does nothing; change the class, not the utility. */
+.glass-panel {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--shadow-float);
 }
 
 /* a second, very faint sheen layer riding over the blur for the "liquid" read */

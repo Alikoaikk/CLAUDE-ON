@@ -37,7 +37,7 @@ export default function ModuleProgressCard({
       : 'Mark this module as you go and pick up right where you left off.'
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-coral/25 bg-coral/[0.08] p-6 shadow-[0_10px_40px_-12px_rgba(217,119,87,0.35)] md:p-7">
+    <div className="relative overflow-hidden rounded-3xl border border-coral/25 bg-coral/[0.08] p-6 shadow-[0_10px_40px_-12px_color-mix(in_srgb,var(--color-coral)_35%,transparent)] md:p-7">
       {/* soft glow accent */}
       <div
         aria-hidden
@@ -47,7 +47,7 @@ export default function ModuleProgressCard({
       <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 items-start gap-4">
           <span
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-[0_6px_18px_rgba(217,119,87,0.4)] ${
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-[0_6px_18px_color-mix(in_srgb,var(--color-coral)_40%,transparent)] ${
               done
                 ? 'bg-coral text-bg'
                 : 'bg-coral/15 text-coral'
@@ -73,7 +73,7 @@ export default function ModuleProgressCard({
         ) : (
           <Link
             to="/login"
-            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-coral px-4 py-2 text-xs font-semibold text-bg shadow-[0_6px_18px_rgba(217,119,87,0.4)] transition-colors hover:bg-coral-bright md:self-center"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-coral px-4 py-2 text-xs font-semibold text-bg shadow-[0_6px_18px_color-mix(in_srgb,var(--color-coral)_40%,transparent)] transition-colors hover:bg-coral-bright md:self-center"
           >
             <Sparkles size={14} />
             Sign in to save your progress
@@ -104,7 +104,7 @@ export default function ModuleProgressCard({
               <span
                 className={`relative z-10 flex items-center justify-center rounded-full transition-all duration-300 ${
                   isActive
-                    ? 'h-7 w-7 bg-coral text-bg shadow-[0_4px_14px_rgba(217,119,87,0.5)] ring-2 ring-coral/30 ring-offset-2 ring-offset-bg'
+                    ? 'h-7 w-7 bg-coral text-bg shadow-[0_4px_14px_color-mix(in_srgb,var(--color-coral)_50%,transparent)] ring-2 ring-coral/30 ring-offset-2 ring-offset-bg'
                     : filled
                       ? 'h-6 w-6 bg-coral text-bg'
                       : 'h-6 w-6 border-2 border-line bg-bg/60 text-faint'

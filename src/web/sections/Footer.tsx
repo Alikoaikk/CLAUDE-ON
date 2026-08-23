@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUp } from 'lucide-react'
 import type { SectionContent } from '@shared/content'
 import { scrollToTarget } from '../../hooks/useLenis'
+import { useMotionOn } from './_tokens'
 
 /**
  * The site's closing band. Chrome, like the nav: stored once, site-wide,
@@ -15,12 +16,17 @@ export default function Footer({
   links,
   showBackToTop,
 }: SectionContent['footer']) {
+  // The marquee is a CSS animation. index.css stops it for reduced-motion
+  // readers, but that block cannot see the CMS reveal switch — so the class
+  // itself is gated here, or "Entrance: Still" would leave the word drifting.
+  const on = useMotionOn()
+
   return (
     <footer className="relative mt-16 overflow-hidden border-t border-line">
       {/* drifting oversized outline wordmark */}
       {marquee && (
         <div className="pointer-events-none select-none" aria-hidden>
-          <div className="animate-marquee flex whitespace-nowrap py-10">
+          <div className={`flex whitespace-nowrap py-10 ${on ? 'animate-marquee' : ''}`}>
             {Array.from({ length: 4 }).map((_, i) => (
               <span
                 key={i}

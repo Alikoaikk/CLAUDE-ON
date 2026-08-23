@@ -3,18 +3,20 @@ import { motion } from 'motion/react'
 import gsap from 'gsap'
 import SplitType from 'split-type'
 import type { SectionContent } from '@shared/content'
-import { useRevealOn } from '@shared/reveal'
-import { prefersReducedMotion } from '../../hooks/useLenis'
+import { EASE, useMotionOn } from './_tokens'
 
 const HeroOrb = lazy(() => import('../../components/HeroOrb'))
 
 export default function Hero({ title, accent, heading, intro, showOrb, scrollCue }: SectionContent['hero']) {
-  // one flag for every entrance: the band's reveal switch off, or the reader's
+  // One flag for every entrance: the band's reveal switch off, or the reader's
   // reduced-motion preference, both render the final state immediately. The
   // headline may start hidden ONLY when the intro that reveals it will run.
-  const revealOn = useRevealOn() && !prefersReducedMotion()
+  // `useMotionOn` is reactive, so turning reduced-motion on mid-visit takes
+  // effect without a reload — a bare matchMedia read would not.
+  const revealOn = useMotionOn()
   const rootRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const drift = revealOn ? 'animate-float-slow' : ''
 
   useLayoutEffect(() => {
     if (!revealOn) return
@@ -55,9 +57,15 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
       id="overview"
       className="relative flex min-h-screen items-center justify-center overflow-hidden"
     >
-      {/* ambient glows */}
-      <div className="glow-blob animate-float-slow top-[-15%] left-[-10%] h-[55vmax] w-[55vmax] bg-coral/15" />
-      <div className="glow-blob animate-float-slow right-[-15%] bottom-[-20%] h-[45vmax] w-[45vmax] bg-peach/10 [animation-delay:-9s]" />
+      {/* Ambient glows. The drift is a CSS animation, so the reveal switch has
+          to gate the class itself — index.css's reduced-motion block knows
+          nothing about the CMS property. */}
+      <div
+        className={`glow-blob top-[-15%] left-[-10%] h-[55vmax] w-[55vmax] bg-coral/15 ${drift}`}
+      />
+      <div
+        className={`glow-blob right-[-15%] bottom-[-20%] h-[45vmax] w-[45vmax] bg-peach/10 [animation-delay:-9s] ${drift}`}
+      />
 
       {showOrb && (
         <Suspense fallback={null}>
@@ -68,7 +76,7 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
       <div className="hero-content relative z-10 mx-auto max-w-5xl px-6 text-center">
         <h1
           ref={titleRef}
-          className={`font-display text-[clamp(4rem,14vw,11rem)] leading-[0.95] font-semibold tracking-tight [&_.char]:inline-block ${revealOn ? 'opacity-0' : ''}`}
+          className={`font-display text-[clamp(2.6rem,13vw,11rem)] leading-[0.95] font-semibold tracking-tight [&_.char]:inline-block ${revealOn ? 'opacity-0' : ''}`}
           style={{ perspective: 600 }}
         >
           <span className="text-ink">{title}</span>
@@ -82,7 +90,7 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
           <motion.h2
             initial={revealOn ? { opacity: 0, y: 24 } : false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ delay: 0.9, duration: 0.8, ease: EASE }}
             className="mt-10 font-display text-2xl font-medium text-ink italic md:text-4xl"
           >
             {heading}
@@ -93,7 +101,7 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
           <motion.p
             initial={revealOn ? { opacity: 0, y: 24 } : false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.05, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ delay: 1.05, duration: 0.8, ease: EASE }}
             className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted md:text-xl"
           >
             {intro}
@@ -109,7 +117,9 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
           className="absolute bottom-10 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3"
         >
           <span className="font-mono text-[10px] tracking-[0.4em] text-faint uppercase">{scrollCue}</span>
-          <span className="animate-scroll-cue block h-12 w-px bg-coral/40" />
+          <span
+            className={`block h-12 w-px bg-coral/40 ${revealOn ? 'animate-scroll-cue' : ''}`}
+          />
         </motion.div>
       )}
     </div>
