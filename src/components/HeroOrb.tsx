@@ -78,6 +78,15 @@ export default function HeroOrb() {
     // colors so the orb reads as a solid coral sphere in light mode.
     const light = theme === 'light'
 
+    /* The orb's three colours are theme tokens like every other colour on the
+       site (`--orb-*` in index.css). A shader cannot read a CSS variable, so
+       they are resolved here, once, against the root element — which is also
+       what lets a retheme reach the orb without editing a shader. */
+    const cssColor = (name: string, fallback: string) => {
+      const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+      return new THREE.Color(value || fallback)
+    }
+
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
     renderer.setSize(mount.clientWidth, mount.clientHeight)
@@ -91,9 +100,9 @@ export default function HeroOrb() {
       uTime: { value: 0 },
       // light mode keeps the whole orb pale + translucent so the dark hero text
       // stays readable on top of it; dark mode keeps the rich glowing original.
-      uCoral: { value: new THREE.Color(light ? '#eaa078' : '#d97757') },
-      uPeach: { value: new THREE.Color(light ? '#f3d2b6' : '#e8a87c') },
-      uDeep: { value: new THREE.Color(light ? '#e8a481' : '#3a1d14') },
+      uCoral: { value: cssColor('--orb-coral', '#d97757') },
+      uPeach: { value: cssColor('--orb-peach', '#e8a87c') },
+      uDeep: { value: cssColor('--orb-deep', '#3a1d14') },
       uAlphaScale: { value: light ? 0.5 : 1.0 },
     }
 
@@ -113,7 +122,7 @@ export default function HeroOrb() {
     const shell = new THREE.Mesh(
       new THREE.IcosahedronGeometry(3.1, 2),
       new THREE.MeshBasicMaterial({
-        color: '#d97757',
+        color: cssColor('--color-coral', '#d97757'),
         wireframe: true,
         transparent: true,
         opacity: light ? 0.08 : 0.05,

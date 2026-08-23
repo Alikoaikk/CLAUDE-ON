@@ -20,6 +20,9 @@ export default function CodeBlock({ code, lang = 'bash' }: CodeBlockProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--color-code-line)] bg-[var(--color-code-bg)] shadow-[var(--shadow-float)]">
       <div className="flex items-center gap-1.5 border-b border-[var(--color-code-line)] bg-[var(--color-code-header)] px-4 py-2.5">
+        {/* macOS window-chrome colours, quoted deliberately: they are a
+            reference to a real object, not theme paint, so they stay literal
+            and do not follow the palette. The panel around them is tokens. */}
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />

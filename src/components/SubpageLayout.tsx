@@ -126,7 +126,7 @@ export default function SubpageLayout({
                 initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }}
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-coral/15 text-[2rem] leading-none ring-1 ring-coral/30 shadow-[0_10px_30px_rgba(217,119,87,0.18)] md:h-20 md:w-20 md:text-4xl"
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-coral/15 text-[2rem] leading-none ring-1 ring-coral/30 shadow-[0_10px_30px_color-mix(in_srgb,var(--color-coral)_18%,transparent)] md:h-20 md:w-20 md:text-4xl"
               >
                 <span aria-hidden>{icon}</span>
               </motion.div>

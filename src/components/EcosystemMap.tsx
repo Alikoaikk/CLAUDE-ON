@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ecosystem } from '../data/content'
 import { prefersReducedMotion } from '../hooks/useLenis'
 import Reveal from './ui/Reveal'
 
@@ -100,8 +99,8 @@ function Node({ node, hovered, onHover }: { node: NodeDef; hovered: string | nul
         width={w}
         height={h}
         rx={16}
-        fill={accent || lit ? 'rgba(217,119,87,0.13)' : 'var(--node-fill)'}
-        stroke={accent || lit ? 'rgba(217,119,87,0.6)' : 'var(--node-stroke)'}
+        fill={accent || lit ? 'color-mix(in srgb, var(--color-coral) 13%, transparent)' : 'var(--node-fill)'}
+        stroke={accent || lit ? 'color-mix(in srgb, var(--color-coral) 60%, transparent)' : 'var(--node-stroke)'}
         strokeWidth={1.4}
         style={{ transition: 'fill 0.3s ease, stroke 0.3s ease' }}
       />
@@ -125,7 +124,15 @@ function Node({ node, hovered, onHover }: { node: NodeDef; hovered: string | nul
   )
 }
 
-export default function EcosystemMap() {
+/**
+ * The diagram itself: nodes, edges, scroll choreography and the ASCII view.
+ *
+ * Its words arrive as props from the CMS section above it. They used to be read
+ * straight from the Notion mirror here, which printed the quote twice (once
+ * from the mirror, once from the CMS row) and made the ASCII view ignore the
+ * editor's field entirely.
+ */
+export default function EcosystemMap({ ascii }: { ascii: string }) {
   const [view, setView] = useState<'map' | 'ascii'>('map')
   const [hovered, setHovered] = useState<string | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -175,31 +182,25 @@ export default function EcosystemMap() {
 
   return (
     <div ref={rootRef}>
-      <Reveal className="mt-4">
-        <blockquote className="border-l-2 border-coral pl-5 text-lg text-muted italic">
-          {ecosystem.quote}
-        </blockquote>
-      </Reveal>
-
       <Reveal delay={0.05}>
         {/* how to read the map */}
         <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-muted">
           <span className="font-mono text-[11px] tracking-[0.25em] text-faint uppercase">how to read it</span>
           <span className="flex items-center gap-2.5">
             <svg width="34" height="8" aria-hidden>
-              <line x1="0" y1="4" x2="26" y2="4" stroke="#d97757" strokeWidth="1.8" />
-              <path d="M26 1 L33 4 L26 7 z" fill="#d97757" />
+              <line x1="0" y1="4" x2="26" y2="4" stroke="var(--color-coral)" strokeWidth="1.8" />
+              <path d="M26 1 L33 4 L26 7 z" fill="var(--color-coral)" />
             </svg>
             powers / builds on
           </span>
           <span className="flex items-center gap-2.5">
             <svg width="34" height="8" aria-hidden>
-              <line x1="0" y1="4" x2="34" y2="4" stroke="rgba(232,168,124,0.6)" strokeWidth="1.4" strokeDasharray="5 5" />
+              <line x1="0" y1="4" x2="34" y2="4" stroke="color-mix(in srgb, var(--color-peach) 60%, transparent)" strokeWidth="1.4" strokeDasharray="5 5" />
             </svg>
             also powers
           </span>
           <span className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-coral shadow-[0_0_10px_rgba(217,119,87,0.7)]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-coral shadow-[0_0_10px_color-mix(in_srgb,var(--color-coral)_70%,transparent)]" />
             the shared engine (API)
           </span>
         </div>
@@ -250,7 +251,7 @@ export default function EcosystemMap() {
                 >
                   <defs>
                     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                      <path d="M 0 1 L 9 5 L 0 9 z" fill="#d97757" />
+                      <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--color-coral)" />
                     </marker>
                     <filter id="soft-glow" x="-80%" y="-80%" width="260%" height="260%">
                       <feGaussianBlur stdDeviation="16" />
@@ -258,7 +259,7 @@ export default function EcosystemMap() {
                   </defs>
 
                   {/* breathing halo behind the API node */}
-                  <ellipse className="api-glow" cx={500} cy={70} rx={125} ry={48} fill="#d97757" filter="url(#soft-glow)" />
+                  <ellipse className="api-glow" cx={500} cy={70} rx={125} ry={48} fill="var(--color-coral)" filter="url(#soft-glow)" />
 
                   {/* connectors */}
                   {EDGES.map((e) => (
@@ -267,7 +268,7 @@ export default function EcosystemMap() {
                       className={e.cls}
                       d={e.d}
                       fill="none"
-                      stroke={e.cls === 'e-dashed' ? 'rgba(232,168,124,0.3)' : 'rgba(217,119,87,0.5)'}
+                      stroke={e.cls === 'e-dashed' ? 'color-mix(in srgb, var(--color-peach) 30%, transparent)' : 'color-mix(in srgb, var(--color-coral) 50%, transparent)'}
                       strokeWidth={e.wide ? 2.2 : e.cls === 'e-dashed' ? 1.3 : 1.6}
                       strokeDasharray={e.cls === 'e-dashed' ? '5 6' : undefined}
                       markerEnd={e.arrow ? 'url(#arrow)' : undefined}
@@ -278,7 +279,7 @@ export default function EcosystemMap() {
                   {/* travelling flow dots */}
                   <g className="flow-dots">
                     {FLOWS.map((f, i) => (
-                      <circle key={i} r={f.r} fill="#e8a87c" opacity={f.r > 3 ? 0.95 : 0.65}>
+                      <circle key={i} r={f.r} fill="var(--color-peach)" opacity={f.r > 3 ? 0.95 : 0.65}>
                         <animateMotion dur={f.dur} begin={f.begin} repeatCount="indefinite" path={f.d} />
                       </circle>
                     ))}
@@ -313,7 +314,7 @@ export default function EcosystemMap() {
                 className="overflow-x-auto p-6 md:p-10"
               >
                 <pre className="font-mono text-[11px] leading-relaxed text-code/90 md:text-[13px]">
-                  {ecosystem.ascii}
+                  {ascii}
                 </pre>
               </motion.div>
             )}

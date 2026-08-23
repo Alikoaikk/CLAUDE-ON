@@ -58,7 +58,7 @@ function StepCard({ b, n }: { b: NBlock; n: number }) {
   return (
     <div className="card min-w-0 rounded-3xl p-6">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-coral font-mono text-sm font-semibold text-bg shadow-[0_4px_14px_rgba(217,119,87,0.35)]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-coral font-mono text-sm font-semibold text-bg shadow-[0_4px_14px_color-mix(in_srgb,var(--color-coral)_35%,transparent)]">
           {n}
         </span>
         {b.icon && <span className="text-xl leading-none">{b.icon}</span>}
@@ -94,7 +94,7 @@ function Block({ b, id }: { b: NBlock; id?: string }): ReactNode {
       return (
         <div id={id} className="scroll-mt-28 pt-8">
           <div className="flex items-center gap-3">
-            <span className="h-2 w-2 rounded-full bg-coral shadow-[0_0_12px_rgba(217,119,87,0.7)]" />
+            <span className="h-2 w-2 rounded-full bg-coral shadow-[0_0_12px_color-mix(in_srgb,var(--color-coral)_70%,transparent)]" />
             <span className="h-px flex-1 bg-coral/40" />
           </div>
           <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight text-ink md:text-5xl">

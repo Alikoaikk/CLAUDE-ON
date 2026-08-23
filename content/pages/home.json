@@ -1,7 +1,7 @@
 {
   "slug": "home",
   "title": "Home",
-  "description": "A guided learning platform for Anthropic’s Claude family.",
+  "description": "A guided learning platform for Anthropic\u2019s Claude family.",
   "published": true,
   "sections": [
     {
@@ -28,7 +28,7 @@
         "chapter": "01",
         "kicker": "the lineup",
         "title": "Claude, everywhere you work",
-        "lead": "Claude shows up as many different tools — a chat app, a terminal, a browser helper, and more. Here’s the whole lineup, and a quick “which one do I use for…” guide.",
+        "lead": "Claude shows up as many different tools \u2014 a chat app, a terminal, a browser helper, and more. Here\u2019s the whole lineup, and a quick \u201cwhich one do I use for\u2026\u201d guide.",
         "anchorId": "products"
       }
     },
@@ -47,39 +47,39 @@
         "rows": [
           {
             "title": "Claude.ai",
-            "where": "🖥️ claude.ai - Web, Mobile & Desktop App"
+            "where": "\ud83d\udda5\ufe0f\u00a0claude.ai - Web, Mobile & Desktop App"
           },
           {
             "title": "Claude Code",
-            "where": "💻 Terminal/CLI "
+            "where": "\ud83d\udcbb\u00a0Terminal/CLI "
           },
           {
             "title": "Claude in Chrome",
-            "where": "🌐 Browser (Beta)"
+            "where": "\ud83c\udf10\u00a0Browser (Beta)"
           },
           {
             "title": "Claude Design",
-            "where": "🎨 Inside claude.ai (Web, Desktop, Mobile)"
+            "where": "\ud83c\udfa8\u00a0Inside claude.ai (Web, Desktop, Mobile)"
           },
           {
             "title": "Claude in Excel",
-            "where": "📊 Execel add-In (Beta)"
+            "where": "\ud83d\udcca\u00a0Execel add-In (Beta)"
           },
           {
             "title": "Claude in PowerPoint",
-            "where": "📽️ PowerPoint add-In (Beta)"
+            "where": "\ud83d\udcfd\ufe0f\u00a0PowerPoint add-In (Beta)"
           },
           {
             "title": "Cowork",
-            "where": "🗂️ Desktop app (Windows - Mac) *(Beta)"
+            "where": "\ud83d\uddc2\ufe0f\u00a0Desktop app (Windows - Mac) *(Beta)"
           },
           {
             "title": "Claude API",
-            "where": "🔌 HTTP API / SDK"
+            "where": "\ud83d\udd0c\u00a0HTTP API / SDK"
           },
           {
             "title": "Claude Mythos",
-            "where": "👹 - — —-"
+            "where": "\ud83d\udc79\u00a0- \u2014 \u2014-"
           }
         ]
       }
@@ -90,47 +90,47 @@
       "sort_order": 40,
       "visible": true,
       "content": {
-        "heading": "What Claude should I use for…",
+        "heading": "What Claude should I use for\u2026",
         "columns": {
-          "want": "When I want to…",
+          "want": "When I want to\u2026",
           "use": "Use"
         },
         "rows": [
           {
             "want": "Chat, research, write, or get help with anything",
-            "use": "🖥️ Claude.ai"
+            "use": "\ud83d\udda5\ufe0f Claude.ai"
           },
           {
             "want": "Write, debug, or refactor code in my terminal",
-            "use": "💻 Claude Code"
+            "use": "\ud83d\udcbb Claude Code"
           },
           {
             "want": "Turn a prompt into a prototype, UI mockup, or slide deck",
-            "use": "🎨 Claude Design"
+            "use": "\ud83c\udfa8 Claude Design"
           },
           {
             "want": "Hand off a design and build it into real code",
-            "use": "🎨 Claude Design → 💻 Claude Code"
+            "use": "\ud83c\udfa8 Claude Design \u2192 \ud83d\udcbb Claude Code"
           },
           {
             "want": "Automate and analyze data in my spreadsheet",
-            "use": "📊 Claude in Excel"
+            "use": "\ud83d\udcca Claude in Excel"
           },
           {
             "want": "Generate or redesign a presentation",
-            "use": "📽️ Claude in PowerPoint"
+            "use": "\ud83d\udcfd\ufe0f Claude in PowerPoint"
           },
           {
             "want": "Browse the web, fill forms, or automate web tasks",
-            "use": "🌐 Claude in Chrome"
+            "use": "\ud83c\udf10 Claude in Chrome"
           },
           {
             "want": "Organize files and automate tasks on my desktop",
-            "use": "🗂️ Cowork"
+            "use": "\ud83d\uddc2\ufe0f Cowork"
           },
           {
             "want": "Build my own AI-powered app or product",
-            "use": "🔌 Claude API"
+            "use": "\ud83d\udd0c Claude API"
           }
         ]
       }
@@ -144,7 +144,7 @@
         "chapter": "02",
         "kicker": "connections",
         "title": "Ecosystem Map",
-        "lead": "These tools aren’t separate products — they share one brain (the Claude API) and hand work off to each other. This map shows how they connect.",
+        "lead": "These tools aren\u2019t separate products \u2014 they share one brain (the Claude API) and hand work off to each other. This map shows how they connect.",
         "anchorId": "ecosystem"
       }
     },
@@ -156,7 +156,7 @@
       "content": {
         "heading": "",
         "quote": "How Claude products connect and relate to each other.",
-        "ascii": "                                                       ┌─────────────────────┐\n                                                       │     Claude API      │\n                                                       └──────────┬──────────┘\n                                                                  │\n                                         ┌────────────────────────┼────────────────────────┐\n                                         │                        │                        │\n                                         ▼                        ▼                        ▼\n                                 ┌───────────────┐      ┌──────────────────┐     ┌────────────────┐\n                                 │   Claude.ai   │      │   Claude Code    │     │ Claude Mythos  │\n                                 └───────┬───────┘      └────────┬─────────┘     └────────────────┘\n                                         │                       │\n                                         ▼                       ▼\n                                 ┌───────────────┐      ┌──────────────────┐\n                                 │ Claude Design │ ───► │   Claude Code    │\n                                 └───────────────┘      │ (Build the code) │\n                                                        └──────────────────┘\n\nClaude.ai also powers:\n                       ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐  ┌──────────┐\n                       │ Claude in Chrome │  │ Claude in Excel  │  │Claude in PowerPt │  │  Cowork  │\n                       └──────────────────┘  └──────────────────┘  └──────────────────┘  └──────────┘"
+        "ascii": "                                                       \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                                                       \u2502     Claude API      \u2502\n                                                       \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                                                  \u2502\n                                         \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                                         \u2502                        \u2502                        \u2502\n                                         \u25bc                        \u25bc                        \u25bc\n                                 \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510      \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                                 \u2502   Claude.ai   \u2502      \u2502   Claude Code    \u2502     \u2502 Claude Mythos  \u2502\n                                 \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518      \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                         \u2502                       \u2502\n                                         \u25bc                       \u25bc\n                                 \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510      \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                                 \u2502 Claude Design \u2502 \u2500\u2500\u2500\u25ba \u2502   Claude Code    \u2502\n                                 \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518      \u2502 (Build the code) \u2502\n                                                        \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nClaude.ai also powers:\n                       \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                       \u2502 Claude in Chrome \u2502  \u2502 Claude in Excel  \u2502  \u2502Claude in PowerPt \u2502  \u2502  Cowork  \u2502\n                       \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518"
       }
     },
     {
@@ -168,7 +168,7 @@
         "chapter": "03",
         "kicker": "the field notes",
         "title": "What we should know",
-        "lead": "Start with Claude Code and Claude.ai — each card opens a deeper, hands-on guide. Then explore Claude Chrome and Claude Cowork when you’re ready.",
+        "lead": "Start with Claude Code and Claude.ai \u2014 each card opens a deeper, hands-on guide. Then explore Claude Chrome and Claude Cowork when you\u2019re ready.",
         "anchorId": "knowledge"
       }
     },
@@ -183,7 +183,7 @@
         "thenExploreLabel": "Then explore",
         "cards": [
           {
-            "icon": "💻",
+            "icon": "\ud83d\udcbb",
             "name": "Claude code",
             "blurb": "Open the hands-on guide for Claude code.",
             "href": "/claude-code",
@@ -191,7 +191,7 @@
             "startWith": true
           },
           {
-            "icon": "🤖",
+            "icon": "\ud83e\udd16",
             "name": "Claude.ai",
             "blurb": "Open the hands-on guide for Claude.ai.",
             "href": "/claude-ai",
@@ -199,7 +199,7 @@
             "startWith": true
           },
           {
-            "icon": "🌐",
+            "icon": "\ud83c\udf10",
             "name": "Claude Chrome",
             "blurb": "Open the hands-on guide for Claude Chrome.",
             "href": "/claude-chrome",
@@ -207,7 +207,7 @@
             "startWith": false
           },
           {
-            "icon": "⚡",
+            "icon": "\u26a1",
             "name": "Claude Cowork",
             "blurb": "Open the hands-on guide for Claude Cowork.",
             "href": "/claude-cowork",
@@ -221,12 +221,12 @@
       "id": "section_intro-90",
       "type": "section_intro",
       "sort_order": 90,
-      "visible": false,
+      "visible": true,
       "content": {
         "chapter": "04",
         "kicker": "appendix",
         "title": "References & Ideas",
-        "lead": "Extra material — source links and a running scratchpad of ideas, skills, and open questions. Tap a heading to expand it.",
+        "lead": "Extra material \u2014 source links and a running scratchpad of ideas, skills, and open questions. Tap a heading to expand it.",
         "anchorId": "notes"
       }
     },
@@ -234,7 +234,7 @@
       "id": "reference_list-100",
       "type": "reference_list",
       "sort_order": 100,
-      "visible": false,
+      "visible": true,
       "content": {
         "heading": "References",
         "note": "open the source",
@@ -258,7 +258,7 @@
       "id": "idea_board-110",
       "type": "idea_board",
       "sort_order": 110,
-      "visible": false,
+      "visible": true,
       "content": {
         "heading": "Ideas to do",
         "tagsLabel": "Some Tags",
@@ -300,11 +300,11 @@
       "id": "callout-120",
       "type": "callout",
       "sort_order": 130,
-      "visible": false,
+      "visible": true,
       "content": {
-        "icon": "❓",
+        "icon": "\u2753",
         "title": "Agentic tranformation :",
-        "body": "Vibe coders Think agentic coding is :\nPrompt → Pray\n\nWhat agentic coding really is :\n• Specification first\n• Plan and task breakdown\n• claude.md or Agentic.md\n• subagents, skills, hooks\n• context managment\n• retrieval stack\n• test driven implementation\n• verification loops\n• exit criteria and gates\n• sanboxing and isolation\n• trajectory review\n• agentic Ci/Cd\n• guardrails\n• Knowledge hub, Hub and spoke\n• FeedBack and iteration loop"
+        "body": "Vibe coders Think agentic coding is :\nPrompt \u2192 Pray\n\nWhat agentic coding really is :\n\u2022 Specification first\n\u2022 Plan and task breakdown\n\u2022 claude.md or Agentic.md\n\u2022 subagents, skills, hooks\n\u2022 context managment\n\u2022 retrieval stack\n\u2022 test driven implementation\n\u2022 verification loops\n\u2022 exit criteria and gates\n\u2022 sanboxing and isolation\n\u2022 trajectory review\n\u2022 agentic Ci/Cd\n\u2022 guardrails\n\u2022 Knowledge hub, Hub and spoke\n\u2022 FeedBack and iteration loop"
       }
     }
   ]
