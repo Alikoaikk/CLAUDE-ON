@@ -1,21 +1,22 @@
 import { Bookmark, ArrowUpRight } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { SectionContent } from '@shared/content'
-import { useRevealOn } from '@shared/reveal'
 import Collapse from '../../components/ui/Collapse'
+import { BAND, EASE, VIEWPORT, useMotionOn } from './_tokens'
 
 export default function ReferenceList({ heading, note, references }: SectionContent['reference_list']) {
-  const revealOn = useRevealOn()
+  const revealOn = useMotionOn()
   return (
-    <div className="mx-auto w-full max-w-7xl px-6 py-3">
+    <div className={BAND.tight}>
       <Collapse title={heading} icon={<Bookmark size={18} className="text-muted" />}>
         <ul className="space-y-3">
           {references.map((ref, i) => (
             <motion.li
               key={`${ref.href}-${i}`}
               initial={revealOn ? { opacity: 0, x: -16 } : false}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 + i * 0.08, duration: 0.4 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={VIEWPORT}
+              transition={{ delay: 0.1 + i * 0.08, duration: 0.4, ease: EASE }}
             >
               <a
                 href={ref.href}

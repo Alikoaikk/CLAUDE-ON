@@ -42,3 +42,6 @@ content/activity/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Claude Code scheduler lock
+.claude/scheduled_tasks.lock

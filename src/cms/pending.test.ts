@@ -42,7 +42,8 @@ beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), 'claude-on-pending-'))
   await mkdir(path.join(root, 'pages'), { recursive: true })
   await mkdir(path.join(root, 'shared'), { recursive: true })
-  await mkdir(path.join(root, 'pending'), { recursive: true })
+  // deliberately NO pending/ directory: a fresh clone has none, and the first
+  // staged change must create it rather than fail
   process.env.CMS_CONTENT_ROOT = root
   vi.resetModules()
   pending = await import('./pending')

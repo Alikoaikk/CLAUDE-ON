@@ -7,16 +7,17 @@
     {
       "id": "hero-10",
       "type": "hero",
-      "sort_order": 10,
-      "visible": true,
       "content": {
-        "title": "Claude",
+        "title": "Koaik",
         "accent": "-ON",
         "heading": "What is Claude-ON?",
         "intro": "Claude-ON is a guided learning platform that teaches you Claude step by step, helping you grow from beginner use to an advanced Claude user.",
         "showOrb": true,
         "scrollCue": "scroll"
-      }
+      },
+      "visible": true,
+      "background": "panel",
+      "sort_order": 10
     },
     {
       "id": "section_intro-20",

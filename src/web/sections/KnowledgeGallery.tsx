@@ -2,14 +2,14 @@ import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import type { SectionContent } from '@shared/content'
-import { useRevealOn } from '@shared/reveal'
 import Reveal from '../../components/ui/Reveal'
 import TiltCard from '../../components/ui/TiltCard'
+import { BAND, useMotionOn } from './_tokens'
 
 type Card = SectionContent['knowledge_gallery']['cards'][number]
 
 function CardItem({ card, index }: { card: Card; index: number }) {
-  const revealOn = useRevealOn()
+  const revealOn = useMotionOn()
   const external = /^https?:/.test(card.href)
   const inner = (
     <>
@@ -72,7 +72,7 @@ export default function KnowledgeGallery({
   const restCards = cards.filter((c) => !c.startWith)
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-6">
+    <div className={BAND.body}>
       {dbLabel && (
         <Reveal className="mt-4">
           <p className="font-mono text-sm text-faint">

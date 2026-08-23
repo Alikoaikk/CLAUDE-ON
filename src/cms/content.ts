@@ -13,11 +13,14 @@
 
 import {
   CARD_HOVERS,
+  MEDIA_SIDES,
   SECTION_SURFACES,
   STATUS_VALUES,
+  TEXT_ALIGNS,
   type CardHover,
   type LinkRef,
   type MediaRef,
+  type MediaSide,
   type NBlock,
   type Section,
   type SectionContent,
@@ -27,6 +30,7 @@ import {
   type StatusValue,
   type StoredSection,
   type StoredShared,
+  type TextAlign,
 } from '@shared/content'
 
 /* ----------------------------- primitives ----------------------------- */
@@ -99,6 +103,14 @@ function status(v: unknown): StatusValue {
  *  field existed render unchanged. */
 function cardHover(v: unknown): CardHover {
   return CARD_HOVERS.includes(v as CardHover) ? (v as CardHover) : 'tilt'
+}
+
+function mediaSide(v: unknown): MediaSide {
+  return MEDIA_SIDES.includes(v as MediaSide) ? (v as MediaSide) : 'right'
+}
+
+function textAlign(v: unknown): TextAlign {
+  return TEXT_ALIGNS.includes(v as TextAlign) ? (v as TextAlign) : 'left'
 }
 
 /** Imported rich content. Recursive; depth-capped so a cyclic import can't hang. */
@@ -307,6 +319,206 @@ export const PARSERS: Parsers = {
     const b = blocks(r.blocks)
     if (b.length === 0) return null
     return { heading: str(r.heading), blocks: b }
+  },
+
+  // The picture is the block's whole reason for existing — without one this is
+  // a text block that has taken half the width for nothing.
+  media_feature: (r) => {
+    const image = media(r.image)
+    if (!image) return null
+    const cta = link(r.cta)
+    return {
+      eyebrow: str(r.eyebrow),
+      heading: str(r.heading),
+      body: str(r.body),
+      image,
+      mediaSide: mediaSide(r.mediaSide),
+      bullets: strings(r.bullets, 8),
+      ...(cta ? { cta } : {}),
+    }
+  },
+
+  // A written block with nothing written in it is a gap on the page.
+  text_block: (r) => {
+    const body = str(r.body).trim()
+    if (!body) return null
+    return { heading: str(r.heading), body, align: textAlign(r.align) }
+  },
+
+  // A question with no answer is still worth showing — an answer being written
+  // is recoverable. A row with no question is not.
+  faq: (r) => {
+    const items = list(
+      r.items,
+      (item) => {
+        if (!isObj(item)) return null
+        const question = str(item.question).trim()
+        return question ? { question, answer: str(item.answer) } : null
+      },
+      40,
+    )
+    if (items.length === 0) return null
+    return { heading: str(r.heading), lead: str(r.lead), items }
+  },
+
+  timeline: (r) => {
+    const entries = list(
+      r.entries,
+      (item) => {
+        if (!isObj(item)) return null
+        const title = str(item.title).trim()
+        return title ? { date: str(item.date), title, body: str(item.body) } : null
+      },
+      40,
+    )
+    if (entries.length === 0) return null
+    return { heading: str(r.heading), lead: str(r.lead), entries }
+  },
+
+  code_sample: (r) => {
+    const code = str(r.code)
+    // trimmed only for the emptiness test — leading indentation is the sample
+    if (!code.trim()) return null
+    return {
+      heading: str(r.heading),
+      lead: str(r.lead),
+      filename: str(r.filename),
+      lang: str(r.lang, 'bash'),
+      code,
+    }
+  },
+
+  quote: (r) => {
+    const quote = str(r.quote).trim()
+    if (!quote) return null
+    return {
+      quote,
+      attribution: str(r.attribution),
+      role: str(r.role),
+      // a quote stands on its own; the portrait is decoration and may be absent
+      portrait: media(r.portrait) ?? { src: '', alt: '' },
+    }
+  },
+
+  // `label` is required because it is simultaneously the alt text and the
+  // wordmark drawn when there is no image — a logo can never be unlabelled.
+  logo_strip: (r) => {
+    const logos = list(
+      r.logos,
+      (item) => {
+        if (!isObj(item)) return null
+        const label = str(item.label).trim()
+        return label ? { src: str(item.src).trim(), label, href: str(item.href).trim() } : null
+      },
+      24,
+    )
+    if (logos.length === 0) return null
+    return { heading: str(r.heading), logos, drift: bool(r.drift) }
+  },
+
+  pricing_table: (r) => {
+    const plans = list(
+      r.plans,
+      (item) => {
+        if (!isObj(item)) return null
+        const name = str(item.name).trim()
+        if (!name) return null
+        const cta = link(item.cta)
+        return {
+          name,
+          price: str(item.price),
+          cadence: str(item.cadence),
+          body: str(item.body),
+          features: strings(item.features, 20),
+          ...(cta ? { cta } : {}),
+          featured: bool(item.featured),
+        }
+      },
+      6,
+    )
+    if (plans.length === 0) return null
+    return { heading: str(r.heading), lead: str(r.lead), note: str(r.note), plans }
+  },
+
+  // A closing band with no ask in it is a coloured rectangle.
+  cta_banner: (r) => {
+    const heading = str(r.heading).trim()
+    if (!heading) return null
+    const primary = link(r.primary)
+    const secondary = link(r.secondary)
+    return {
+      eyebrow: str(r.eyebrow),
+      heading,
+      body: str(r.body),
+      ...(primary ? { primary } : {}),
+      ...(secondary ? { secondary } : {}),
+    }
+  },
+
+  gallery: (r) => {
+    const images = list(r.images, media, 40)
+    if (images.length === 0) return null
+    return {
+      heading: str(r.heading),
+      lead: str(r.lead),
+      columns: num(r.columns, 3, 2, 4),
+      images,
+    }
+  },
+
+  video_embed: (r) => {
+    const src = str(r.src).trim()
+    if (!src) return null
+    return {
+      heading: str(r.heading),
+      lead: str(r.lead),
+      src,
+      poster: media(r.poster) ?? { src: '', alt: '' },
+      caption: str(r.caption),
+      ambient: bool(r.ambient),
+    }
+  },
+
+  feature_list: (r) => {
+    const items = list(
+      r.items,
+      (item) => {
+        if (!isObj(item)) return null
+        const title = str(item.title).trim()
+        return title ? { icon: str(item.icon), title, body: str(item.body) } : null
+      },
+      24,
+    )
+    if (items.length === 0) return null
+    return {
+      heading: str(r.heading),
+      lead: str(r.lead),
+      columns: num(r.columns, 3, 1, 3),
+      items,
+    }
+  },
+
+  // `photo.src` may be empty — the component draws a monogram instead, so a
+  // team can be listed before anyone has supplied portraits.
+  team_grid: (r) => {
+    const people = list(
+      r.people,
+      (item) => {
+        if (!isObj(item)) return null
+        const name = str(item.name).trim()
+        if (!name) return null
+        return {
+          photo: media(item.photo) ?? { src: '', alt: '' },
+          name,
+          role: str(item.role),
+          bio: str(item.bio),
+          href: str(item.href).trim(),
+        }
+      },
+      24,
+    )
+    if (people.length === 0) return null
+    return { heading: str(r.heading), lead: str(r.lead), people }
   },
 
   // A nav with no links is a bare wordmark — the links are the point.

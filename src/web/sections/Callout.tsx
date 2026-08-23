@@ -2,12 +2,13 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import type { SectionContent } from '@shared/content'
 import Reveal from '../../components/ui/Reveal'
+import { BAND } from './_tokens'
 
 export default function Callout({ icon, title, body, cta }: SectionContent['callout']) {
   const external = cta ? /^https?:/.test(cta.href) : false
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-6 py-6">
+    <div className={BAND.body}>
       <Reveal>
         <div className="glass flex flex-col gap-5 rounded-3xl border-l-2 border-l-coral p-7 md:flex-row md:items-center">
           {icon && <span className="text-3xl">{icon}</span>}

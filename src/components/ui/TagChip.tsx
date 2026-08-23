@@ -1,10 +1,21 @@
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
+import { useRevealOn } from '@shared/reveal'
 
-/** Animated mono tag chip used for the "Some Tags" list. */
+/**
+ * Animated mono tag chip used for the "Some Tags" list.
+ *
+ * Lives in `@components/ui`, so it reads the reveal switch and the reader's
+ * reduced-motion setting directly rather than importing `@web`'s section kit —
+ * same two inputs `useMotionOn` combines, without the layering violation.
+ */
 export default function TagChip({ label, index }: { label: string; index: number }) {
+  const revealOn = useRevealOn()
+  const reduced = useReducedMotion()
+  const on = revealOn && !reduced
+
   return (
     <motion.span
-      initial={{ opacity: 0, scale: 0.6, y: 14 }}
+      initial={on ? { opacity: 0, scale: 0.6, y: 14 } : false}
       whileInView={{ opacity: 1, scale: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ type: 'spring', stiffness: 320, damping: 18, delay: index * 0.06 }}

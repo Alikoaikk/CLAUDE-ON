@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useRevealOn } from '@shared/reveal'
 
 interface RevealProps {
@@ -11,11 +11,18 @@ interface RevealProps {
 
 /**
  * Gentle fade-up entrance when the element scrolls into view.
- * When the band's reveal switch is off, the final state renders immediately —
- * `initial={false}` makes motion adopt the target as the starting state.
+ *
+ * Two switches turn it off: the band's CMS reveal property, and the reader's
+ * own reduced-motion setting — which this used to ignore, so a reader who had
+ * asked for less movement still got every entrance on the site. When either is
+ * off the final state renders immediately: `initial={false}` makes motion adopt
+ * the target as its starting state, so there is no flash.
  */
 export default function Reveal({ children, delay = 0, y = 12, className }: RevealProps) {
-  const on = useRevealOn()
+  // both hooks called unconditionally — `&&` here would short-circuit the second
+  const revealOn = useRevealOn()
+  const reduced = useReducedMotion()
+  const on = revealOn && !reduced
   return (
     <motion.div
       className={className}

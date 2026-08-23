@@ -38,6 +38,14 @@ export const CARD_HOVERS: readonly CardHover[] = ['tilt', 'lift', 'none']
 export type SectionSurface = 'tint' | 'panel' | 'elevated'
 export const SECTION_SURFACES: readonly SectionSurface[] = ['tint', 'panel', 'elevated']
 
+/** Which side of a media feature the picture sits on. */
+export type MediaSide = 'left' | 'right'
+export const MEDIA_SIDES: readonly MediaSide[] = ['left', 'right']
+
+/** How a written block sets its own words. Centred copy stays narrow by force. */
+export type TextAlign = 'left' | 'center'
+export const TEXT_ALIGNS: readonly TextAlign[] = ['left', 'center']
+
 /**
  * A rich-content block, as produced by the Notion importer and rendered by
  * `NotionBlocks`. Recursive: a toggle or list item owns its children.
@@ -53,7 +61,7 @@ export interface NBlock {
 }
 
 /* ------------------------------------------------------------------ *
- * The section types. 15 today.
+ * The section types. 28 today.
  * Adding a value here without the matching entries in SectionContent,
  * SECTION_REGISTRY, PARSERS and SECTION_FIELDS is a compile error.
  * ------------------------------------------------------------------ */
@@ -72,6 +80,19 @@ export type SectionType =
   | 'reference_list'
   | 'idea_board'
   | 'rich_text'
+  | 'media_feature'
+  | 'text_block'
+  | 'faq'
+  | 'timeline'
+  | 'code_sample'
+  | 'quote'
+  | 'logo_strip'
+  | 'pricing_table'
+  | 'cta_banner'
+  | 'gallery'
+  | 'video_embed'
+  | 'feature_list'
+  | 'team_grid'
   | 'nav'
   | 'footer'
 
@@ -182,6 +203,123 @@ export interface SectionContent {
     heading: string
     /** imported Notion blocks, rendered by NotionBlocks */
     blocks: NBlock[]
+  }
+
+  media_feature: {
+    /** the small tracked line above the heading */
+    eyebrow: string
+    heading: string
+    body: string
+    image: MediaRef
+    /** which side the picture sits on; the words take the other */
+    mediaSide: MediaSide
+    /** short supporting points under the body */
+    bullets: string[]
+    cta?: LinkRef
+  }
+
+  text_block: {
+    heading: string
+    /** blank lines separate paragraphs; `**bold**` and `` `code` `` are honoured */
+    body: string
+    align: TextAlign
+  }
+
+  faq: {
+    heading: string
+    lead: string
+    /** questions are not a sequence, so they are never numbered */
+    items: { question: string; answer: string }[]
+  }
+
+  timeline: {
+    heading: string
+    lead: string
+    /** ordered because chronology is the information; `date` is set in mono */
+    entries: { date: string; title: string; body: string }[]
+  }
+
+  code_sample: {
+    heading: string
+    lead: string
+    /** the caption on the block's title bar — usually a filename */
+    filename: string
+    lang: string
+    code: string
+  }
+
+  quote: {
+    quote: string
+    attribution: string
+    role: string
+    portrait: MediaRef
+  }
+
+  logo_strip: {
+    heading: string
+    /** `label` is both the alt text and the wordmark shown when `src` is empty,
+     *  so a logo can never be unlabelled */
+    logos: { src: string; label: string; href: string }[]
+    /** drift the strip sideways, the footer marquee's motion */
+    drift: boolean
+  }
+
+  pricing_table: {
+    heading: string
+    lead: string
+    note: string
+    plans: {
+      name: string
+      price: string
+      /** the small line beside the price, e.g. "per month" */
+      cadence: string
+      body: string
+      features: string[]
+      cta?: LinkRef
+      /** the highlighted plan — a coral hairline, never a different colour */
+      featured: boolean
+    }[]
+  }
+
+  cta_banner: {
+    eyebrow: string
+    heading: string
+    body: string
+    primary?: LinkRef
+    secondary?: LinkRef
+  }
+
+  gallery: {
+    heading: string
+    lead: string
+    columns: number
+    images: MediaRef[]
+  }
+
+  video_embed: {
+    heading: string
+    lead: string
+    /** an uploaded `/uploads/*.mp4|webm`, or a direct link to one */
+    src: string
+    /** the still shown before it plays */
+    poster: MediaRef
+    caption: string
+    /** muted, looping, no controls — an ambient clip rather than a film */
+    ambient: boolean
+  }
+
+  feature_list: {
+    heading: string
+    lead: string
+    columns: number
+    /** a spec list, not cards: a mark, a label and a note */
+    items: { icon: string; title: string; body: string }[]
+  }
+
+  team_grid: {
+    heading: string
+    lead: string
+    people: { photo: MediaRef; name: string; role: string; bio: string; href: string }[]
   }
 
   nav: {

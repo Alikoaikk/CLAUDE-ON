@@ -7,9 +7,10 @@ was made — and exactly how the CMS relates to the public site.
 
 It is written against the code in `src/cms/`, `src/shared/`, `src/web/`,
 `src/pages/admin/` and `scripts/cms-api.mjs`. The architecture follows the
-portable specification in `CMS-SPEC-PORTABLE.md`, adapted for this repo's
-stack (Vite + React SPA rather than Next.js — the adaptations are listed in
-§14, the decision log).
+full specification in `CMS-REBUILD-SPEC.md` (accounts, roles, the approval
+queue, the audit log, row properties), adapted for this repo's stack (Vite +
+React SPA rather than Next.js — the adaptations are listed in §14, the
+decision log).
 
 ---
 
@@ -19,19 +20,30 @@ stack (Vite + React SPA rather than Next.js — the adaptations are listed in
 section's `type` maps **1:1** to a React component. Every band the CMS owns —
 hero, tables, galleries, callouts, the nav, the footer — is a section row.
 
-**The five operations.** Editors get exactly these verbs, and nothing else:
+**The operations.** Editors get exactly these verbs, and nothing else:
 
 1. **Add** a section (it arrives at the bottom, hidden, with example words)
 2. **Remove** a section (steered toward *hide* instead)
 3. **Reorder** sections
 4. **Change text**
-5. **Change a picture**
+5. **Change a picture** (or a video — MP4/WEBM; `.mov` is refused with a sentence)
+6. **Recolour a band / switch its entrance animation** — the two row
+   properties, safe by construction
 
-Plus page lifecycle (create / rename / publish / delete). There is **no**
-rich-text builder, drag-and-drop designer, versioning, or approval flow.
-Layout, colour, motion and breakpoints are owned by the design code and are
-not reachable from the editor. A request that needs a sixth operation stops
-and asks.
+Plus page lifecycle (create / rename / publish / delete). Editors are **real
+accounts with roles** (§8), and edits that would change what the public can
+see go into an **approval queue** (§9) instead of going live. There is **no**
+rich-text builder, drag-and-drop designer, or versioning beyond git. Layout,
+type, motion and breakpoints are owned by the design code and are not
+reachable from the editor. A request that needs another operation stops and
+asks.
+
+**Row properties vs. content fields.** *Where a block sits and how it behaves*
+(visible, background, reveal, order) lives on the section ROW, defined once
+for all types; *what it says* lives in `content`, defined per type. And
+**defaults are stored as absence**: if "on" is the default, `true` is never
+written to disk — a row toggled off and back on is byte-identical to one saved
+before the toggle existed, which is what removes migrations.
 
 ---
 
@@ -156,9 +168,21 @@ functions, so moving to a database later means rewriting this one file.
 content/pages/<slug>.json   One file per page. This is the database.
 content/shared/nav.json     Site-wide chrome, rendered on every page.
 content/shared/footer.json
+content/pending/<id>.json   The approval queue — one file per pending change.
+content/users.json          Accounts + password hashes. GITIGNORED.
+content/activity/<day>.txt  Append-only audit log, one file per day. GITIGNORED.
 ```
 
-Content is versioned in git: diffable, restorable, no server to back up.
+Page and shared content is versioned in git: diffable, restorable, no server
+to back up. The users file and the activity log are deliberately not — one
+holds password hashes, the other records the site being *operated* and grows
+on every click.
+
+The filesystem discipline lives in `src/cms/files.ts` (atomic temp-then-rename
+writes, `readJson` answering null for missing and invalid alike, ONE global
+write lock shared by the store, the queue and the accounts, `O_APPEND` for the
+log, and `canonicalJson` — keys sorted all the way down, so the queue's
+"is this stale?" comparison can never be defeated by key order).
 
 ### Two views of a page
 
@@ -188,6 +212,14 @@ The same split exists for the shared blocks (`getStoredNav`/`getNav`,
   reordering swaps sort_orders while ids stay put — so the arithmetic alone
   could mint a taken id after a move + delete. The store bumps until free
   (tested; the admin addresses sections by id).
+- **Sort-order ties break by renumbering**: two rows sharing a `sort_order`
+  (only a hand-edited file can do that) would make a swap a permanent no-op —
+  the arrow works once and then never again — so the whole list renumbers by
+  tens first (tested).
+- **Unlocked primitives for the queue only**: the write lock is not reentrant,
+  and approving a change writes the content file and deletes the queue file as
+  ONE indivisible step — so the queue takes the lock once and uses
+  `unlockedReadPage`/`unlockedWritePage` inside it. Nothing else may.
 
 ### Two invariants worth stating out loud
 
@@ -248,20 +280,119 @@ reads the component source and fails if the mirror drifts.
 
 ---
 
-## 8. Authentication — `src/cms/auth.ts`
+## 8. Identity — accounts, sessions and roles
 
-One shared password (`ADMIN_PASSWORD`), exchanged for an HMAC-signed,
-httpOnly, SameSite=Lax cookie, 8-hour sessions, constant-time comparison. The
-signing key is derived from the password, so changing it invalidates every
-session. **No password set ⇒ the editor is OFF, not open.**
+### 8.1 Accounts (`src/cms/users.ts`)
 
-Said out loud: there is no per-editor identity, so attribution is impossible
-and the audit trail is git history alone. Proportionate for learning-site
-copy; never put customer data behind it.
+Real people, because identity is load-bearing: every pending change carries an
+author, every audit line a name, and approving your own work is refused.
+Passwords are `scrypt` (`scrypt$N$r$p$salt$key`, all parameters carried in the
+hash so raising them later invalidates nobody), compared constant-time; a
+missing username still verifies a decoy hash so it takes the same time as a
+wrong password. Minimum length 10, no character rules. **Accounts are
+deactivated, never deleted** — deleting frees the username and makes the audit
+log ambiguous forever — and `active` is stored as absence.
+
+`content/users.json` is gitignored, so a fresh clone has no accounts. That is
+what the **bootstrap owner** is for: `ADMIN_PASSWORD` in the environment is a
+real Super User (username `owner`, or `ADMIN_USERNAME`); no stored account may
+take that name; and with no `ADMIN_PASSWORD` set the editor is **OFF, not
+open** — the first check in the auth module.
+
+### 8.2 Sessions (`src/cms/auth.ts`)
+
+A signed, httpOnly cookie naming **who** is signed in:
+`userId.expiry.HMAC(key, userId.expiry.userPasswordHash)`, key derived from
+`ADMIN_PASSWORD`. Three properties fall out, each one line: changing the owner
+password signs everyone out; changing one person's password (or deactivating
+them) ends *their* sessions at the next request with no session list to keep;
+and `currentActor` re-reads the account every call, so a leaver stops working
+on their next request, not at their next sign-in. The token splits from the
+right; comparison is constant-time.
+
+### 8.3 Roles (`src/cms/roles.ts` — browser-safe, no node imports)
+
+A person holds a **set** of roles:
+
+| Role | Holds |
+|---|---|
+| **Super User** | everything, including deciding their own submissions |
+| **Authorizer** | reads pages, decides the queue |
+| **Editor** | writes, uploads, sends changes to Review |
+| **Viewer** | sees everything, changes nothing |
+| **Manager** | manages accounts + watches the queue, **never opens a page** |
+
+Capabilities: `view_content`, `edit_content` (deliberately coarse), `upload_media`,
+`review` (decides), `view_queue` (sees), `manage_users`, `view_activity`. Rules are
+stated once here — `canApprove(actor, change)` (review AND not-your-own unless
+Super), `landingFor` (null for a role-less account → a plain panel, not a
+redirect loop), `visibleScreens` (the ONE chrome-offer rule), and
+`saveOutcomeSentence` (the dashboard's per-role answer to "what happens when I
+save?"). The chrome offers; the server enforces — every route re-checks.
 
 ---
 
-## 9. The admin UI — "Studio"
+## 9. The approval queue — `src/cms/pending.ts`
+
+A change is a `before`, an `after` and an author, for exactly one addressable
+thing: a **section** row (the WHOLE row — words, picture, colour, visibility —
+so one reviewable change, minus its position), a page's **order**, a **page**'s
+meta + page-level settings, or a **shared** block. `before` is what was live
+when the editor started, and it is the whole reason this is safe.
+
+- **One record per thing, not per edit** — the filename derives from the
+  target, six saves leave one change, and the baseline is kept from the first
+  save. Editing a *rejected* change starts again from live. An edit back to
+  what is live **deletes the record** — an empty diff is not honest.
+- **Statuses**: `draft` (private to its author) → `submitted` (locked even to
+  the author; withdraw first) → approved (applied, file deleted; git and the
+  log keep history) or `rejected` (sent back with a reason).
+- **The queue guards what the public can see, and nothing else** — one
+  predicate per target kind, never inlined into a route. Consequences, all
+  deliberate: an unpublished page is a private workspace submitted as ONE
+  "publish this" change; a hidden block on a live page edits freely, and the
+  change that un-hides it carries its content past the reviewer; adding never
+  queues (new blocks are born hidden); deleting or rewording a visible block
+  on a live page always queues.
+- **Locking**: a thing with an unapproved change is locked to everyone but its
+  author — including a Super User, who unlocks it by approving, sending back
+  or discarding. Reorder arrows disable only when the order is locked to
+  *somebody else* (disabling on any pending order kills them for their own
+  author).
+- **Approval under ONE lock**: not-found → wrong-status → own-work → gone →
+  **stale** → apply → delete. A stale change is REFUSED, never re-applied —
+  applying anyway would silently destroy whoever moved live in the meantime.
+- **The choke point** (`applyOrStage` in `scripts/cms-api.mjs`): every write
+  asks (1) may this person do this at all, and (2) does it go live or into the
+  queue. `apply` is only ever called on the direct path, and this is the one
+  place content edits reach the audit log. Every save answers with its `mode`
+  — the save bar says "Saved — it's on the site" or "Saved to your draft" —
+  and an editor's next edit loads their working copy, never live.
+
+Super Users stage like everyone (the audit trail is the point) and self-approve
+with one click in Review.
+
+## 10. The audit log — `src/cms/activity.ts`
+
+The queue answers "what is waiting"; approving deletes the record, so this is
+the CMS's memory: one JSON line per event, appended (`O_APPEND`, no lock) to a
+file named for the day, never updated or deleted, gitignored. Verbs are coarse
+(`content_live`, `content_queued`, `change_approved`, `user_added`,
+`signed_in`, …) grouped into kinds; sign-ins live in their own tab because
+arriving is not an edit; failed sign-ins carry the username tried and never
+the password; `record()` swallows every error — a full disk must never turn a
+successful save into a failed one. Reading it is its own capability.
+
+## 11. The reviewer's diff — `src/cms/diff.ts`
+
+Flatten both blobs to leaves and report only the leaves that differ, with a
+readable path (`cards[1].title`). No move detection, no per-word highlighting,
+arrays by index — honest about what the file now says. Pure, browser-safe,
+tested directly. The Review screen renders it as *Now live → Would become*.
+
+---
+
+## 12. The admin UI — "Studio"
 
 The gate (`src/cms/ui/AdminLayout.tsx`) wraps everything under `/admin`, so a
 screen added later is guarded without remembering to check. Three states: no
@@ -272,10 +403,24 @@ blocks; the block library) + working area. `noindex` on every screen. Its own
 light/dark/system theme, scoped to `.cms` tokens — a site restyle never
 reaches the editor.
 
-**Dashboard** — the site at a glance: page count, total blocks, and **hidden
-blocks** (the health check: if that number surprises you, something is off
-before you open a page), the pages table, and a card for each site-wide
-block.
+**Dashboard** — personalised by capability at the top: "N changes are waiting
+for your decision" for a reviewer, "you have N unapproved changes" for an
+editor, then the per-role answer to *"what happens when I save?"* — a single
+sentence that is right for one role and wrong for another is worse than none.
+Below, the shared facts: page count, total blocks, **hidden blocks** (the
+health check), the pages table, a card for each site-wide block. The sidebar
+badge follows the same rule — a reviewer sees the actionable count, an editor
+their own unapproved work.
+
+**Review** (`/admin/review`) — "waiting for a decision" first (a reviewer's
+own submissions greyed with a reason rather than hidden), then your drafts and
+sent-back work, then other people's drafts shown as locks (contents private).
+Each card carries the leaf diff and exactly the decisions this person may
+take. **People** — accounts, roles as toggling chips, switch off / back on,
+password resets, and the built-in owner shown as a fact. **Activity** — the
+day-grouped feed with a kinds filter and "earlier days" walking backwards.
+**Profile** — who you are (read-only facts naming who to ask) and your own
+password.
 
 **Page editor** (`/admin/<slug>`) — the page's CONTENTS on the left (position
 numbers `01, 02…`, the type's friendly label + chips, **the section's own
@@ -294,15 +439,21 @@ rescue is silent by design — the editor is exactly where it must not be.
 Hidden rows tint warm (colour **and** the word "Hidden", never colour alone;
 not dimmed — dimming pushes muted text below its contrast floor).
 
-**Section editor** (`/admin/<slug>/<id>`) — the live preview above the words
-(left), and a sticky rail (right): a "This block" facts card (Showing/Hidden,
-position *N of M*, its reference id), every **top-level** toggle/select/
-number under "Settings" (a control inside a list item stays beside its
-siblings), and the delete zone. The save bar is sticky to the bottom and
-carries the dirty indicator (`aria-live="polite"`), computed from exactly the
-serialisation a save submits — "Unsaved changes" can never disagree with what
-saving would do. The form holds the whole content blob as one state object,
-schema-drawn by `SectionForm`.
+**Section editor** (`/admin/<slug>/<id>`) — you edit your WORKING COPY (your
+own unapproved version when you have one, so a second edit builds on the
+first): the live preview above the words (left, tracking the block's real
+height and painting the chosen background), and a sticky rail (right): the
+"This block" facts, then each row property as a **card of its own** — Showing,
+Background (swatches over the theme tokens, unreadable text unreachable by
+construction), Entrance — because switches are a different kind of decision
+from writing; then the schema "Settings" and the delete zone. The save bar is
+sticky, carries the dirty indicator (`aria-live`), says how the save landed
+("Saved — it's on the site" / "Saved to your draft"), and grows "Send to
+Review" / "Withdraw" / the full-screen **Preview** dialog (`<dialog>` +
+`showModal()` — focus trap, Esc and inert background from the browser; no
+keyboard shortcut on purpose: the obvious one is ⌘P, and ⌘P prints). Locked
+rows and viewer accounts get read-only fields; controls are left OUT for
+viewers, not drawn dead.
 
 **Pickers.**
 
@@ -330,7 +481,7 @@ a form holding unsaved edits.
 
 ---
 
-## 10. Live previews
+## 13. Live previews
 
 Editors preview sections by **rendering them for real** — an abstract sketch
 drifts the moment anyone restyles anything; a real preview cannot.
@@ -345,7 +496,14 @@ root layout, fonts and tokens the public site gives it.
 
 The frame contract (`LivePreview` ↔ `PreviewPage`):
 
-- Content travels by `postMessage`, **origin-checked both ways**.
+- **The frame asks; the editor answers the frame that asked.** An iframe can
+  finish loading before React attaches `onLoad`, and `load` fires when scripts
+  have run, not when the listener exists — so the first post can vanish.
+  Waiting to be asked cannot race. Redraws debounce ~120ms so a heavy band
+  never repaints on every keystroke, stealing the main thread from the field
+  being typed into.
+- Content travels by `postMessage`, **origin-checked both ways**, and carries
+  the row properties too, so the preview paints the chosen background.
 - Height, two modes: the add menu passes a fixed height and the box is sized
   by `aspect-ratio` — resolved during the first layout, before any
   JavaScript, so cards never shove each other down the page as frames load.
@@ -368,7 +526,7 @@ of links over an empty box.
 
 ---
 
-## 11. Testing — `npm test`
+## 14. Testing — `npm test`
 
 The content pipeline and nothing else (no snapshots, no e2e). Alongside the
 validator/store/media/excerpt behaviour suites, the **structural tests** stop
@@ -385,13 +543,35 @@ the architecture rotting:
   nothing on the live site is being silently dropped;
 - no stored page sits on a slug the router already owns;
 - six identical placeholder items all survive;
-- store: atomicity, the queue (overlapping saves both land), concurrent
-  same-slug creation, id uniqueness after moves, path traversal, `home` is
-  undeletable.
+- store: atomicity, the write lock (overlapping saves both land), concurrent
+  same-slug creation, id uniqueness after moves, the sort-order tie-break,
+  absence-storage of every default-on switch, path traversal, `home` is
+  undeletable;
+- **the queue**: six saves leave one record with the first baseline, an edit
+  back to live deletes the record, a rejected change re-baselines, locking
+  (including submitted-locked-to-its-author and the Super-User discard),
+  **stale approval refused**, own-work refused for a both-roles holder and
+  allowed for a Super User, order approval renumbers, deletion approval
+  removes, every publicity predicate, the three queue counts, and staging on
+  a fresh clone with no pending directory;
+- **capabilities**: every role × every capability, `canApprove` for the
+  both-roles case, `landingFor(null-roles) === null`, the chrome offer rule;
+- **accounts**: scrypt round-trips with parameters in the hash, marker hashes
+  never verify, the decoy answers false, owner-name refusal,
+  deactivate-not-delete stored as absence;
+- **sessions**: round-trip, tamper, one person's password change ends their
+  sessions and nobody else's, a deactivated account dies on its next request,
+  off-not-open;
+- **the diff**: leaves, paths, arrays by index;
+- **the audit log**: records, walks days backwards, filters kinds, and a
+  failure to record never propagates;
+- **every editor screen name is reserved** — read from the real router, so a
+  page that could never be opened fails in CI instead of in front of an
+  editor.
 
 ---
 
-## 12. Bugs the spec warned about, and where they stand here
+## 15. Bugs the spec warned about, and where they stand here
 
 | Spec §16 | Status |
 |----------|--------|
@@ -400,16 +580,44 @@ the architecture rotting:
 | 4. Nav marker reads scroll position during smooth scroll | A click **commits** its destination and holds measurement ~1.6s until the page arrives; wheel/touch cancels the hold (`src/web/sections/Nav.tsx`) |
 | 9. "Showing" but not rendering | Surfaced as "Not appearing" in both the page list and the edit screen |
 
-(3, 5, 6, 7 concern patterns this site does not currently use; 8 — the 375px
-sweep — is a site-wide visual check outside the CMS.)
+| Spec §19 (rebuild) | Status |
+|----------|--------|
+| Two overlapping read-modify-writes | One global write lock in `files.ts` |
+| Approvals all read as conflicts | Canonical JSON before every comparison |
+| Reorder arrow works once then stops | Tie-break renumber, tested |
+| A page saves and can never be opened | Reserved slugs read from the real router, tested |
+| Approving destroys someone's edit | Stale is refused, never re-applied, tested |
+| A second editor's work vanishes | One record per target, locked to its author |
+| Reorder arrows dead for their own author | Disabled only when locked to someone else |
+| A leaver keeps editing all day | The account is re-read on every request |
+| Preview shows the wrong copy until you type | The frame asks; the editor answers |
+| The preview is a grey box | Readiness comes from the frame's ask, not `onLoad` |
+
+(3, 5, 6, 7 of the portable spec concern patterns this site does not currently
+use; 8 — the 375px sweep — is a site-wide visual check outside the CMS.)
 
 ---
 
-## 13. The editor runbook — hand this to the staff
+## 16. The editor runbook — hand this to the staff
 
-- **Signing in.** Open `/admin`, type the shared password. If it says the
-  editor is switched off, the dev server isn't running or the password isn't
-  set — ask a developer.
+- **Signing in.** Open `/admin`, type your account name and password (the
+  built-in account is “owner” with the password a developer set). If it says
+  the editor is switched off, the dev server isn't running or the password
+  isn't set — ask a developer.
+- **What happens when you save.** On an unpublished page, or a hidden block,
+  saving lands immediately. Anywhere the public could see the change, saving
+  makes a **draft** — the site keeps its current words, and you send the draft
+  to **Review** when it's ready. The save bar tells you which happened, every
+  time.
+- **Review.** A reviewer approves (it goes live), or sends it back with a
+  reason (fix it and it becomes a fresh draft). While your change waits,
+  that block is locked — withdraw it to keep editing. You can't approve your
+  own work unless you're a Super User.
+- **Locks.** “Locked by <name>” means they have an unapproved change on that
+  thing. It unlocks when their change is decided or discarded.
+- **Recolouring a band.** Every background choice keeps the words readable in
+  both themes — pick freely. “Entrance: Still” shows a block fully drawn with
+  no scroll-in animation.
 - **The dashboard.** Three numbers: pages, blocks, and blocks *hidden*. Hidden
   means kept but not showing — if that number isn't what you expect, look
   before you edit.
@@ -433,10 +641,6 @@ sweep — is a site-wide visual check outside the CMS.)
   separate, deliberate click in the right-hand rail.
 - **Deleting.** Deleting is permanent, and links pointing at a deleted page
   will not be found for you — prefer taking a page off the site.
-- **The site menu and footer.** One edit changes every page. Keep the menu's
-  links in the same order as the sections down the page — the bar highlights
-  the link whose section you are reading by walking the list from the top,
-  and hiding a section does not remove its link.
 - **What you cannot change, and who to ask:** colours, layout, animation,
   anything inside a "Fixed layout" block, and the Claude Code learning pages
   — those are built by hand.
@@ -446,7 +650,7 @@ sweep — is a site-wide visual check outside the CMS.)
 
 ---
 
-## 14. Decision log
+## 17. Decision log
 
 | # | Decision | Status | Detail / what changes if wrong |
 |---|----------|--------|-------------------------------|
@@ -460,10 +664,18 @@ sweep — is a site-wide visual check outside the CMS.)
 | 8 | **Saves reload open tabs in dev** (the content module rebuild triggers a full reload). The site next door shows the saved words instantly; an admin screen mid-edit comes back on the saved state. | Accepted | — |
 | 9 | The **Blocks library** (`/admin/blocks`) is a fifth screen beyond the spec — a browsable, searchable kit of every block, added before this rebuild. Kept; its slug joined the reserved list (it was shadowing `/admin/blocks` vs `/admin/<slug>`). | Kept | — |
 | 10 | The old **Notion mirror** (`generated.json`, `DynamicPage`, the bespoke sub-pages' data) remains for the routes the CMS does not own. `npm run sync` stays retired; `npm run import-content` re-imports the snapshot for CMS-owned pages only. | Status quo | — |
+| 11 | **LDAP / Active Directory sign-in** (spec §8.5) not built — the spec marks it optional and no directory exists here. Local accounts + the bootstrap owner cover the need. | Skipped, offered | The spec's rules (local-first, four outcomes, empty-bind refusal) are the recipe if it's ever wanted. |
+| 12 | **Internationalisation** (spec §12) not built — the spec's own working agreement gates a second language behind an explicit yes, it changes every URL, and this site has one language. | Needs a yes | The store's signatures would all gain a required locale — the spec says to do it last, when signatures stop moving. |
+| 13 | **The `stack` switch** (spec §3.1) has no equivalent behaviour on this site (no scroll-stacking design), so the row property was not invented for it. `background` and `reveal` are real. | Skipped | — |
+| 14 | **Per-page nav diff** (spec §12) not built — every CMS page is a top-level page sharing one correct bar today. | Needs a yes | The diff model (`{add, hide}` matching on href) is specced if wanted. |
+| 15 | **Zero-JS preview stills** (spec §11.2) are Next-specific (server-rendered markup to strip). The SPA's add menu keeps lazy, never-released iframes; the measured pain point (per-frame framework boot ×29) is much smaller here since all frames share one cached bundle. | Adapted | If the menu ever feels heavy, pre-rendered screenshots with an iframe fallback are the path. |
+| 16 | **Deleting a published page is refused** ("take it off the site first — that change goes through Review") rather than inventing a fifth queue target for deletions. | Decided | — |
+| 17 | **Super Users stage like everyone** and self-approve with one click — the audit trail is the point; a bypass would erase it. | Decided | — |
+| 18 | **Display preferences** (spec §10.2's chrome-position cookie) reduced to the existing theme toggle — this editor has one chrome layout. | Reduced | — |
 
 ---
 
-## 15. The Makefile
+## 18. The Makefile
 
 A thin convenience wrapper over the npm scripts — never the source of truth
 for how the project builds. `make up` starts the dev server in the background

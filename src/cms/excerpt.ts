@@ -9,7 +9,18 @@
 import type { StoredSection } from '@shared/content'
 
 /** The fields a reader would look at first, in that order. */
-const CANDIDATES = ['title', 'heading', 'name', 'intro', 'lead', 'body', 'quote', 'wordmark']
+const CANDIDATES = [
+  'title',
+  'heading',
+  'name',
+  'question',
+  'intro',
+  'lead',
+  'body',
+  'quote',
+  'caption',
+  'wordmark',
+]
 
 /**
  * Fields that label the *container* rather than name its contents. A guide
@@ -17,7 +28,23 @@ const CANDIDATES = ['title', 'heading', 'name', 'intro', 'lead', 'body', 'quote'
  * this is; the first card's name does. Skipped unless nothing better exists.
  */
 /** Machine values, never words: quoting a path or an address helps nobody. */
-const MECHANICAL = new Set(['src', 'href', 'alt', 'id', 'type', 'status', 'icon', 'hover'])
+const MECHANICAL = new Set([
+  'src',
+  'href',
+  'alt',
+  'id',
+  'type',
+  'status',
+  'icon',
+  'hover',
+  'lang',
+  'filename',
+  'mediaSide',
+  'align',
+  'price',
+  'cadence',
+  'date',
+])
 
 const WEAK = new Set([
   'dbLabel',
@@ -32,6 +59,8 @@ const WEAK = new Set([
   'chapter',
   'anchorId',
   'accent',
+  'eyebrow',
+  'role',
 ])
 
 function firstString(value: unknown, depth = 0): string | null {

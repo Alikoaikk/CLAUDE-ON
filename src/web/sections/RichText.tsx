@@ -1,5 +1,6 @@
 import type { SectionContent } from '@shared/content'
 import Blocks from '../../components/NotionBlocks'
+import { BAND } from './_tokens'
 
 /**
  * A block of imported rich content. Sealed: editors reorder, hide and retitle
@@ -8,7 +9,7 @@ import Blocks from '../../components/NotionBlocks'
  */
 export default function RichText({ heading, blocks }: SectionContent['rich_text']) {
   return (
-    <div className="mx-auto w-full max-w-7xl px-6 py-6">
+    <div className={BAND.body}>
       {heading && (
         <h3 className="mb-8 font-display text-3xl font-medium text-ink">{heading}</h3>
       )}
