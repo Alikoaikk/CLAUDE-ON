@@ -1,11 +1,11 @@
 import { motion } from 'motion/react'
 import type { SectionContent } from '@shared/content'
-import { useRevealOn } from '@shared/reveal'
+import { BAND, useMotionOn } from './_tokens'
 
 export default function StatRow({ heading, stats }: SectionContent['stat_row']) {
-  const revealOn = useRevealOn()
+  const revealOn = useMotionOn()
   return (
-    <div className="mx-auto w-full max-w-7xl px-6 py-6">
+    <div className={BAND.body}>
       {heading && <h3 className="mb-8 font-display text-3xl font-medium text-ink">{heading}</h3>}
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-4">
         {stats.map((stat, i) => (

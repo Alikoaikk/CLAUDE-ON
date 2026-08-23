@@ -14,6 +14,19 @@ import Callout from '@web/sections/Callout'
 import ReferenceList from '@web/sections/ReferenceList'
 import IdeaBoard from '@web/sections/IdeaBoard'
 import RichText from '@web/sections/RichText'
+import MediaFeature from '@web/sections/MediaFeature'
+import TextBlock from '@web/sections/TextBlock'
+import Faq from '@web/sections/Faq'
+import Timeline from '@web/sections/Timeline'
+import CodeSample from '@web/sections/CodeSample'
+import Quote from '@web/sections/Quote'
+import LogoStrip from '@web/sections/LogoStrip'
+import PricingTable from '@web/sections/PricingTable'
+import CtaBanner from '@web/sections/CtaBanner'
+import Gallery from '@web/sections/Gallery'
+import VideoEmbed from '@web/sections/VideoEmbed'
+import FeatureList from '@web/sections/FeatureList'
+import TeamGrid from '@web/sections/TeamGrid'
 import Nav from '@web/sections/Nav'
 import Footer from '@web/sections/Footer'
 
@@ -51,6 +64,21 @@ export const SECTION_REGISTRY: Registry = {
   reference_list: { Component: ReferenceList, mode: 'tertiary', runsOn: true },
   idea_board: { Component: IdeaBoard, mode: 'tertiary', runsOn: true },
   rich_text: { Component: RichText, mode: 'secondary' },
+  // alternating features stacked back to back are one band, not several
+  media_feature: { Component: MediaFeature, mode: 'primary', runsOn: true },
+  text_block: { Component: TextBlock, mode: 'secondary', runsOn: true },
+  faq: { Component: Faq, mode: 'secondary' },
+  timeline: { Component: Timeline, mode: 'secondary' },
+  // a run of samples is a walkthrough — one block of instructions
+  code_sample: { Component: CodeSample, mode: 'secondary', runsOn: true },
+  quote: { Component: Quote, mode: 'primary', runsOn: true },
+  logo_strip: { Component: LogoStrip, mode: 'tertiary' },
+  pricing_table: { Component: PricingTable, mode: 'secondary' },
+  cta_banner: { Component: CtaBanner, mode: 'primary' },
+  gallery: { Component: Gallery, mode: 'secondary', runsOn: true },
+  video_embed: { Component: VideoEmbed, mode: 'primary' },
+  feature_list: { Component: FeatureList, mode: 'secondary', runsOn: true },
+  team_grid: { Component: TeamGrid, mode: 'secondary' },
   nav: { Component: Nav, mode: 'primary' },
   footer: { Component: Footer, mode: 'primary' },
 }

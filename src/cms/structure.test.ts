@@ -40,6 +40,80 @@ describe('one type, one component, one validator, one field schema', () => {
   })
 })
 
+describe('every field kind agrees with its starter’s shape', () => {
+  /**
+   * The trap this guards: `kind: 'image'` binds a bare src STRING, so pointing
+   * it at a {src, alt} object saves a string where the validator wants an
+   * object — the section silently stops appearing with no compile error
+   * anywhere. Generalised: a field's kind must match the value its own
+   * starter holds at that path, for every kind.
+   */
+  const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+    typeof v === 'object' && v !== null && !Array.isArray(v)
+
+  function assertShape(field: Field, value: unknown, where: string) {
+    // starters may omit optional fields — absence is always fine
+    if (value === undefined) return
+    const at = `${where}.${field.key} (${field.kind})`
+    switch (field.kind) {
+      case 'text':
+      case 'textarea':
+      case 'href':
+      case 'image':
+      case 'video':
+        expect(typeof value, at).toBe('string')
+        break
+      case 'link':
+        expect(isPlainObject(value), at).toBe(true)
+        break
+      case 'toggle':
+        expect(typeof value, at).toBe('boolean')
+        break
+      case 'number':
+        expect(typeof value, at).toBe('number')
+        break
+      case 'select': {
+        expect(typeof value, at).toBe('string')
+        expect(
+          field.options.some((o) => o.value === value),
+          `${at} starter "${String(value)}" is not one of its own options`,
+        ).toBe(true)
+        break
+      }
+      case 'strings':
+        expect(Array.isArray(value), at).toBe(true)
+        for (const item of value as unknown[]) expect(typeof item, at).toBe('string')
+        break
+      case 'group': {
+        expect(isPlainObject(value), at).toBe(true)
+        for (const sub of field.fields) {
+          assertShape(sub, (value as Record<string, unknown>)[sub.key], at)
+        }
+        break
+      }
+      case 'list': {
+        expect(Array.isArray(value), at).toBe(true)
+        for (const item of value as unknown[]) {
+          expect(isPlainObject(item), at).toBe(true)
+          for (const sub of field.fields) {
+            assertShape(sub, (item as Record<string, unknown>)[sub.key], at)
+          }
+        }
+        break
+      }
+    }
+  }
+
+  for (const type of TYPES) {
+    it(`${type}`, () => {
+      const starter = SECTION_FIELDS[type].starter as Record<string, unknown>
+      for (const field of SECTION_FIELDS[type].fields) {
+        assertShape(field, starter[field.key], type)
+      }
+    })
+  }
+})
+
 describe('no form writes the same key twice', () => {
   function assertUnique(fields: Field[], where: string) {
     const seen = new Set<string>()

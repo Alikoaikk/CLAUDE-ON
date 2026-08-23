@@ -1,0 +1,320 @@
+{
+  "slug": "block-demo",
+  "title": "Block demo",
+  "description": "Every block in the library, rendered for reference. Kept off the site.",
+  "published": false,
+  "sections": [
+    {
+      "id": "media_feature-0",
+      "type": "media_feature",
+      "sort_order": 0,
+      "visible": true,
+      "content": {
+        "eyebrow": "how it works",
+        "heading": "Everything in one place",
+        "body": "A paragraph or two about what this picture is showing, and why it matters to the person reading.",
+        "image": {
+          "src": "/assets/agents-md.png",
+          "alt": "An AGENTS.md file open in an editor"
+        },
+        "mediaSide": "right",
+        "bullets": [
+          "A short supporting point",
+          "And another one"
+        ],
+        "cta": {
+          "label": "Read more",
+          "href": "/"
+        }
+      }
+    },
+    {
+      "id": "text_block-1",
+      "type": "text_block",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "heading": "About this",
+        "body": "The opening paragraph is set a little larger, the way a printed article opens.\n\nEvery paragraph after it is body text. Leave a blank line between them, and use **bold** or `code` where it helps.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "faq-2",
+      "type": "faq",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "Questions people ask",
+        "lead": "",
+        "items": [
+          {
+            "question": "Do I need to know how to code?",
+            "answer": "No. Start at the beginning and work down the page."
+          },
+          {
+            "question": "How long does this take?",
+            "answer": "About an hour to get going, then as long as you like."
+          }
+        ]
+      }
+    },
+    {
+      "id": "timeline-3",
+      "type": "timeline",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "heading": "How we got here",
+        "lead": "",
+        "entries": [
+          {
+            "date": "March 2026",
+            "title": "The first version",
+            "body": "Where it started."
+          },
+          {
+            "date": "June 2026",
+            "title": "Opened to everyone",
+            "body": "What changed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "code_sample-4",
+      "type": "code_sample",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "heading": "Install it",
+        "lead": "",
+        "filename": "",
+        "lang": "bash",
+        "code": "npm install -g @anthropic-ai/claude-code\nclaude"
+      }
+    },
+    {
+      "id": "quote-5",
+      "type": "quote",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "quote": "It changed how the whole team works, and it took an afternoon to learn.",
+        "attribution": "A person who used it",
+        "role": "Their job, somewhere",
+        "portrait": {
+          "src": "",
+          "alt": ""
+        }
+      }
+    },
+    {
+      "id": "logo_strip-6",
+      "type": "logo_strip",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "heading": "used by teams at",
+        "logos": [
+          {
+            "src": "",
+            "label": "Northwind",
+            "href": ""
+          },
+          {
+            "src": "",
+            "label": "Contoso",
+            "href": ""
+          },
+          {
+            "src": "",
+            "label": "Initech",
+            "href": ""
+          },
+          {
+            "src": "",
+            "label": "Umbrella",
+            "href": ""
+          }
+        ],
+        "drift": false
+      }
+    },
+    {
+      "id": "pricing_table-7",
+      "type": "pricing_table",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "heading": "Plans",
+        "lead": "Start free. Move up when you need to.",
+        "note": "",
+        "plans": [
+          {
+            "name": "Free",
+            "price": "$0",
+            "cadence": "to start",
+            "body": "For trying it out.",
+            "features": [
+              "The basics",
+              "One project"
+            ],
+            "cta": {
+              "label": "Start free",
+              "href": "/"
+            },
+            "featured": false
+          },
+          {
+            "name": "Pro",
+            "price": "$20",
+            "cadence": "per month",
+            "body": "For people using it every day.",
+            "features": [
+              "Everything in Free",
+              "Unlimited projects",
+              "Priority help"
+            ],
+            "cta": {
+              "label": "Go Pro",
+              "href": "/"
+            },
+            "featured": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "cta_banner-8",
+      "type": "cta_banner",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "eyebrow": "ready when you are",
+        "heading": "Start with the first guide",
+        "body": "It takes about ten minutes and you can stop whenever you like.",
+        "primary": {
+          "label": "Start learning",
+          "href": "/"
+        },
+        "secondary": {
+          "label": "See everything",
+          "href": "/"
+        }
+      }
+    },
+    {
+      "id": "gallery-9",
+      "type": "gallery",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "heading": "A look around",
+        "lead": "",
+        "columns": 3,
+        "images": [
+          {
+            "src": "/assets/agents-md.png",
+            "alt": "An AGENTS.md file open in an editor"
+          },
+          {
+            "src": "/assets/obsidian-with-claude-code.jpg",
+            "alt": "Obsidian open beside a terminal"
+          },
+          {
+            "src": "/assets/screenshot-2026-06-08.png",
+            "alt": "A screenshot of the site"
+          }
+        ]
+      }
+    },
+    {
+      "id": "video_embed-10",
+      "type": "video_embed",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "heading": "See it working",
+        "lead": "",
+        "src": "/uploads/example.mp4",
+        "poster": {
+          "src": "/assets/screenshot-2026-06-08.png",
+          "alt": ""
+        },
+        "caption": "A short walk through the basics.",
+        "ambient": false
+      }
+    },
+    {
+      "id": "feature_list-11",
+      "type": "feature_list",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "heading": "What\u2019s included",
+        "lead": "",
+        "columns": 3,
+        "items": [
+          {
+            "icon": "\u26a1",
+            "title": "Fast",
+            "body": "A sentence about this one."
+          },
+          {
+            "icon": "\ud83d\udd12",
+            "title": "Private",
+            "body": "A sentence about this one."
+          },
+          {
+            "icon": "\ud83e\udde9",
+            "title": "Extensible",
+            "body": "A sentence about this one."
+          }
+        ]
+      }
+    },
+    {
+      "id": "team_grid-12",
+      "type": "team_grid",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "heading": "Who made this",
+        "lead": "",
+        "people": [
+          {
+            "photo": {
+              "src": "",
+              "alt": ""
+            },
+            "name": "A. Person",
+            "role": "Design",
+            "bio": "A line about what they work on.",
+            "href": ""
+          },
+          {
+            "photo": {
+              "src": "",
+              "alt": ""
+            },
+            "name": "B. Person",
+            "role": "Engineering",
+            "bio": "A line about what they work on.",
+            "href": ""
+          },
+          {
+            "photo": {
+              "src": "",
+              "alt": ""
+            },
+            "name": "C. Person",
+            "role": "Writing",
+            "bio": "A line about what they work on.",
+            "href": ""
+          }
+        ]
+      }
+    }
+  ]
+}

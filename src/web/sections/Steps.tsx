@@ -1,11 +1,11 @@
 import { motion } from 'motion/react'
 import type { SectionContent } from '@shared/content'
-import { useRevealOn } from '@shared/reveal'
+import { BAND, useMotionOn } from './_tokens'
 
 export default function Steps({ heading, lead, steps }: SectionContent['steps']) {
-  const revealOn = useRevealOn()
+  const revealOn = useMotionOn()
   return (
-    <div className="mx-auto w-full max-w-7xl px-6 py-6">
+    <div className={BAND.body}>
       {heading && <h3 className="font-display text-3xl font-medium text-ink">{heading}</h3>}
       {lead && <p className="mt-3 max-w-prose text-muted">{lead}</p>}
 

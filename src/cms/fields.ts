@@ -55,6 +55,7 @@ export type Category =
   | 'Building blocks'
   | 'Content'
   | 'Lists & grids'
+  | 'Media'
   | 'Conversion & closing'
   | 'Site-wide'
 
@@ -62,6 +63,7 @@ export const CATEGORIES: readonly Category[] = [
   'Building blocks',
   'Content',
   'Lists & grids',
+  'Media',
   'Conversion & closing',
   'Site-wide',
 ]
@@ -103,6 +105,30 @@ const LEAD: Field = {
   rows: 2,
   hint: 'One or two sentences under the heading.',
 }
+
+const ALT: Field = {
+  key: 'alt',
+  label: 'Describe it',
+  kind: 'text',
+  hint: 'For people who can’t see it. Leave empty if it is decorative.',
+}
+
+/**
+ * A picture where the content shape is a whole `MediaRef`, not a path.
+ *
+ * The bare `image` kind binds the `src` **string** (decision log §14.6), which
+ * is right when the shape stores a string — `logo_strip`'s logos — and wrong
+ * when it stores the `{src, alt}` pair. A `group` writes the pair, so the form
+ * and the validator agree; without it the form would save a string where the
+ * validator expects an object and the section would quietly stop appearing.
+ */
+const picture = (key: string, label: string, hint?: string): Field => ({
+  key,
+  label,
+  kind: 'group',
+  ...(hint ? { hint } : {}),
+  fields: [{ key: 'src', label: 'Picture', kind: 'image' }, ALT],
+})
 
 export const SECTION_FIELDS: Fields = {
   hero: {
@@ -530,6 +556,450 @@ export const SECTION_FIELDS: Fields = {
       heading: 'Imported content',
       blocks: [
         { type: 'paragraph', text: 'This block holds imported page content.' },
+      ],
+    },
+  },
+
+  media_feature: {
+    label: 'Picture and words',
+    description: 'A picture beside a block of writing, with the picture on whichever side you choose.',
+    category: 'Media',
+    fields: [
+      { key: 'eyebrow', label: 'Small line above', kind: 'text', hint: 'A few tracked words in coral. Leave empty to remove it.' },
+      HEADING,
+      { key: 'body', label: 'Writing', kind: 'textarea', rows: 5 },
+      {
+        key: 'bullets',
+        label: 'Supporting points',
+        kind: 'strings',
+        itemLabel: 'Point',
+        max: 8,
+        hint: 'Short lines under the writing. They are not numbered — they are points, not steps.',
+      },
+      picture('image', 'Picture', 'This block needs a picture. Without one it does not appear.'),
+      {
+        key: 'mediaSide',
+        label: 'Picture sits',
+        kind: 'select',
+        options: [
+          { value: 'right', label: 'On the right' },
+          { value: 'left', label: 'On the left' },
+        ],
+        hint: 'On a phone the picture is always first, whichever you choose.',
+      },
+      { key: 'cta', label: 'Button', kind: 'link', hint: 'Needs both words and a destination — with only one, no button appears.' },
+    ],
+    starter: {
+      eyebrow: 'how it works',
+      heading: 'Everything in one place',
+      body: 'A paragraph or two about what this picture is showing, and why it matters to the person reading.',
+      image: { src: '/assets/agents-md.png', alt: 'An AGENTS.md file open in an editor' },
+      mediaSide: 'right',
+      bullets: ['A short supporting point', 'And another one'],
+      cta: { label: 'Read more', href: '/' },
+    },
+  },
+
+  text_block: {
+    label: 'Writing',
+    description: 'A block of plain writing. Blank lines start a new paragraph.',
+    category: 'Content',
+    fields: [
+      HEADING,
+      {
+        key: 'body',
+        label: 'Writing',
+        kind: 'textarea',
+        rows: 10,
+        hint: 'Leave a blank line between paragraphs. **Two stars** makes bold, `backticks` make code.',
+      },
+      {
+        key: 'align',
+        label: 'Set the words',
+        kind: 'select',
+        options: [
+          { value: 'left', label: 'From the left' },
+          { value: 'center', label: 'Down the middle' },
+        ],
+      },
+    ],
+    starter: {
+      heading: 'About this',
+      body: 'The opening paragraph is set a little larger, the way a printed article opens.\n\nEvery paragraph after it is body text. Leave a blank line between them, and use **bold** or `code` where it helps.',
+      align: 'left',
+    },
+  },
+
+  faq: {
+    label: 'Questions and answers',
+    description: 'A list of questions that open to reveal their answers.',
+    category: 'Content',
+    fields: [
+      HEADING,
+      LEAD,
+      {
+        key: 'items',
+        label: 'Questions',
+        kind: 'list',
+        itemLabel: 'Question',
+        min: 1,
+        max: 40,
+        fields: [
+          { key: 'question', label: 'Question', kind: 'text' },
+          {
+            key: 'answer',
+            label: 'Answer',
+            kind: 'textarea',
+            rows: 3,
+            hint: '**Two stars** makes bold, `backticks` make code.',
+          },
+        ],
+      },
+    ],
+    starter: {
+      heading: 'Questions people ask',
+      lead: '',
+      items: [
+        { question: 'Do I need to know how to code?', answer: 'No. Start at the beginning and work down the page.' },
+        { question: 'How long does this take?', answer: 'About an hour to get going, then as long as you like.' },
+      ],
+    },
+  },
+
+  timeline: {
+    label: 'Timeline',
+    description: 'Dated milestones down a line, in the order they happened.',
+    category: 'Content',
+    fields: [
+      HEADING,
+      LEAD,
+      {
+        key: 'entries',
+        label: 'Entries',
+        kind: 'list',
+        itemLabel: 'Entry',
+        min: 1,
+        max: 40,
+        hint: 'Put these in the order you want them read — top to bottom is the order on the page.',
+        fields: [
+          { key: 'date', label: 'When', kind: 'text', hint: 'Shown in the typewriter face beside the line — e.g. “June 2026”.' },
+          { key: 'title', label: 'What happened', kind: 'text' },
+          { key: 'body', label: 'More about it', kind: 'textarea', rows: 2 },
+        ],
+      },
+    ],
+    starter: {
+      heading: 'How we got here',
+      lead: '',
+      entries: [
+        { date: 'March 2026', title: 'The first version', body: 'Where it started.' },
+        { date: 'June 2026', title: 'Opened to everyone', body: 'What changed.' },
+      ],
+    },
+  },
+
+  code_sample: {
+    label: 'Code',
+    description: 'A block of code with its own title bar and a copy button.',
+    category: 'Content',
+    fields: [
+      HEADING,
+      LEAD,
+      { key: 'filename', label: 'File name', kind: 'text', hint: 'The caption on the block — e.g. “src/index.ts”. Leave empty to remove it.' },
+      {
+        key: 'lang',
+        label: 'Language',
+        kind: 'select',
+        options: [
+          { value: 'bash', label: 'Terminal' },
+          { value: 'ts', label: 'TypeScript' },
+          { value: 'tsx', label: 'TypeScript + React' },
+          { value: 'js', label: 'JavaScript' },
+          { value: 'json', label: 'JSON' },
+          { value: 'python', label: 'Python' },
+          { value: 'md', label: 'Markdown' },
+          { value: 'text', label: 'Plain text' },
+        ],
+      },
+      {
+        key: 'code',
+        label: 'The code',
+        kind: 'textarea',
+        rows: 12,
+        hint: 'Pasted exactly as it is — spacing and indentation are kept.',
+      },
+    ],
+    starter: {
+      heading: 'Install it',
+      lead: '',
+      filename: '',
+      lang: 'bash',
+      code: 'npm install -g @anthropic-ai/claude-code\nclaude',
+    },
+  },
+
+  quote: {
+    label: 'Quote',
+    description: 'One quotation set large, with who said it.',
+    category: 'Conversion & closing',
+    fields: [
+      { key: 'quote', label: 'The quotation', kind: 'textarea', rows: 4, hint: 'Without quotation marks — the block draws its own.' },
+      { key: 'attribution', label: 'Who said it', kind: 'text' },
+      { key: 'role', label: 'What they do', kind: 'text' },
+      picture('portrait', 'Their picture', 'Optional. Shown as a small circle beside their name.'),
+    ],
+    starter: {
+      quote: 'It changed how the whole team works, and it took an afternoon to learn.',
+      attribution: 'A person who used it',
+      role: 'Their job, somewhere',
+      portrait: { src: '', alt: '' },
+    },
+  },
+
+  logo_strip: {
+    label: 'Logo strip',
+    description: 'A row of names or logos. Each one shows its name when it has no picture.',
+    category: 'Conversion & closing',
+    fields: [
+      { key: 'heading', label: 'Small line above', kind: 'text', hint: 'A few tracked words. Leave empty to remove it.' },
+      {
+        key: 'logos',
+        label: 'Names and logos',
+        kind: 'list',
+        itemLabel: 'Logo',
+        min: 1,
+        max: 24,
+        hint: 'A name is always required — it is what a screen reader says, and what shows when there is no picture.',
+        fields: [
+          { key: 'label', label: 'Name', kind: 'text' },
+          { key: 'src', label: 'Picture', kind: 'image', hint: 'Optional. With no picture, the name is drawn instead.' },
+          { key: 'href', label: 'Opens', kind: 'href' },
+        ],
+      },
+      {
+        key: 'drift',
+        label: 'Slide sideways',
+        kind: 'toggle',
+        onLabel: 'Drifting',
+        offLabel: 'Still',
+        hint: 'A slow sideways drift, like the word in the footer. Held still for readers who ask for less movement.',
+      },
+    ],
+    starter: {
+      heading: 'used by teams at',
+      logos: [
+        { src: '', label: 'Northwind', href: '' },
+        { src: '', label: 'Contoso', href: '' },
+        { src: '', label: 'Initech', href: '' },
+        { src: '', label: 'Umbrella', href: '' },
+      ],
+      drift: false,
+    },
+  },
+
+  pricing_table: {
+    label: 'Plans',
+    description: 'Side-by-side plans, each with a price and what it includes.',
+    category: 'Conversion & closing',
+    fields: [
+      HEADING,
+      LEAD,
+      { key: 'note', label: 'Small print', kind: 'text', hint: 'One line under the plans — e.g. what tax is included.' },
+      {
+        key: 'plans',
+        label: 'Plans',
+        kind: 'list',
+        itemLabel: 'Plan',
+        min: 1,
+        max: 6,
+        fields: [
+          { key: 'name', label: 'Plan name', kind: 'text' },
+          { key: 'price', label: 'Price', kind: 'text', hint: 'Shown large — e.g. “$20” or “Free”.' },
+          { key: 'cadence', label: 'Per what', kind: 'text', hint: 'The small line beside the price — e.g. “per month”.' },
+          { key: 'body', label: 'Who it is for', kind: 'textarea', rows: 2 },
+          { key: 'features', label: 'What is included', kind: 'strings', itemLabel: 'Line', max: 20 },
+          { key: 'cta', label: 'Button', kind: 'link', hint: 'Needs both words and a destination.' },
+          {
+            key: 'featured',
+            label: 'Mark this one out',
+            kind: 'toggle',
+            onLabel: 'Highlighted',
+            offLabel: 'Normal',
+            hint: 'Draws a coral outline round it. Use it on one plan only.',
+          },
+        ],
+      },
+    ],
+    starter: {
+      heading: 'Plans',
+      lead: 'Start free. Move up when you need to.',
+      note: '',
+      plans: [
+        {
+          name: 'Free',
+          price: '$0',
+          cadence: 'to start',
+          body: 'For trying it out.',
+          features: ['The basics', 'One project'],
+          cta: { label: 'Start free', href: '/' },
+          featured: false,
+        },
+        {
+          name: 'Pro',
+          price: '$20',
+          cadence: 'per month',
+          body: 'For people using it every day.',
+          features: ['Everything in Free', 'Unlimited projects', 'Priority help'],
+          cta: { label: 'Go Pro', href: '/' },
+          featured: true,
+        },
+      ],
+    },
+  },
+
+  cta_banner: {
+    label: 'Closing banner',
+    description: 'The band at the end of a page that asks the reader to do one thing.',
+    category: 'Conversion & closing',
+    fields: [
+      { key: 'eyebrow', label: 'Small line above', kind: 'text' },
+      { key: 'heading', label: 'The ask', kind: 'text', hint: 'This block needs it. Without it, the band does not appear.' },
+      { key: 'body', label: 'One line more', kind: 'textarea', rows: 2 },
+      { key: 'primary', label: 'Main button', kind: 'link', hint: 'Needs both words and a destination.' },
+      { key: 'secondary', label: 'Second button', kind: 'link', hint: 'Optional. The quieter of the two.' },
+    ],
+    starter: {
+      eyebrow: 'ready when you are',
+      heading: 'Start with the first guide',
+      body: 'It takes about ten minutes and you can stop whenever you like.',
+      primary: { label: 'Start learning', href: '/' },
+      secondary: { label: 'See everything', href: '/' },
+    },
+  },
+
+  gallery: {
+    label: 'Picture grid',
+    description: 'A grid of pictures. Clicking one opens it full-screen.',
+    category: 'Media',
+    fields: [
+      HEADING,
+      LEAD,
+      { key: 'columns', label: 'Pictures per row', kind: 'number', min: 2, max: 4, unit: 'across' },
+      {
+        key: 'images',
+        label: 'Pictures',
+        kind: 'list',
+        itemLabel: 'Picture',
+        min: 1,
+        max: 40,
+        fields: [{ key: 'src', label: 'Picture', kind: 'image' }, ALT],
+      },
+    ],
+    starter: {
+      heading: 'A look around',
+      lead: '',
+      columns: 3,
+      images: [
+        { src: '/assets/agents-md.png', alt: 'An AGENTS.md file open in an editor' },
+        { src: '/assets/obsidian-with-claude-code.jpg', alt: 'Obsidian open beside a terminal' },
+        { src: '/assets/screenshot-2026-06-08.png', alt: 'A screenshot of the site' },
+      ],
+    },
+  },
+
+  video_embed: {
+    label: 'Video',
+    description: 'A video that plays on the page. Send an MP4 or WEBM from your computer.',
+    category: 'Media',
+    fields: [
+      HEADING,
+      LEAD,
+      { key: 'src', label: 'Video', kind: 'video', hint: 'This block needs one. MP4 or WEBM — other kinds will not play.' },
+      picture('poster', 'Still picture', 'Shown before it plays. Optional.'),
+      { key: 'caption', label: 'Caption', kind: 'text', hint: 'A line under the video.' },
+      {
+        key: 'ambient',
+        label: 'Play by itself',
+        kind: 'toggle',
+        onLabel: 'Loops silently',
+        offLabel: 'Reader presses play',
+        hint: 'A silent looping clip with no controls. Readers who ask for less movement get the controls instead.',
+      },
+    ],
+    starter: {
+      heading: 'See it working',
+      lead: '',
+      src: '/uploads/example.mp4',
+      poster: { src: '/assets/screenshot-2026-06-08.png', alt: '' },
+      caption: 'A short walk through the basics.',
+      ambient: false,
+    },
+  },
+
+  feature_list: {
+    label: 'Spec list',
+    description: 'A plain grid of features — a mark, a name and a note. No cards.',
+    category: 'Lists & grids',
+    fields: [
+      HEADING,
+      LEAD,
+      { key: 'columns', label: 'Per row', kind: 'number', min: 1, max: 3, unit: 'across' },
+      {
+        key: 'items',
+        label: 'Features',
+        kind: 'list',
+        itemLabel: 'Feature',
+        min: 1,
+        max: 24,
+        fields: [
+          { key: 'icon', label: 'Mark', kind: 'text', hint: 'A single emoji.' },
+          { key: 'title', label: 'Name', kind: 'text' },
+          { key: 'body', label: 'Note', kind: 'textarea', rows: 2 },
+        ],
+      },
+    ],
+    starter: {
+      heading: 'What’s included',
+      lead: '',
+      columns: 3,
+      items: [
+        { icon: '⚡', title: 'Fast', body: 'A sentence about this one.' },
+        { icon: '🔒', title: 'Private', body: 'A sentence about this one.' },
+        { icon: '🧩', title: 'Extensible', body: 'A sentence about this one.' },
+      ],
+    },
+  },
+
+  team_grid: {
+    label: 'People',
+    description: 'A grid of people, each with a picture, a name and what they do.',
+    category: 'Lists & grids',
+    fields: [
+      HEADING,
+      LEAD,
+      {
+        key: 'people',
+        label: 'People',
+        kind: 'list',
+        itemLabel: 'Person',
+        min: 1,
+        max: 24,
+        fields: [
+          { key: 'name', label: 'Name', kind: 'text' },
+          { key: 'role', label: 'What they do', kind: 'text' },
+          { key: 'bio', label: 'A line about them', kind: 'textarea', rows: 2 },
+          picture('photo', 'Picture', 'Optional. With no picture, their first initial is drawn instead.'),
+          { key: 'href', label: 'Opens', kind: 'href' },
+        ],
+      },
+    ],
+    starter: {
+      heading: 'Who made this',
+      lead: '',
+      people: [
+        { photo: { src: '', alt: '' }, name: 'A. Person', role: 'Design', bio: 'A line about what they work on.', href: '' },
+        { photo: { src: '', alt: '' }, name: 'B. Person', role: 'Engineering', bio: 'A line about what they work on.', href: '' },
+        { photo: { src: '', alt: '' }, name: 'C. Person', role: 'Writing', bio: 'A line about what they work on.', href: '' },
       ],
     },
   },

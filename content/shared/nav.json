@@ -1,7 +1,7 @@
 {
   "id": "nav",
   "type": "nav",
-  "visible": true,
+  "visible": false,
   "content": {
     "wordmark": "Claude",
     "accent": "-ON",

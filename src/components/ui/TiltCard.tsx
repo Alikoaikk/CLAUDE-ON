@@ -14,7 +14,7 @@ export default function TiltCard({ children, className = '' }: TiltCardProps) {
 
   const glowX = useTransform(px, (v) => v * 100)
   const glowY = useTransform(py, (v) => v * 100)
-  const glow = useMotionTemplate`radial-gradient(460px circle at ${glowX}% ${glowY}%, rgba(217,119,87,0.10), transparent 68%)`
+  const glow = useMotionTemplate`radial-gradient(460px circle at ${glowX}% ${glowY}%, color-mix(in srgb, var(--color-coral) 10%, transparent), transparent 68%)`
 
   const onMove = (e: MouseEvent<HTMLDivElement>) => {
     const rect = ref.current?.getBoundingClientRect()

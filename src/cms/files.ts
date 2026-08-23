@@ -32,6 +32,8 @@ import path from 'node:path'
 /* --------------------------------- json io --------------------------------- */
 
 export async function writeJson(file: string, data: unknown): Promise<void> {
+  // a fresh clone has no pending/ or activity/ directory — the first write makes it
+  await mkdir(path.dirname(file), { recursive: true })
   const tmp = `${file}.${process.pid}.${Date.now()}.tmp`
   const body = `${JSON.stringify(data, null, 2)}\n`
   try {

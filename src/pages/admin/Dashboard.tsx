@@ -90,7 +90,7 @@ export default function Dashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-[var(--cms-ink)]">
-            {me ? `Hello, ${me.name.split(' ')[0]}` : 'Studio'}
+            {me ? `Hello, ${me.name}` : 'Studio'}
           </h1>
           <p className="mt-1 text-[13px] text-[var(--cms-muted)]">
             {can('view_content')

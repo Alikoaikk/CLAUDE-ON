@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { Lightbulb, Image as ImageIcon, Sparkles, CircleHelp, Wrench } from 'lucide-react'
 import type { SectionContent } from '@shared/content'
-import { useRevealOn } from '@shared/reveal'
 import Collapse from '../../components/ui/Collapse'
 import TagChip from '../../components/ui/TagChip'
 import Lightbox from '../../components/ui/Lightbox'
+import { BAND, useMotionOn } from './_tokens'
 
 function ListBlock({
   label,
@@ -18,7 +18,7 @@ function ListBlock({
   icon: React.ReactNode
   ordered?: boolean
 }) {
-  const revealOn = useRevealOn()
+  const revealOn = useMotionOn()
   if (items.length === 0) return null
   const List = ordered ? 'ol' : 'ul'
 
@@ -65,7 +65,7 @@ export default function IdeaBoard({
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-6 py-3">
+    <div className={BAND.tight}>
       <Collapse title={heading} icon={<Lightbulb size={18} className="text-muted" />}>
         <div className="space-y-10">
           {tags.length > 0 && (

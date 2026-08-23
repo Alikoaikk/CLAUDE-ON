@@ -17,6 +17,12 @@
   --color-peach: #e8a87c;
   --color-line: rgba(245, 235, 220, 0.1);
 
+  /* Ink for text sitting ON a coral fill. Deliberately does NOT flip with the
+     theme: the coral underneath it doesn't either, so a token that inverted
+     would put cream on coral in light mode — about 2.6:1, well under the floor.
+     Dark warm ink clears 7:1 against coral in both themes. */
+  --color-on-coral: #1b1310;
+
   /* theme-aware surface tints + code color (dark defaults; overridden per theme
      below). These replace hardcoded bg-white/[x] / text-peach so they don't
      vanish or lose contrast on the light background. */
