@@ -11,9 +11,11 @@
  *   - everything else                                     → defaults, still renders
  */
 
+import { slugify } from './slug'
 import {
   CARD_HOVERS,
   MEDIA_SIDES,
+  PAGE_LAYOUTS,
   SECTION_SURFACES,
   STATUS_VALUES,
   TEXT_ALIGNS,
@@ -22,6 +24,8 @@ import {
   type MediaRef,
   type MediaSide,
   type NBlock,
+  type PageLayout,
+  type PageProperties,
   type Section,
   type SectionContent,
   type SectionSurface,
@@ -595,6 +599,63 @@ function surface(v: unknown): SectionSurface | undefined {
 /** Absent-means-on: only an explicit `false` turns the switch off. */
 export function revealOf(v: unknown): false | undefined {
   return v === false ? false : undefined
+}
+
+/**
+ * Validate the page-level properties.
+ *
+ * Returns ONLY the properties that differ from their default, so the result can
+ * be spread straight onto a page and every default stays stored as absence
+ * (design.md §5). Anything unrecognised falls back rather than dropping the
+ * page: a page saved by a later build must still render on this one.
+ *
+ * `ownSlug`, when given, is the slug of the page being parsed — used to refuse
+ * a page that names itself as its own parent.
+ */
+export function parsePageProperties(v: unknown, ownSlug?: string): PageProperties {
+  if (!isObj(v)) return {}
+  const out: PageProperties = {}
+
+  /* switches. Absence is the default in both directions, so each one only
+     records the value that is NOT its default. */
+  if (v.reveal === false) out.reveal = false
+  if (v.showToc === true) out.showToc = true
+  if (v.inNav === true) out.inNav = true
+
+  const layout = str(v.layout).trim()
+  if ((PAGE_LAYOUTS as readonly string[]).includes(layout) && layout !== 'site')
+    out.layout = layout as PageLayout
+
+  /* A parent becomes both a URL segment and a lookup key, so it is held to the
+     same shape a slug is. That is what stops `../../etc/passwd` from ever
+     reaching a route — and a page cannot parent itself, which would put it at
+     /x/x with a breadcrumb pointing back at the page you are already on. */
+  const parent = str(v.parent).trim()
+  if (parent && parent === slugify(parent) && parent !== ownSlug) out.parent = parent
+
+  const icon = str(v.icon).trim()
+  if (icon) out.icon = icon
+
+  /* Trimmed: this is matched against a stored progress id, and a trailing
+     space would silently read as a different module. */
+  const progressId = str(v.progressId).trim()
+  if (progressId) out.progressId = progressId
+
+  const metaTitle = str(v.metaTitle).trim()
+  if (metaTitle) out.metaTitle = metaTitle
+
+  const socialImage = str(v.socialImage).trim()
+  if (socialImage) out.socialImage = socialImage
+
+  /* Words, so their spacing belongs to whoever typed them — only the
+     all-blank case is dropped, since a menu entry with no label is a gap. */
+  const navLabel = str(v.navLabel)
+  if (navLabel.trim()) out.navLabel = navLabel
+
+  if (typeof v.navOrder === 'number' && Number.isFinite(v.navOrder))
+    out.navOrder = num(v.navOrder, 0, 0, 999)
+
+  return out
 }
 
 /** Validate a stored page row. Returns the `Section`, or `null` to drop it. */

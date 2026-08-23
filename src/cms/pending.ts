@@ -34,6 +34,7 @@ import {
   unlockedWritePage,
   unlockedWriteShared,
 } from './store'
+import { parsePageProperties } from './content'
 import { canApprove, isSuper, type Actor } from './roles'
 import type {
   ChangeTarget,
@@ -88,7 +89,9 @@ export function pageMetaValue(page: StoredPage): PageMetaValue {
     title: page.title,
     description: page.description ?? '',
     published: Boolean(page.published),
-    ...(page.reveal === false ? { reveal: false as const } : {}),
+    // through the validator, so the baseline holds only real, defaulted-away
+    // values — otherwise a hand-edited key would read as a change forever
+    ...parsePageProperties(page, page.slug),
   }
 }
 

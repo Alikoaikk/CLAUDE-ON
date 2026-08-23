@@ -118,9 +118,13 @@ export default function App() {
                     {/* every Claude Code curriculum section */}
                     <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
                     <Route path="/claude-design" element={<ClaudeDesignPage />} />
-                    {/* any page the CMS owns; unknown slugs fall through to the
-                        retired Notion mirror, then home */}
+                    {/* Any page the CMS owns, at one or two segments. Both go
+                        through SitePage, which serves a page only at the address
+                        it actually claims; unknown slugs fall through to the
+                        retired Notion mirror, then home. The two-segment route
+                        sits after every bespoke one, so it never shadows them. */}
                     <Route path="/:slug" element={<SitePage />} />
+                    <Route path="/:parent/:slug" element={<SitePage />} />
                     <Route path="*" element={<Home />} />
                   </Routes>
                 </div>

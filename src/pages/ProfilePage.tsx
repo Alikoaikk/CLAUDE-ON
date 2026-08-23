@@ -19,7 +19,6 @@ import {
   type ProgressModule,
   type ProgressState,
 } from '../data/claudeCodeProgress'
-import { claudeCode } from '../data/subpages'
 
 /** Average of a group's per-module completion percentages, rounded. */
 function groupPercent(modules: ProgressModule[], states: Record<string, ProgressState>) {
@@ -188,7 +187,6 @@ export default function ProfilePage() {
       icon="🧑‍💻"
       title="Profile"
       status={user ? 'Done' : 'In progress'}
-      notionUrl={claudeCode.notionUrl}
       crumbs={[{ label: 'Claude-ON', to: '/' }]}
       wide
     >

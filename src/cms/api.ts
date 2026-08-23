@@ -7,6 +7,7 @@
  * Offering a button is a courtesy; the server re-checks every capability.
  */
 
+import type { PageProperties } from '@shared/content'
 import type {
   ActivityEvent,
   ActivityKind,
@@ -91,7 +92,13 @@ export const createPage = (slug: string, title: string, description = '') =>
 
 export const savePageMeta = (
   slug: string,
-  meta: { title: string; description: string; published: boolean; reveal?: boolean },
+  meta: {
+    title: string
+    description: string
+    published: boolean
+    /** every page-level property, raw — the store validates and defaults them away */
+    properties?: PageProperties | Record<string, unknown>
+  },
 ) => post<{ mode: SaveMode }>('save-page-meta', { slug, ...meta })
 
 export const deletePage = (slug: string) => post('delete-page', { slug })

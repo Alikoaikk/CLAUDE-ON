@@ -225,10 +225,26 @@ describe('sections', () => {
   })
 
   it('stores the page-level reveal as absence too', async () => {
-    await store.updatePageMeta('home', 'Home', '', false)
+    await store.updatePageMeta('home', 'Home', '', { reveal: false })
     expect((await store.getStoredPage('home'))!.reveal).toBe(false)
-    await store.updatePageMeta('home', 'Home', '', true)
+    await store.updatePageMeta('home', 'Home', '', { reveal: true })
     expect('reveal' in (await store.getStoredPage('home'))!).toBe(false)
+  })
+
+  it('clears a page property that is no longer set', async () => {
+    // the delete loop walks every known key, not just the incoming ones —
+    // otherwise a property an editor cleared stays on disk forever
+    await store.updatePageMeta('home', 'Home', '', { layout: 'lesson', icon: '📘' })
+    expect((await store.getStoredPage('home'))!.layout).toBe('lesson')
+    await store.updatePageMeta('home', 'Home', '', {})
+    const page = (await store.getStoredPage('home'))!
+    expect('layout' in page).toBe(false)
+    expect('icon' in page).toBe(false)
+  })
+
+  it('refuses a page that names itself as its own parent', async () => {
+    await store.updatePageMeta('home', 'Home', '', { parent: 'home' })
+    expect('parent' in (await store.getStoredPage('home'))!).toBe(false)
   })
 
   it('does nothing when moving past the end', async () => {

@@ -151,7 +151,6 @@ export default function CodeSectionPage() {
     <SubpageLayout
       icon={section.icon}
       title={isInstall ? 'Installation' : section.name}
-      notionUrl={section.notionUrl ?? claudeCode.notionUrl}
       crumbs={crumbs}
       wide={toc.length > 1 || isModels}
       headerAction={isInstall ? <InitHeaderLink /> : undefined}

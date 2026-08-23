@@ -6,6 +6,7 @@
  * without pulling the filesystem in behind them.
  */
 
+import type { PageProperties } from '@shared/content'
 import type { StoredSection, StoredShared } from '@shared/content'
 import type { Capability, Role } from './roles'
 
@@ -71,12 +72,14 @@ export type ChangeStatus = 'draft' | 'submitted' | 'rejected'
 export type SectionRowValue = Omit<StoredSection, 'sort_order'>
 
 /** Page meta + page-level settings ride the page target together, so one page
- *  never has two things waiting in Review. */
-export interface PageMetaValue {
+ *  never has two things waiting in Review.
+ *
+ *  It extends PageProperties rather than restating them: a property added to
+ *  the contract and forgotten here would edit fine and never reach Review. */
+export interface PageMetaValue extends PageProperties {
   title: string
   description: string
   published: boolean
-  reveal?: boolean
 }
 
 export interface SharedValue {

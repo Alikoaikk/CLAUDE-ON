@@ -33,7 +33,6 @@ export default function DynamicPage() {
     <SubpageLayout
       icon={page.icon}
       title={page.name}
-      notionUrl={page.url}
       crumbs={[{ label: 'Claude-ON', to: '/' }]}
     >
       <NotionBlocks blocks={page.blocks} />

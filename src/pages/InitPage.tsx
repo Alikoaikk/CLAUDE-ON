@@ -7,7 +7,6 @@ import CodeBlock from '../components/ui/CodeBlock'
 import ProgressToggle from '../components/ui/ProgressToggle'
 import { useProgress } from '../context/ProgressContext'
 import { progressModuleById } from '../data/claudeCodeProgress'
-import { claudeCode } from '../data/subpages'
 
 const code = (s: string) => (
   <code className="rounded bg-tint-2 px-1.5 py-0.5 font-mono text-[0.85em] text-code">{s}</code>
@@ -196,7 +195,6 @@ export default function InitPage() {
     <SubpageLayout
       icon="🚀"
       title="Initialize your project"
-      notionUrl={claudeCode.notionUrl}
       crumbs={[
         { label: 'Claude-ON', to: '/' },
         { label: 'Claude code', to: '/claude-code' },

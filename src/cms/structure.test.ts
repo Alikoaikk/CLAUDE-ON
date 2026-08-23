@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { PARSERS, parseSection, parseShared } from './content'
 import { SECTION_FIELDS, type Field } from './fields'
 import { checkSlug } from './slug'
+import { PAGE_PROPERTY_KEYS } from '@shared/content'
 import type { SectionType, StoredPage, StoredShared } from '@shared/content'
 
 /**
@@ -194,5 +195,22 @@ describe('the real content files all validate', () => {
       if (slug === 'home') continue
       expect(checkSlug(slug), `content/pages/${file} is shadowed by a real route`).toBeNull()
     }
+  })
+})
+
+describe('page properties reach the public bundle', () => {
+  /**
+   * `scripts/cms-api.mjs` is plain JavaScript — it cannot import the contract's
+   * key list, so it keeps its own copy and copies exactly those keys into the
+   * bundle. A property added to `PageProperties` and forgotten there would work
+   * perfectly in the editor and simply never appear on the deployed site, which
+   * is the kind of bug that takes a day to find.
+   */
+  it('the bundle emitter copies every page property the contract declares', async () => {
+    const source = await readFile(path.join(ROOT, 'scripts/cms-api.mjs'), 'utf8')
+    const block = source.match(/const PAGE_PROPERTY_KEYS = \[([\s\S]*?)\]/)
+    expect(block, 'cms-api.mjs no longer declares PAGE_PROPERTY_KEYS').not.toBeNull()
+    const emitted = [...block![1].matchAll(/'([^']+)'/g)].map(([, k]) => k)
+    expect(emitted.slice().sort()).toEqual(PAGE_PROPERTY_KEYS.slice().sort())
   })
 })

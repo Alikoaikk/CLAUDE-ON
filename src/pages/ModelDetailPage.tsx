@@ -5,7 +5,6 @@ import SubpageLayout from '../components/SubpageLayout'
 import Reveal from '../components/ui/Reveal'
 import CodeBlock from '../components/ui/CodeBlock'
 import { MODELS, modelBySlug } from '../data/models'
-import { claudeCode } from '../data/subpages'
 
 /* ── Rating bar: label + animated coral fill (0–100) ─────────────────────── */
 function RatingBar({ label, value, delay }: { label: string; value: number; delay: number }) {
@@ -91,7 +90,6 @@ export default function ModelDetailPage() {
       icon={profile.icon}
       title={profile.name}
       subtitle={profile.tagline}
-      notionUrl={claudeCode.notionUrl}
       crumbs={[
         { label: 'Claude-ON', to: '/' },
         { label: 'Claude code', to: '/claude-code' },

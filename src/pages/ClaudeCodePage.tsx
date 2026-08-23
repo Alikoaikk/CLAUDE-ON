@@ -200,7 +200,6 @@ export default function ClaudeCodePage() {
     <SubpageLayout
       icon={claudeCode.icon}
       title={claudeCode.title}
-      notionUrl={claudeCode.notionUrl}
       crumbs={[{ label: 'Claude-ON', to: '/' }]}
     >
       {/* ---------------- hero ---------------- */}
