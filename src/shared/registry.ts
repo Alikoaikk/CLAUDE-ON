@@ -27,6 +27,10 @@ import Gallery from '@web/sections/Gallery'
 import VideoEmbed from '@web/sections/VideoEmbed'
 import FeatureList from '@web/sections/FeatureList'
 import TeamGrid from '@web/sections/TeamGrid'
+import LessonPath from '@web/sections/LessonPath'
+import ProgressMarker from '@web/sections/ProgressMarker'
+import InstallSteps from '@web/sections/InstallSteps'
+import ModelMatrix from '@web/sections/ModelMatrix'
 import Nav from '@web/sections/Nav'
 import Footer from '@web/sections/Footer'
 
@@ -79,6 +83,12 @@ export const SECTION_REGISTRY: Registry = {
   video_embed: { Component: VideoEmbed, mode: 'primary' },
   feature_list: { Component: FeatureList, mode: 'secondary', runsOn: true },
   team_grid: { Component: TeamGrid, mode: 'secondary' },
+  // one spine per course: a second one under the first would be a second course
+  lesson_path: { Component: LessonPath, mode: 'primary' },
+  progress_marker: { Component: ProgressMarker, mode: 'tertiary' },
+  // a run of step blocks is one walkthrough split by subject
+  install_steps: { Component: InstallSteps, mode: 'secondary', runsOn: true },
+  model_matrix: { Component: ModelMatrix, mode: 'secondary' },
   nav: { Component: Nav, mode: 'primary' },
   footer: { Component: Footer, mode: 'primary' },
 }

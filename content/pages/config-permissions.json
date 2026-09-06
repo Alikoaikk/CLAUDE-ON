@@ -1,0 +1,35 @@
+{
+  "slug": "config-permissions",
+  "title": "Config & Permissions",
+  "description": "How to customize Claude Code behavior, permissions, and project settings",
+  "published": true,
+  "parent": "claude-code",
+  "layout": "lesson",
+  "icon": "🗄️",
+  "progressId": "config-permissions",
+  "navOrder": 100,
+  "sections": [
+    {
+      "id": "text_block-10",
+      "type": "text_block",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "heading": "Config & Permissions",
+        "body": "This lesson is being written. The rest of the path is ready — carry on and come back to it.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "progress_marker-20",
+      "type": "progress_marker",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson once you have finished it.",
+        "signedOutLabel": "Sign in to save progress",
+        "progressId": "config-permissions"
+      }
+    }
+  ]
+}

@@ -525,6 +525,109 @@ export const PARSERS: Parsers = {
     return { heading: str(r.heading), lead: str(r.lead), people }
   },
 
+  // The lessons are the path's whole reason for existing; a group with none
+  // under it is a heading pointing at nothing, so it drops before the section
+  // does. `href` and `progressId` both default: a lesson can be listed on the
+  // path before it is written, and one nobody ticks off is still a lesson.
+  lesson_path: (r) => {
+    const phases = list(
+      r.phases,
+      (item) => {
+        if (!isObj(item)) return null
+        const lessons = list(
+          item.lessons,
+          (entry) => {
+            if (!isObj(entry)) return null
+            const title = str(entry.title).trim()
+            if (!title) return null
+            return {
+              title,
+              blurb: str(entry.blurb),
+              href: str(entry.href).trim(),
+              // trimmed: matched against a stored progress row, where a
+              // trailing space would silently read as a different lesson
+              progressId: str(entry.progressId).trim(),
+            }
+          },
+          24,
+        )
+        if (lessons.length === 0) return null
+        return { label: str(item.label), hint: str(item.hint), lessons }
+      },
+      8,
+    )
+    if (phases.length === 0) return null
+    return { eyebrow: str(r.eyebrow), heading: str(r.heading), lead: str(r.lead), phases }
+  },
+
+  // Without a progress name there is nothing to record against, so this is a
+  // control that cannot control anything. The signed-out words fall back rather
+  // than default-through-absence: a link with no words cannot be clicked.
+  progress_marker: (r) => {
+    const progressId = str(r.progressId).trim()
+    if (!progressId) return null
+    return {
+      label: str(r.label),
+      signedOutLabel: str(r.signedOutLabel).trim() || 'Sign in to save progress',
+      progressId,
+    }
+  },
+
+  install_steps: (r) => {
+    const steps = list(
+      r.steps,
+      (item) => {
+        if (!isObj(item)) return null
+        const title = str(item.title).trim()
+        if (!title) return null
+        return {
+          title,
+          body: str(item.body),
+          note: str(item.note),
+          blocks: list(
+            item.blocks,
+            (block) => {
+              if (!isObj(block)) return null
+              const code = str(block.code)
+              // trimmed only for the emptiness test — the indentation is the
+              // command, and an empty terminal window is not worth drawing
+              if (!code.trim()) return null
+              return { label: str(block.label), code, lang: str(block.lang).trim() || 'bash' }
+            },
+            6,
+          ),
+        }
+      },
+      20,
+    )
+    if (steps.length === 0) return null
+    return { heading: str(r.heading), lead: str(r.lead), steps }
+  },
+
+  model_matrix: (r) => {
+    const models = list(
+      r.models,
+      (item) => {
+        if (!isObj(item)) return null
+        const name = str(item.name).trim()
+        if (!name) return null
+        return {
+          name,
+          family: str(item.family),
+          tagline: str(item.tagline),
+          badge: str(item.badge),
+          context: str(item.context),
+          strengths: strings(item.strengths, 8),
+          bestFor: str(item.bestFor),
+          href: str(item.href).trim(),
+        }
+      },
+      8,
+    )
+    if (models.length === 0) return null
+    return { eyebrow: str(r.eyebrow), heading: str(r.heading), lead: str(r.lead), models }
+  },
+
   // A nav with no links is a bare wordmark — the links are the point.
   nav: (r) => {
     const links = list(

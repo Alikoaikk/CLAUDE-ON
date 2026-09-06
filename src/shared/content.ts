@@ -73,7 +73,7 @@ export interface NBlock {
 }
 
 /* ------------------------------------------------------------------ *
- * The section types. 28 today.
+ * The section types. 32 today.
  * Adding a value here without the matching entries in SectionContent,
  * SECTION_REGISTRY, PARSERS and SECTION_FIELDS is a compile error.
  * ------------------------------------------------------------------ */
@@ -105,6 +105,10 @@ export type SectionType =
   | 'video_embed'
   | 'feature_list'
   | 'team_grid'
+  | 'lesson_path'
+  | 'progress_marker'
+  | 'install_steps'
+  | 'model_matrix'
   | 'nav'
   | 'footer'
 
@@ -332,6 +336,74 @@ export interface SectionContent {
     heading: string
     lead: string
     people: { photo: MediaRef; name: string; role: string; bio: string; href: string }[]
+  }
+
+  lesson_path: {
+    eyebrow: string
+    heading: string
+    lead: string
+    /**
+     * The course, grouped. The groups are presentation; the sequence is the
+     * information, so lessons are read in the order they are stored and the
+     * numbering runs unbroken across group boundaries.
+     */
+    phases: {
+      label: string
+      hint: string
+      lessons: {
+        title: string
+        blurb: string
+        href: string
+        /**
+         * The id this lesson's completion is stored against — a row in the
+         * reader's progress table, deliberately independent of `href` so
+         * moving a lesson's address never erases who finished it. Empty means
+         * the lesson is not something anyone can tick off.
+         */
+        progressId: string
+      }[]
+    }[]
+  }
+
+  progress_marker: {
+    /** the sentence beside the buttons */
+    label: string
+    /** what a signed-out reader sees instead, as a link to the sign-in page */
+    signedOutLabel: string
+    /** the id this page's completion is stored against; required — see PARSERS */
+    progressId: string
+  }
+
+  install_steps: {
+    heading: string
+    lead: string
+    steps: {
+      title: string
+      body: string
+      /** the quieter aside under the commands */
+      note: string
+      /** `lang` is the caption on the block's title bar, not a highlighter */
+      blocks: { label: string; code: string; lang: string }[]
+    }[]
+  }
+
+  model_matrix: {
+    eyebrow: string
+    heading: string
+    lead: string
+    models: {
+      name: string
+      /** the family it belongs to, set small under the name */
+      family: string
+      tagline: string
+      /** a word or two in the corner — "fastest", "recommended" */
+      badge: string
+      /** how much it can read at once, set in the data face */
+      context: string
+      strengths: string[]
+      bestFor: string
+      href: string
+    }[]
   }
 
   nav: {

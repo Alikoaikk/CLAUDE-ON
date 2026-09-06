@@ -1,0 +1,35 @@
+{
+  "slug": "api-auth",
+  "title": "API & Auth",
+  "description": "How authentication works — API key vs Claude.ai login, and billing",
+  "published": true,
+  "parent": "claude-code",
+  "layout": "lesson",
+  "icon": "🔑",
+  "progressId": "api-auth",
+  "navOrder": 90,
+  "sections": [
+    {
+      "id": "text_block-10",
+      "type": "text_block",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "heading": "API & Auth",
+        "body": "This lesson is being written. The rest of the path is ready — carry on and come back to it.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "progress_marker-20",
+      "type": "progress_marker",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson once you have finished it.",
+        "signedOutLabel": "Sign in to save progress",
+        "progressId": "api-auth"
+      }
+    }
+  ]
+}

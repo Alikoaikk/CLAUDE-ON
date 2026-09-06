@@ -1,0 +1,105 @@
+{
+  "slug": "models",
+  "title": "Models",
+  "description": "Which Claude models are available and when to use each one",
+  "published": true,
+  "parent": "claude-code",
+  "layout": "lesson",
+  "icon": "🤖",
+  "progressId": "models",
+  "navOrder": 30,
+  "sections": [
+    {
+      "id": "section_intro-10",
+      "type": "section_intro",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "chapter": "",
+        "kicker": "the line-up",
+        "title": "Models",
+        "lead": "Which Claude models are available and when to use each one.",
+        "anchorId": ""
+      }
+    },
+    {
+      "id": "model_matrix-20",
+      "type": "model_matrix",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "eyebrow": "",
+        "heading": "The line-up",
+        "lead": "Pick Sonnet as your default. Escalate to Opus only when it gets stuck or the problem is unusually hard. Pick Haiku when the task is small and clearly defined — speed and cost win, depth is not needed.",
+        "models": [
+          {
+            "name": "Fable 5",
+            "family": "claude-fable-5",
+            "tagline": "Next-generation intelligence for long-running agents",
+            "badge": "Slower",
+            "context": "1M tokens",
+            "strengths": [],
+            "bestFor": "",
+            "href": ""
+          },
+          {
+            "name": "Opus",
+            "family": "claude-opus-4-8",
+            "tagline": "The deep thinker",
+            "badge": "Moderate",
+            "context": "1M tokens",
+            "strengths": [
+              "Strongest reasoning on complex, multi-step problems",
+              "Best at holding large codebases in its head",
+              "Most reliable on subtle bugs and edge cases",
+              "Supports fast mode (/fast) for quicker output without downgrading"
+            ],
+            "bestFor": "Large refactors across many files, debugging problems nobody can figure out, architecture and design decisions, long autonomous coding sessions.",
+            "href": ""
+          },
+          {
+            "name": "Sonnet",
+            "family": "claude-sonnet-5",
+            "tagline": "The everyday default",
+            "badge": "Fast",
+            "context": "1M tokens",
+            "strengths": [
+              "Strong coding ability at conversational speed",
+              "Great cost-to-quality ratio for daily work",
+              "Handles most tasks Opus can, faster",
+              "Comfortable default for pair-programming flow"
+            ],
+            "bestFor": "Everyday feature building, code review and iteration, writing tests and docs, most tasks, most of the time.",
+            "href": ""
+          },
+          {
+            "name": "Haiku",
+            "family": "claude-haiku-4-5",
+            "tagline": "The quick one",
+            "badge": "Fastest",
+            "context": "200k tokens",
+            "strengths": [
+              "Near-instant responses",
+              "Lowest cost per task by far",
+              "Great for simple, repetitive edits",
+              "Often used as the worker model for subagents"
+            ],
+            "bestFor": "Quick one-file edits and renames, answering simple questions about code, high-volume batch tasks, fast subagent workers.",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "progress_marker-30",
+      "type": "progress_marker",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson once you have read it.",
+        "signedOutLabel": "Sign in to save progress",
+        "progressId": "models"
+      }
+    }
+  ]
+}

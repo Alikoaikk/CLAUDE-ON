@@ -30,11 +30,16 @@ export const ROLE_LABELS: Record<Role, string> = {
 }
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
-  super_admin: 'Everything: edit, review, manage people, read the activity log.',
-  authorizer: 'Reads pages and decides the changes waiting in Review.',
-  editor: 'Writes and rearranges pages and sends changes to Review.',
-  viewer: 'Sees everything in the editor, changes nothing.',
-  manager: 'Manages accounts and watches the queue — never opens a page.',
+  super_admin:
+    'Edits and approves at the same time — their own changes go on the site immediately. Also keeps the accounts and reads the activity log.',
+  authorizer:
+    'Reviews work waiting for approval, compares it with what is live now, and approves or sends it back. Reads every page but changes none of them.',
+  editor:
+    'Writes and deletes content and uploads pictures. Anything the public would see waits for an Authorizer or a Super User to approve it.',
+  viewer:
+    'Reads the pages and every field on them, and changes nothing. No save button, no upload, no approval.',
+  manager:
+    'Looks after accounts: adds people, deactivates them, and changes passwords. Can read what is waiting for approval and who wrote it, but opens no page and decides nothing.',
 }
 
 /**
@@ -56,7 +61,9 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
   authorizer: ['view_content', 'review', 'view_queue'],
   editor: ['view_content', 'edit_content', 'upload_media'],
   viewer: ['view_content'],
-  manager: ['manage_users', 'view_queue'],
+  // Reads the queue and the log — who wrote what, and what happened — while
+  // opening no page and deciding nothing.
+  manager: ['manage_users', 'view_queue', 'view_activity'],
 }
 
 /** The signed-in person, as every screen and every action sees them. */
@@ -78,6 +85,18 @@ export const can = (actor: Actor | null, cap: Capability): boolean =>
 
 export const isSuper = (actor: Actor | null): boolean =>
   actor !== null && actor.roles.includes('super_admin')
+
+/**
+ * A Super User edits and approves at the same time, so their own saves go on
+ * the site immediately instead of queueing behind a reviewer who would only
+ * be themselves. Stated here rather than inline in the write path, because it
+ * is a fact about the role — the one place a capability check belongs.
+ *
+ * It does NOT bypass a LOCK: a block somebody else has unapproved work on
+ * stays theirs until that change is approved, sent back or discarded. One
+ * rule, no theft. (spec §9.5)
+ */
+export const publishesDirectly = (actor: Actor | null): boolean => isSuper(actor)
 
 /**
  * A person holding both editor and authorizer is a real combination — which is
@@ -127,11 +146,12 @@ export function visibleScreens(actor: Actor | null): ScreenOffer[] {
  */
 export function saveOutcomeSentence(actor: Actor | null): string | null {
   if (!can(actor, 'edit_content')) return null
+  if (publishesDirectly(actor)) {
+    return 'You edit and approve at the same time: everything you save goes on the site immediately.'
+  }
   const stages =
     'Edits that would change what the public can see go to Review first; everything on an unpublished page, or hidden, saves directly.'
-  return isSuper(actor)
-    ? `${stages} You can approve your own changes in Review.`
-    : can(actor, 'review')
-      ? `${stages} Your own submissions need another reviewer.`
-      : stages
+  return can(actor, 'review')
+    ? `${stages} Your own submissions need another reviewer.`
+    : stages
 }

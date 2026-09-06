@@ -342,6 +342,28 @@ function cmsApi() {
               })
               return { mode: 'blocked', error: lock.reason }
             }
+
+            // A Super User edits and approves at the same time, so their own
+            // saves go on the site immediately rather than queueing behind a
+            // reviewer who would only be themselves. The LOCK above still
+            // applies: work somebody else has unapproved changes on stays
+            // theirs. (roles.ts `publishesDirectly`)
+            if (roles.publishesDirectly(actor)) {
+              await apply()
+              // a draft of their own on this target is now satisfied — and its
+              // baseline is stale the moment live moves, so keeping it would
+              // guarantee a stale-refusal later
+              if (existing) await pending.discardChange(target, actor)
+              await activity.record({
+                kind: 'content',
+                action: 'content_live',
+                actorId: actor.id,
+                actorName: actor.name,
+                label,
+              })
+              return { mode: 'live' }
+            }
+
             // an existing draft keeps collecting this editor's work even if this
             // one edit alone would not be public — one coherent working copy
             if (!isPublic && !existing) {

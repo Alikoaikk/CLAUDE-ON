@@ -1,0 +1,167 @@
+{
+  "slug": "claude-code",
+  "title": "Claude Code",
+  "description": "Claude in your terminal — the hands-on guide, lesson by lesson.",
+  "published": true,
+  "icon": "💻",
+  "inNav": true,
+  "navLabel": "Claude Code",
+  "navOrder": 10,
+  "sections": [
+    {
+      "id": "hero-10",
+      "type": "hero",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "title": "Claude",
+        "accent": " Code",
+        "heading": "Claude, in your terminal.",
+        "intro": "Claude Code is a command-line tool that lets you use Claude's AI capabilities directly in your terminal to help with coding tasks.",
+        "showOrb": false,
+        "scrollCue": "scroll"
+      }
+    },
+    {
+      "id": "feature_list-20",
+      "type": "feature_list",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "What it can do",
+        "lead": "all from the command line, without needing to copy-paste code into a chat window.",
+        "columns": 3,
+        "items": [
+          {
+            "icon": "",
+            "title": "It can read your actual codeBase",
+            "body": ""
+          },
+          {
+            "icon": "",
+            "title": "write and edit files",
+            "body": ""
+          },
+          {
+            "icon": "",
+            "title": "run commands",
+            "body": ""
+          },
+          {
+            "icon": "",
+            "title": "fix bugs",
+            "body": ""
+          },
+          {
+            "icon": "",
+            "title": "help build features",
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "lesson_path-30",
+      "type": "lesson_path",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "eyebrow": "the path",
+        "heading": "Learn it, step by step",
+        "lead": "Follow the path top to bottom, or jump to any lesson.",
+        "phases": [
+          {
+            "label": "Start here",
+            "hint": "Get Claude Code running, then teach it about your project.",
+            "lessons": [
+              {
+                "title": "Installation & Init",
+                "blurb": "How to install Claude Code and set it up in your project for the first time",
+                "href": "/claude-code/installation-init",
+                "progressId": "installation-init"
+              },
+              {
+                "title": "Initialize your project",
+                "blurb": "Run /init so Claude learns how your project works.",
+                "href": "/claude-code/init",
+                "progressId": "init"
+              }
+            ]
+          },
+          {
+            "label": "Core concepts",
+            "hint": "The everyday knobs — how Claude thinks, reads your code, and responds.",
+            "lessons": [
+              {
+                "title": "Models",
+                "blurb": "Which Claude models are available and when to use each one",
+                "href": "/claude-code/models",
+                "progressId": "models"
+              },
+              {
+                "title": "Modes",
+                "blurb": "The different ways to run Claude Code — interactive, scripted, and headless",
+                "href": "/claude-code/modes",
+                "progressId": "modes"
+              },
+              {
+                "title": "Effort & Thinking",
+                "blurb": "How to control how deeply Claude reasons before responding",
+                "href": "/claude-code/effort-thinking",
+                "progressId": "effort-thinking"
+              },
+              {
+                "title": "Files & Context",
+                "blurb": "How Claude Code reads your codebase and how to give it the right context",
+                "href": "/claude-code/files-context",
+                "progressId": "files-context"
+              }
+            ]
+          },
+          {
+            "label": "Power features",
+            "hint": "Scale up with multi-agent workflows, external tools, and team setup.",
+            "lessons": [
+              {
+                "title": "Agents & Subagents",
+                "blurb": "How to run multi-agent workflows and let Claude coordinate tasks in parallel",
+                "href": "/claude-code/agents-subagents",
+                "progressId": "agents-subagents"
+              },
+              {
+                "title": "MCP Servers",
+                "blurb": "How to connect Claude Code to external tools and services via MCP",
+                "href": "/claude-code/mcp-servers",
+                "progressId": "mcp-servers"
+              },
+              {
+                "title": "API & Auth",
+                "blurb": "How authentication works — API key vs Claude.ai login, and billing",
+                "href": "/claude-code/api-auth",
+                "progressId": "api-auth"
+              },
+              {
+                "title": "Config & Permissions",
+                "blurb": "How to customize Claude Code behavior, permissions, and project settings",
+                "href": "/claude-code/config-permissions",
+                "progressId": "config-permissions"
+              }
+            ]
+          },
+          {
+            "label": "Reference",
+            "hint": "Hard-won notes worth keeping close.",
+            "lessons": [
+              {
+                "title": "Tips & Notes",
+                "blurb": "Best practices, common mistakes, and pro tips for getting the most out of Claude Code",
+                "href": "/claude-code/tips-notes",
+                "progressId": "tips-notes"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
