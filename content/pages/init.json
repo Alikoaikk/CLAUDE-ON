@@ -1,0 +1,199 @@
+{
+  "slug": "init",
+  "title": "Initialize your project",
+  "description": "Once Claude Code is installed, introduce it to your codebase so it understands your project from the very first message instead of guessing.",
+  "published": true,
+  "parent": "claude-code",
+  "layout": "lesson",
+  "icon": "🚀",
+  "progressId": "init",
+  "showToc": true,
+  "navOrder": 20,
+  "sections": [
+    {
+      "id": "section_intro-10",
+      "type": "section_intro",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "kicker": "your first real step",
+        "title": "Teach Claude your project in one command.",
+        "lead": "Once Claude Code is installed, introduce it to your codebase so it understands your project from the very first message instead of guessing.",
+        "anchorId": "teach-claude-your-project"
+      }
+    },
+    {
+      "id": "steps-20",
+      "type": "steps",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "how it works",
+        "steps": [
+          {
+            "title": "You run /init",
+            "body": "One command, once, inside a Claude Code session."
+          },
+          {
+            "title": "Claude reads your project",
+            "body": "It scans your files, structure, and conventions to understand the codebase."
+          },
+          {
+            "title": "It writes CLAUDE.md",
+            "body": "A short memo Claude loads at the start of every future session."
+          }
+        ]
+      }
+    },
+    {
+      "id": "code_sample-30",
+      "type": "code_sample",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "heading": "Run /init",
+        "lead": "Inside a session, type /init once. Claude reads through your project and writes a short CLAUDE.md file at its root — usually in seconds.",
+        "lang": "bash",
+        "code": "/init"
+      }
+    },
+    {
+      "id": "feature_list-40",
+      "type": "feature_list",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "columns": 2,
+        "items": [
+          {
+            "title": "without CLAUDE.md",
+            "body": "Claude has to guess your build command and re-discover your structure every session — you repeat the same context again and again."
+          },
+          {
+            "title": "with CLAUDE.md",
+            "body": "Claude already knows how to build, test, and lint — follows your patterns and gets things right on the first try."
+          }
+        ]
+      }
+    },
+    {
+      "id": "text_block-50",
+      "type": "text_block",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "The CLAUDE.md file",
+        "body": "It's a plain markdown memo about your project, loaded at the start of every session. Edit it two ways: open it in your editor, or just ask Claude in plain language.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-60",
+      "type": "code_sample",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "lead": "Try asking Claude directly:",
+        "lang": "bash",
+        "code": "Add a rule to CLAUDE.md: always run `npm run lint` before finishing a task."
+      }
+    },
+    {
+      "id": "code_sample-70",
+      "type": "code_sample",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "lang": "bash",
+        "code": "When I work in the api/ folder, never edit the generated client — note that in CLAUDE.md."
+      }
+    },
+    {
+      "id": "section_intro-80",
+      "type": "section_intro",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "kicker": "going further",
+        "title": "What a good CLAUDE.md contains",
+        "lead": "No fixed template — but the most useful files tend to cover these areas. Each snippet is a starting point you can copy and adapt.",
+        "anchorId": "what-a-good-claude-md-contains"
+      }
+    },
+    {
+      "id": "card_grid-90",
+      "type": "card_grid",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "columns": 3,
+        "hover": "none",
+        "cards": [
+          {
+            "title": "Commands",
+            "body": "The build, dev, lint, and test commands — so Claude never guesses the right script name.\n\n## Commands\n\n- `npm run dev` — start the dev server\n- `npm run build` — type-check + build\n- `npm run lint` — ESLint across the repo\n- `npm run test` — run the test suite"
+          },
+          {
+            "title": "Code style & conventions",
+            "body": "The patterns your codebase already follows, so new code matches the rest.\n\n## Code style\n\n- TypeScript, no `any`; explicit types\n- Functional React components + hooks\n- Tailwind utility classes only\n- Imports: external, then `../`, then `./`"
+          },
+          {
+            "title": "Architecture overview",
+            "body": "A short map of the project, so Claude knows where things live before searching.\n\n## Architecture\n\n- `src/pages/` — route-level pages\n- `src/components/ui/` — shared primitives\n- `src/data/` — typed content adapters\n- Routing is client-side (react-router)"
+          },
+          {
+            "title": "Do's and don'ts",
+            "body": "Hard constraints and guardrails that keep Claude inside the lines every session.\n\n## Rules\n\n- DO reuse existing UI components\n- DO keep changes scoped to the task\n- DON'T edit generated files by hand\n- DON'T commit unless asked"
+          },
+          {
+            "title": "Conditional rules",
+            "body": "\"When working on X, do Y\" — behavior applied only where it's relevant.\n\n## When working on...\n\n- ...the API: update the OpenAPI spec\n- ...styles: use tokens, no raw hex\n- ...migrations: never edit applied ones\n- ...auth: add a test for the new path"
+          },
+          {
+            "title": "Testing & workflow",
+            "body": "How to verify changes and how your team ships them — tests plus branch/PR conventions.\n\n## Testing & PRs\n\n- Run `npm run test` before finishing\n- New features need a test\n- Branch off `main`; never push to it\n- PR titles: `type: short summary`"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feature_list-100",
+      "type": "feature_list",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "heading": "A few best practices",
+        "columns": 2,
+        "items": [
+          {
+            "title": "Keep it concise.",
+            "body": "Short, specific instructions beat long prose — Claude reads the whole file every session."
+          },
+          {
+            "title": "Be concrete.",
+            "body": "Prefer exact commands and rules over vague advice like \"write clean code\"."
+          },
+          {
+            "title": "Keep it current.",
+            "body": "When a rule keeps getting repeated, that's a sign it belongs in the file."
+          },
+          {
+            "title": "Commit it.",
+            "body": "Check it into the repo so the whole team shares the same context."
+          }
+        ]
+      }
+    },
+    {
+      "id": "progress_marker-110",
+      "type": "progress_marker",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "label": "Mark this section once you've run it.",
+        "signedOutLabel": "Sign in to save progress",
+        "progressId": "init"
+      }
+    }
+  ]
+}

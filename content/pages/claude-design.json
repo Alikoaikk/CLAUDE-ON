@@ -1,0 +1,402 @@
+{
+  "slug": "claude-design",
+  "title": "Claude Design",
+  "description": "Claude Design is an AI-powered visual creation tool where you describe what you want in plain language, and it builds it for you — no design skills or coding required.",
+  "published": true,
+  "icon": "🎨",
+  "inNav": true,
+  "navLabel": "Claude Design",
+  "navOrder": 20,
+  "sections": [
+    {
+      "id": "hero-10",
+      "type": "hero",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "title": "Claude",
+        "accent": " Design",
+        "heading": "Learning Notes",
+        "intro": "",
+        "showOrb": false,
+        "scrollCue": ""
+      }
+    },
+    {
+      "id": "text_block-20",
+      "type": "text_block",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "What is Claude Design?",
+        "body": "Claude Design is an AI-powered visual creation tool where you describe what you want in plain language, and it builds it for you — no design skills or coding required.",
+        "align": "center"
+      }
+    },
+    {
+      "id": "section_intro-30",
+      "type": "section_intro",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "chapter": "📁",
+        "kicker": "",
+        "title": "Starting a New Project",
+        "lead": "When you create a new project, you choose from 3 starting points:",
+        "anchorId": "starting-a-new-project"
+      }
+    },
+    {
+      "id": "card_grid-40",
+      "type": "card_grid",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "",
+        "columns": 3,
+        "hover": "none",
+        "cards": [
+          {
+            "icon": "🖥️",
+            "title": "Prototype",
+            "body": "for building UI screens, apps, websites, mockups",
+            "href": ""
+          },
+          {
+            "icon": "📽️",
+            "title": "Slide Deck",
+            "body": "for presentations",
+            "href": ""
+          },
+          {
+            "icon": "📄",
+            "title": "Other",
+            "body": "for one-pagers, marketing material, anything else",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-50",
+      "type": "section_intro",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "chapter": "🖥️",
+        "kicker": "",
+        "title": "Prototype",
+        "lead": "When you choose Prototype, you first pick your fidelity level:",
+        "anchorId": "prototype"
+      }
+    },
+    {
+      "id": "card_grid-60",
+      "type": "card_grid",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "",
+        "columns": 2,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "🔲",
+            "title": "Wireframe",
+            "body": "rough layout, structure-focused, no styling",
+            "href": ""
+          },
+          {
+            "icon": "✨",
+            "title": "High Fidelity",
+            "body": "polished, branded, production-ready visuals",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-70",
+      "type": "section_intro",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "chapter": "⚙️",
+        "kicker": "",
+        "title": "Design System (applies to both Wireframe & High Fidelity)",
+        "lead": "Before starting, you can set up a Design System — this tells Claude the visual identity of the project so outputs stay consistent with your brand.",
+        "anchorId": "design-system"
+      }
+    },
+    {
+      "id": "card_grid-80",
+      "type": "card_grid",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "You can provide it in 3 ways:",
+        "columns": 3,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "🔗",
+            "title": "GitHub link",
+            "body": "link a code repo that contains your design system",
+            "href": ""
+          },
+          {
+            "icon": "💻",
+            "title": "Computer files",
+            "body": "upload .fig files (Figma), fonts, logos, and other assets",
+            "href": ""
+          },
+          {
+            "icon": "🏷️",
+            "title": "Company name",
+            "body": "just type the company name and Claude will infer a basic style",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "quote-90",
+      "type": "quote",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "quote": "Think of the Design System like giving Claude your brand's rulebook before it starts drawing — so it doesn't invent colors and fonts that don't belong to you.",
+        "attribution": "Analogy",
+        "role": "",
+        "portrait": {
+          "src": "",
+          "alt": ""
+        }
+      }
+    },
+    {
+      "id": "section_intro-100",
+      "type": "section_intro",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "chapter": "🔲",
+        "kicker": "",
+        "title": "Wireframe Mode",
+        "lead": "",
+        "anchorId": "wireframe-mode"
+      }
+    },
+    {
+      "id": "text_block-110",
+      "type": "text_block",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "heading": "What it is",
+        "body": "A rough, structure-first sketch of your design. No real colors or styling — just layout and placement. Used for exploring ideas quickly before committing to a look.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "quote-120",
+      "type": "quote",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "quote": "Like drawing a floor plan before deciding on furniture or paint.",
+        "attribution": "Analogy",
+        "role": "",
+        "portrait": {
+          "src": "",
+          "alt": ""
+        }
+      }
+    },
+    {
+      "id": "card_grid-130",
+      "type": "card_grid",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "heading": "How to give Claude your idea",
+        "lead": "You have 4 ways to communicate what you want:",
+        "columns": 4,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "📝",
+            "title": "Written prompt",
+            "body": "describe the screen or layout in text",
+            "href": ""
+          },
+          {
+            "icon": "🖼️",
+            "title": "Screenshots",
+            "body": "upload a screenshot of something you like or want to recreate",
+            "href": ""
+          },
+          {
+            "icon": "📌",
+            "title": "Notes",
+            "body": "add context, requirements, or references",
+            "href": ""
+          },
+          {
+            "icon": "✏️",
+            "title": "Drawing",
+            "body": "sketch directly on the canvas with a description of what you meant",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "feature_list-140",
+      "type": "feature_list",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "heading": "What Claude produces",
+        "lead": "",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "",
+            "title": "Writes the actual code files behind the scenes",
+            "body": ""
+          },
+          {
+            "icon": "",
+            "title": "Shows you a live visual preview of the result on the canvas",
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "card_grid-150",
+      "type": "card_grid",
+      "sort_order": 150,
+      "visible": true,
+      "content": {
+        "heading": "Editing the result",
+        "lead": "After Claude generates the design, you can refine it in multiple ways:",
+        "columns": 4,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "💬",
+            "title": "Prompt",
+            "body": "type a follow-up instruction (\"make the header bigger\")",
+            "href": ""
+          },
+          {
+            "icon": "✏️",
+            "title": "Drawing",
+            "body": "draw on the canvas to show what to change",
+            "href": ""
+          },
+          {
+            "icon": "🎛️",
+            "title": "Tweaks",
+            "body": "per-item settings Claude generates automatically for quick adjustments",
+            "href": ""
+          },
+          {
+            "icon": "🗂️",
+            "title": "Sidebar",
+            "body": "detailed editing panel per element: background color, font type & size, other element-specific properties",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "card_grid-160",
+      "type": "card_grid",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "heading": "Exporting your work",
+        "lead": "When you're done, you can export as:",
+        "columns": 4,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "📦",
+            "title": "ZIP file",
+            "body": "all the code files",
+            "href": ""
+          },
+          {
+            "icon": "📊",
+            "title": "PowerPoint (PPTX)",
+            "body": "",
+            "href": ""
+          },
+          {
+            "icon": "📄",
+            "title": "PDF",
+            "body": "",
+            "href": ""
+          },
+          {
+            "icon": "🎨",
+            "title": "Canva",
+            "body": "sends directly to Canva",
+            "href": ""
+          },
+          {
+            "icon": "🤖",
+            "title": "Claude Code",
+            "body": "hands off to Claude Code to build the real product",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "feature_list-170",
+      "type": "feature_list",
+      "sort_order": 170,
+      "visible": true,
+      "content": {
+        "heading": "Additional Utilities",
+        "lead": "",
+        "columns": 1,
+        "items": [
+          {
+            "icon": "",
+            "title": "Inline comments",
+            "body": "you can leave comments directly on elements on the canvas, though currently they can sometimes disappear — the workaround is to also paste the comment in the chat"
+          },
+          {
+            "icon": "",
+            "title": "Sharing",
+            "body": "you can share your wireframe with a link (view-only or edit access for collaborators)"
+          },
+          {
+            "icon": "",
+            "title": "Iteration tip",
+            "body": "the recommended workflow is to iterate heavily in Wireframe before switching to High Fidelity, so you don't waste time polishing a layout you'll change anyway"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-180",
+      "type": "callout",
+      "sort_order": 180,
+      "visible": true,
+      "content": {
+        "icon": "⚠️",
+        "title": "One important thing",
+        "body": "High Fidelity works best when you already have a Design System set up. Without it, Claude will still generate polished visuals but they won't match any specific brand. So if you're working on a real project, set up the Design System first, wireframe second, then go High Fidelity."
+      }
+    }
+  ]
+}

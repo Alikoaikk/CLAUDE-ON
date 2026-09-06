@@ -13,12 +13,42 @@ import Reveal from '../components/ui/Reveal'
 import ProgressToggle from '../components/ui/ProgressToggle'
 import { useProgress } from '../context/ProgressContext'
 import {
-  claudeCodeModules,
+  PRODUCT_GROUP,
+  progressModules,
   progressStateToPercent,
-  productModules,
   type ProgressModule,
   type ProgressState,
 } from '../data/claudeCodeProgress'
+import { getPublishedPage } from '../data/cms'
+
+/**
+ * Everything tracked, split the way the site is shaped: a top-level page is a
+ * product, and anything under a parent is one of that parent's lessons.
+ *
+ * Derived rather than listed, because both sides now come from the CMS —
+ * adding a lesson must not mean editing this screen.
+ */
+const productModules: ProgressModule[] = progressModules.filter(
+  (module) => module.group === PRODUCT_GROUP,
+)
+
+/** The course groups, in the order their lessons appear, each named by its own page. */
+const courseGroups: { slug: string; title: string; modules: ProgressModule[] }[] = []
+for (const module of progressModules) {
+  if (module.group === PRODUCT_GROUP) continue
+  const existing = courseGroups.find((group) => group.slug === module.group)
+  if (existing) existing.modules.push(module)
+  else {
+    courseGroups.push({
+      slug: module.group,
+      // the parent page's own title, so renaming it renames this too
+      title: getPublishedPage(module.group)?.title ?? module.group,
+      modules: [module],
+    })
+  }
+}
+
+const courseModules: ProgressModule[] = courseGroups.flatMap((group) => group.modules)
 
 /** Average of a group's per-module completion percentages, rounded. */
 function groupPercent(modules: ProgressModule[], states: Record<string, ProgressState>) {
@@ -168,18 +198,17 @@ export default function ProfilePage() {
   const fullName = [firstName, lastName].filter(Boolean).join(' ') || null
   const displayName = fullName ?? user?.email ?? null
 
-  const allModules = [...productModules, ...claudeCodeModules]
+  const allModules = [...productModules, ...courseModules]
   const overallPercent = groupPercent(allModules, states)
   const overallDone = doneCount(allModules, states)
 
-  // Claude Code is rolled up to a single stat — its sub-modules aren't listed here.
-  const claudeCodePercent = groupPercent(claudeCodeModules, states)
+  // Each course is rolled up to a single stat — its lessons aren't listed here.
   const productsDone = doneCount(productModules, states)
 
   // "what you're on right now": first non-Done module (products first, then Claude Code).
   const currentModule =
     productModules.find((m) => (states[m.id] ?? 'Not started') !== 'Done') ??
-    claudeCodeModules.find((m) => (states[m.id] ?? 'Not started') !== 'Done') ??
+    courseModules.find((m) => (states[m.id] ?? 'Not started') !== 'Done') ??
     null
 
   return (
@@ -290,7 +319,13 @@ export default function ProfilePage() {
                   percent={progressStateToPercent(states[module.id] ?? 'Not started')}
                 />
               ))}
-              <BreakdownBar label="Claude Code" percent={claudeCodePercent} />
+              {courseGroups.map((group) => (
+                <BreakdownBar
+                  key={group.slug}
+                  label={group.title}
+                  percent={groupPercent(group.modules, states)}
+                />
+              ))}
             </div>
           </div>
         </div>

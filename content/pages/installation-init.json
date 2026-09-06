@@ -1,0 +1,123 @@
+{
+  "slug": "installation-init",
+  "title": "Installation & Init",
+  "description": "How to install Claude Code and set it up in your project.",
+  "published": true,
+  "parent": "claude-code",
+  "layout": "lesson",
+  "icon": "🔧",
+  "progressId": "installation-init",
+  "navOrder": 10,
+  "sections": [
+    {
+      "id": "text_block-10",
+      "type": "text_block",
+      "sort_order": 10,
+      "visible": true,
+      "content": {
+        "heading": "Install Claude Code",
+        "body": "Claude Code lives in your terminal. These three steps get it installed and pointed at your first project — about three minutes.\n\nYou'll need a terminal and a Claude account (Pro, Max, Team, or a Console API key).",
+        "align": "left"
+      }
+    },
+    {
+      "id": "install_steps-20",
+      "type": "install_steps",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "",
+        "steps": [
+          {
+            "title": "Install Claude Code",
+            "body": "Open your terminal and paste the line for your operating system.",
+            "note": "",
+            "blocks": [
+              {
+                "label": "macOS · Linux",
+                "code": "curl -fsSL https://claude.ai/install.sh | bash",
+                "lang": "bash"
+              },
+              {
+                "label": "Windows (PowerShell)",
+                "code": "irm https://claude.ai/install.ps1 | iex",
+                "lang": "powershell"
+              }
+            ]
+          },
+          {
+            "title": "Sign in to your account",
+            "body": "Start Claude Code, then log in with your Claude account when it asks.",
+            "note": "Already have Claude Pro or Max? Use that same login.",
+            "blocks": [
+              {
+                "label": "",
+                "code": "claude",
+                "lang": "bash"
+              }
+            ]
+          },
+          {
+            "title": "Open it in your project",
+            "body": "Move into the folder you want to work in, then launch Claude Code there.",
+            "note": "",
+            "blocks": [
+              {
+                "label": "",
+                "code": "cd my-project\nclaude",
+                "lang": "bash"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-30",
+      "type": "callout",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Initialize your project",
+        "body": "Next, run /init so Claude learns how your project works.",
+        "cta": {
+          "label": "Init",
+          "href": "/claude-code/init"
+        }
+      }
+    },
+    {
+      "id": "reference_list-40",
+      "type": "reference_list",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "heading": "References",
+        "note": "",
+        "references": [
+          {
+            "label": "Claude Code — walkthrough",
+            "href": "https://youtu.be/9tmsq-Gvx6g?si=azNBCdy-OdOywYZ0"
+          },
+          {
+            "label": "AGENTS.md",
+            "href": "https://agents.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "progress_marker-50",
+      "type": "progress_marker",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "label": "Mark this section once you're set up.",
+        "signedOutLabel": "Sign in to save progress",
+        "progressId": "installation-init"
+      }
+    }
+  ]
+}

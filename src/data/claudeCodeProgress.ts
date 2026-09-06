@@ -1,20 +1,36 @@
-import { knowledgeCards, type KnowledgeCard } from './content'
-import { codeSections } from './subpages'
+/**
+ * The progress tracker's view of the site — now derived from the CMS.
+ *
+ * A page opts into being tracked by carrying a `progressId` (set in the editor
+ * under "Where it lives"), so adding a lesson adds a trackable module with no
+ * code change. The id is deliberately NOT the slug: it is a row in someone's
+ * Supabase `module_progress` table, and renaming a page must not erase their
+ * record of having finished it.
+ *
+ * This module stays as the one import site for the rest of the app — the
+ * derivation itself lives in `@shared/progress`, which is pure and tested
+ * against pages passed in rather than a bundle.
+ */
 
-export type ProgressState = 'Not started' | 'In progress' | 'Done'
+import { allPublishedPages } from './cms'
+import { progressModulesFrom } from '@shared/progress'
 
-export interface ProgressModule {
-  id: string
-  title: string
-  description: string
-  path: string
-  group: 'product' | 'claude-code'
-}
+export type { ProgressModule, ProgressState } from '@shared/progress'
+export {
+  progressStates,
+  progressStateToPercent,
+  progressStateLabel,
+  PRODUCT_GROUP,
+} from '@shared/progress'
 
-export const progressStates: ProgressState[] = ['Not started', 'In progress', 'Done']
-
-/** The three beginner steps to get Claude Code running, used by InstallationInitPage.
- *  Labels live here; the bodies/commands are curated in the component. */
+/**
+ * The three setup steps the installation lesson walks through.
+ *
+ * Not derived from the CMS: these are the ids the old installation component
+ * keys its bodies and commands off, so they are structure rather than content.
+ * The lesson's real words now live in the `install_steps` block on the
+ * `installation-init` page — this stays only until that component is retired.
+ */
 export interface InstallationStep {
   id: 'install' | 'sign-in' | 'open-project'
   label: string
@@ -26,30 +42,7 @@ export const installationSteps: InstallationStep[] = [
   { id: 'open-project', label: 'Open it in your project' },
 ]
 
-export const productModules: ProgressModule[] = knowledgeCards.map((card: KnowledgeCard) => ({
-  id: card.path.replace(/^\//, ''),
-  title: card.name,
-  description: `Open the ${card.name} guide.`,
-  path: card.path,
-  group: 'product',
-}))
-
-export const claudeCodeModules: ProgressModule[] = codeSections
-  .filter((section) => !/test/i.test(section.slug))
-  .map((section) => ({
-    id: section.slug,
-    title: section.name,
-    description: section.description,
-    path: `/claude-code/${section.slug}`,
-    group: 'claude-code',
-  }))
-
-export const progressModules: ProgressModule[] = [...productModules, ...claudeCodeModules]
+export const progressModules = progressModulesFrom(allPublishedPages())
 
 export const progressModuleById = (moduleId: string) =>
   progressModules.find((module) => module.id === moduleId)
-
-export const progressStateToPercent = (state?: ProgressState) =>
-  state === 'Done' ? 100 : state === 'In progress' ? 50 : 0
-
-export const progressStateLabel = (state?: ProgressState) => state ?? 'Not started'

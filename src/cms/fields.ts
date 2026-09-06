@@ -98,6 +98,12 @@ type Fields = { [T in SectionType]: SectionMeta<T> }
 /* -------------------------- reusable field groups -------------------------- */
 
 const HEADING: Field = { key: 'heading', label: 'Heading', kind: 'text' }
+const EYEBROW: Field = {
+  key: 'eyebrow',
+  label: 'Small line above',
+  kind: 'text',
+  hint: 'A few tracked words in coral. Leave empty to remove it.',
+}
 const LEAD: Field = {
   key: 'lead',
   label: 'Intro line',
@@ -1000,6 +1006,245 @@ export const SECTION_FIELDS: Fields = {
         { photo: { src: '', alt: '' }, name: 'A. Person', role: 'Design', bio: 'A line about what they work on.', href: '' },
         { photo: { src: '', alt: '' }, name: 'B. Person', role: 'Engineering', bio: 'A line about what they work on.', href: '' },
         { photo: { src: '', alt: '' }, name: 'C. Person', role: 'Writing', bio: 'A line about what they work on.', href: '' },
+      ],
+    },
+  },
+
+  lesson_path: {
+    label: 'Lesson path',
+    description:
+      'The course as a path: lessons grouped into stages, each ticking itself off as a reader finishes it.',
+    category: 'Lists & grids',
+    // The spine, the alternating sides and the progress line are generated from
+    // the number of lessons, so they cannot be posed by hand — but every word
+    // on it is yours. (design.md: sealed means fixed structure, not one field.)
+    sealed: true,
+    fields: [
+      EYEBROW,
+      HEADING,
+      LEAD,
+      {
+        key: 'phases',
+        label: 'Stages',
+        kind: 'list',
+        itemLabel: 'Stage',
+        min: 1,
+        max: 8,
+        hint: 'Groups of lessons. The numbering runs straight through them, so a reader always knows where they are.',
+        fields: [
+          { key: 'label', label: 'Stage name', kind: 'text' },
+          { key: 'hint', label: 'What this stage is for', kind: 'text' },
+          {
+            key: 'lessons',
+            label: 'Lessons',
+            kind: 'list',
+            itemLabel: 'Lesson',
+            min: 1,
+            max: 24,
+            fields: [
+              { key: 'title', label: 'Lesson name', kind: 'text' },
+              { key: 'blurb', label: 'One line about it', kind: 'textarea', rows: 2 },
+              { key: 'href', label: 'Opens', kind: 'href' },
+              {
+                key: 'progressId',
+                label: 'Progress name',
+                kind: 'text',
+                hint: 'How this lesson is remembered as finished. Keep it as it is — changing it forgets everyone who has already done it. Leave empty for a lesson nobody ticks off.',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    starter: {
+      eyebrow: 'the path',
+      heading: 'Learn it, step by step',
+      lead: 'Follow the path top to bottom, or jump to any lesson.',
+      phases: [
+        {
+          label: 'Start here',
+          hint: 'The first thing to do.',
+          lessons: [
+            {
+              title: 'First lesson',
+              blurb: 'One line about what this lesson covers.',
+              href: '',
+              progressId: '',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  progress_marker: {
+    label: 'Mark as done',
+    description:
+      'The row that ends a lesson, where a reader ticks it off. Nothing appears until it has a progress name.',
+    category: 'Content',
+    fields: [
+      { key: 'label', label: 'The sentence beside the buttons', kind: 'text' },
+      {
+        key: 'signedOutLabel',
+        label: 'What a signed-out reader sees',
+        kind: 'text',
+        hint: 'Shown as a link to the sign-in page, because progress is saved to an account.',
+      },
+      {
+        key: 'progressId',
+        label: 'Progress name',
+        kind: 'text',
+        hint: 'How this page is remembered as finished. Usually the same as the page address. Without it this block does not appear at all — there would be nothing to record against.',
+      },
+    ],
+    starter: {
+      label: 'Mark this lesson once you have finished it.',
+      signedOutLabel: 'Sign in to save progress',
+      progressId: 'a-lesson',
+    },
+  },
+
+  install_steps: {
+    label: 'Setup steps',
+    description: 'Numbered steps that carry commands to copy, each with its own label.',
+    category: 'Content',
+    fields: [
+      HEADING,
+      LEAD,
+      {
+        key: 'steps',
+        label: 'Steps',
+        kind: 'list',
+        itemLabel: 'Step',
+        min: 1,
+        max: 20,
+        fields: [
+          { key: 'title', label: 'Step title', kind: 'text' },
+          { key: 'body', label: 'What to do', kind: 'textarea', rows: 2 },
+          {
+            key: 'blocks',
+            label: 'Commands',
+            kind: 'list',
+            itemLabel: 'Command',
+            max: 6,
+            hint: 'A step can carry more than one — one per operating system, say.',
+            fields: [
+              {
+                key: 'label',
+                label: 'Label',
+                kind: 'text',
+                hint: 'The caption above it, e.g. “macOS · Linux”.',
+              },
+              {
+                key: 'code',
+                label: 'The command',
+                kind: 'textarea',
+                rows: 2,
+                hint: 'Copied exactly as typed, spaces and all. An empty one is left out.',
+              },
+              {
+                key: 'lang',
+                label: 'Kind',
+                kind: 'text',
+                hint: 'Shown on the title bar — “bash”, “powershell”. Left as “bash” if empty.',
+              },
+            ],
+          },
+          { key: 'note', label: 'Aside', kind: 'text', hint: 'A quieter line under the commands.' },
+        ],
+      },
+    ],
+    starter: {
+      heading: 'Get set up',
+      lead: 'Three steps, about three minutes.',
+      steps: [
+        {
+          title: 'Install it',
+          body: 'Open your terminal and paste the line for your operating system.',
+          note: '',
+          blocks: [{ label: 'macOS · Linux', code: 'the install command', lang: 'bash' }],
+        },
+        {
+          title: 'Sign in',
+          body: 'Start it, then log in when it asks.',
+          note: '',
+          blocks: [{ label: '', code: 'the command that starts it', lang: 'bash' }],
+        },
+      ],
+    },
+  },
+
+  model_matrix: {
+    label: 'Model line-up',
+    description: 'The models side by side — what each one is for, and what it is best at.',
+    category: 'Lists & grids',
+    // The comparison reads as one grid: the cards must stay the same shape as
+    // each other, so their layout is not an editor's to pose.
+    sealed: true,
+    fields: [
+      EYEBROW,
+      HEADING,
+      LEAD,
+      {
+        key: 'models',
+        label: 'Models',
+        kind: 'list',
+        itemLabel: 'Model',
+        min: 1,
+        max: 8,
+        fields: [
+          { key: 'name', label: 'Name', kind: 'text' },
+          { key: 'family', label: 'Family', kind: 'text', hint: 'Set small under the name.' },
+          { key: 'tagline', label: 'One line about it', kind: 'textarea', rows: 2 },
+          {
+            key: 'badge',
+            label: 'Corner note',
+            kind: 'text',
+            hint: 'A word or two — “fastest”, “recommended”. Leave empty for none.',
+          },
+          {
+            key: 'context',
+            label: 'How much it reads at once',
+            kind: 'text',
+            hint: 'Written however you want it to appear, e.g. “200K tokens”.',
+          },
+          {
+            key: 'strengths',
+            label: 'Good at',
+            kind: 'strings',
+            itemLabel: 'Strength',
+            max: 8,
+          },
+          { key: 'bestFor', label: 'Best for', kind: 'text' },
+          { key: 'href', label: 'Opens', kind: 'href' },
+        ],
+      },
+    ],
+    starter: {
+      eyebrow: 'the line-up',
+      heading: 'Which model to use',
+      lead: 'What each one is for, side by side.',
+      models: [
+        {
+          name: 'The everyday model',
+          family: 'Model family',
+          tagline: 'One line about when to reach for this one.',
+          badge: 'recommended',
+          context: 'How much it reads at once',
+          strengths: ['What it is good at', 'And another thing'],
+          bestFor: 'The work it suits best',
+          href: '',
+        },
+        {
+          name: 'The fast model',
+          family: 'Model family',
+          tagline: 'One line about when to reach for this one.',
+          badge: 'fastest',
+          context: 'How much it reads at once',
+          strengths: ['What it is good at'],
+          bestFor: 'The work it suits best',
+          href: '',
+        },
       ],
     },
   },
