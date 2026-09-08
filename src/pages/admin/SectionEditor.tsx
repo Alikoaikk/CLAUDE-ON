@@ -484,7 +484,7 @@ export default function SectionEditor() {
               ) : savedAs && savedAs !== 'blocked' ? (
                 <span className="text-[var(--cms-ok)]">{savedLine[savedAs]}</span>
               ) : null}
-              </span>
+            </span>
           </div>
         </div>
       </div>

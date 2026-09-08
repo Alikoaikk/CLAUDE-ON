@@ -130,8 +130,9 @@ export default function SharedBlockEditor({
     blocked: '',
   }
 
+  // a form, capped and centred — the same measure the section editor uses
   return (
-    <div className="pb-16">
+    <div className="mx-auto max-w-[88rem] pb-16">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -219,30 +220,32 @@ export default function SharedBlockEditor({
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--cms-line)] bg-[var(--cms-panel)] px-4 py-2.5 lg:pl-60">
-        <div className="mx-auto flex max-w-[102rem] flex-wrap items-center gap-2.5 px-1 sm:px-5">
-          {canEdit && !readOnly && (
-            <Button variant="primary" disabled={busy || !dirty} onClick={save}>
-              {busy ? 'Saving…' : 'Save changes'}
-            </Button>
-          )}
-          {mine && change!.status !== 'submitted' && !dirty && (
-            <Button variant="secondary" disabled={busy} onClick={() => run(() => submitChange(change!.target))}>
-              <Send size={13} /> Send to Review
-            </Button>
-          )}
-          {inReview && (
-            <Button variant="secondary" disabled={busy} onClick={() => run(() => withdrawChange(change!.target))}>
-              <Undo2 size={13} /> Withdraw from Review
-            </Button>
-          )}
-          {preview && <PreviewDialog type={type} content={content} />}
-          <span aria-live="polite" className="text-[12px]">
-            {dirty ? (
-              <span className="text-[var(--cms-warn)]">Unsaved changes</span>
-            ) : savedAs && savedAs !== 'blocked' ? (
-              <span className="text-[var(--cms-ok)]">{savedLine[savedAs]}</span>
-            ) : null}
-          </span>
+        <div className="mx-auto max-w-[102rem] px-1 sm:px-5">
+          <div className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-2.5">
+            {canEdit && !readOnly && (
+              <Button variant="primary" disabled={busy || !dirty} onClick={save}>
+                {busy ? 'Saving…' : 'Save changes'}
+              </Button>
+            )}
+            {mine && change!.status !== 'submitted' && !dirty && (
+              <Button variant="secondary" disabled={busy} onClick={() => run(() => submitChange(change!.target))}>
+                <Send size={13} /> Send to Review
+              </Button>
+            )}
+            {inReview && (
+              <Button variant="secondary" disabled={busy} onClick={() => run(() => withdrawChange(change!.target))}>
+                <Undo2 size={13} /> Withdraw from Review
+              </Button>
+            )}
+            {preview && <PreviewDialog type={type} content={content} />}
+            <span aria-live="polite" className="text-[12px]">
+              {dirty ? (
+                <span className="text-[var(--cms-warn)]">Unsaved changes</span>
+              ) : savedAs && savedAs !== 'blocked' ? (
+                <span className="text-[var(--cms-ok)]">{savedLine[savedAs]}</span>
+              ) : null}
+            </span>
+          </div>
         </div>
       </div>
     </div>

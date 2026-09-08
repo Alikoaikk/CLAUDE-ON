@@ -274,8 +274,8 @@ looking is a `help` string in their language (the nav's link-order coupling,
 the "a button needs both its words and target" rule).
 
 `starter` is **required** and does two jobs: a freshly added section renders
-immediately, and the add menu previews a type by rendering its starter with
-the real component. `anchor` mirrors the `id=` its component renders — a test
+immediately, and the block library previews a type by rendering its starter
+with the real component. `anchor` mirrors the `id=` its component renders — a test
 reads the component source and fails if the mirror drifts.
 
 ---
@@ -474,19 +474,33 @@ not dimmed — dimming pushes muted text below its contrast floor).
 
 **Section editor** (`/admin/<slug>/<id>`) — you edit your WORKING COPY (your
 own unapproved version when you have one, so a second edit builds on the
-first): the live preview above the words (left, tracking the block's real
-height and painting the chosen background), and a sticky rail (right): the
-"This block" facts, then each row property as a **card of its own** — Showing,
-Background (swatches over the theme tokens, unreadable text unreachable by
-construction), Entrance — because switches are a different kind of decision
-from writing; then the schema "Settings" and the delete zone. The save bar is
-sticky, carries the dirty indicator (`aria-live`), says how the save landed
-("Saved — it's on the site" / "Saved to your draft"), and grows "Send to
-Review" / "Withdraw" / the full-screen **Preview** dialog (`<dialog>` +
-`showModal()` — focus trap, Esc and inert background from the browser; no
-keyboard shortcut on purpose: the obvious one is ⌘P, and ⌘P prints). Locked
-rows and viewer accounts get read-only fields; controls are left OUT for
-viewers, not drawn dead.
+first): the words on the left, and a sticky rail (right): the "This block"
+facts, then each row property as a **card of its own** — Showing, Background
+(swatches over the theme tokens, unreadable text unreachable by construction),
+Entrance — because switches are a different kind of decision from writing;
+then the schema "Settings" and the delete zone. The save bar is sticky, carries
+the dirty indicator (`aria-live`), says how the save landed ("Saved — it's on
+the site" / "Saved to your draft"), and grows "Send to Review" / "Withdraw" /
+the full-screen **Preview** dialog / "View the page". Locked rows and viewer
+accounts get read-only fields; controls are left OUT for viewers, not drawn
+dead.
+
+**One preview, not two.** A frame used to sit above the form redrawing as you
+typed, *while* the save bar also offered the full-screen one — the same picture
+twice, and the small copy was the one that could not be judged: a band read at
+a third of its size answers "is a hero there", not "does this hero look right".
+The inline frame is gone. The form starts at its first field; **Preview** opens
+the band properly (`<dialog>` + `showModal()` — focus trap, Esc and inert
+background from the browser; no keyboard shortcut on purpose: the obvious one
+is ⌘P, and ⌘P prints); **View the page** opens the band in its real company,
+anchored to it, which is the one thing no frame can show. A type that cannot be
+framed at all still owes the reason: `PreviewDialog` renders the sentence where
+the button would be, rather than nothing.
+
+With the frame gone the working column would stretch a lone textarea across a
+whole wide monitor, so both edit screens cap and centre at `88rem` — the rail
+stays beside the form rather than marooned across a gutter. The page editor
+keeps the full `102rem`: it is a list, and a list wants width.
 
 **Pickers.**
 
@@ -519,10 +533,10 @@ a form holding unsaved edits.
 Editors preview sections by **rendering them for real** — an abstract sketch
 drifts the moment anyone restyles anything; a real preview cannot.
 
-Both the add menu and the edit screen load `/preview` in an `<iframe>` at a
-fixed **1280px logical width**, scaled down by a measured factor — a small
-photograph of the real band with desktop proportions, not a phone-width
-version, which is a different design. A frame, because sections own
+The block library's cards and the full-screen dialog load `/preview` in an
+`<iframe>` at a fixed **1280px logical width**, scaled down by a measured
+factor — a small photograph of the real band with desktop proportions, not a
+phone-width version, which is a different design. A frame, because sections own
 fixed-position motion and a WebGL canvas that would otherwise drive the
 editor's own document — and because inside one, a section meets the same
 root layout, fonts and tokens the public site gives it.
@@ -545,9 +559,9 @@ The frame contract (`LivePreview` ↔ `PreviewPage`):
 - Height, two modes: a library card passes that fixed height and the box is
   sized by `aspect-ratio` — resolved during the first layout, before any
   JavaScript, so cards never shove each other down the page as frames load.
-  The edit screen follows the section's **real height**, reported back by the
-  frame, with a ±8px deadband to ignore ResizeObserver chatter; there the fixed
-  height is only the opening guess, so a short band shrinks to itself while a
+  The dialog **follows** the section's real height, reported back by the frame,
+  with a ±8px deadband to ignore ResizeObserver chatter; there the fixed height
+  is only the opening guess, so a short band shrinks to itself while a
   full-height one keeps the window it was handed.
 - Frames load a screen and a half early (`IntersectionObserver`,
   `rootMargin: 1200px`) — never native `loading="lazy"`, which reads as
@@ -560,9 +574,10 @@ The frame contract (`LivePreview` ↔ `PreviewPage`):
 **An honest preview**: everything renders through the same validator, so a
 block that would not appear on the page does not appear in its preview
 either — a "nothing to show yet" panel says why. Scroll-driven sections
-(`ecosystem_map`) set `noLivePreview` and explain themselves. The nav shows
-no preview at all: it floats over whatever page it is on; alone it is a strip
-of links over an empty box.
+(`ecosystem_map`) set `noLivePreview`; the dialog then puts the reason in the
+save bar in place of its own button, and "View the page" beside it is the real
+answer. The nav shows no preview at all: it floats over whatever page it is on;
+alone it is a strip of links over an empty box.
 
 ---
 
@@ -630,7 +645,7 @@ the architecture rotting:
 | A second editor's work vanishes | One record per target, locked to its author |
 | Reorder arrows dead for their own author | Disabled only when locked to someone else |
 | A leaver keeps editing all day | The account is re-read on every request |
-| Preview shows the wrong copy until you type | The frame asks; the editor answers |
+| Preview shows the wrong copy until you open it | The frame asks; the editor answers |
 | The preview is a grey box | Readiness comes from the frame's ask, not `onLoad` |
 
 (3, 5, 6, 7 of the portable spec concern patterns this site does not currently
@@ -709,7 +724,7 @@ use; 8 — the 375px sweep — is a site-wide visual check outside the CMS.)
 | 12 | **Internationalisation** (spec §12) not built — the spec's own working agreement gates a second language behind an explicit yes, it changes every URL, and this site has one language. | Needs a yes | The store's signatures would all gain a required locale — the spec says to do it last, when signatures stop moving. |
 | 13 | **The `stack` switch** (spec §3.1) has no equivalent behaviour on this site (no scroll-stacking design), so the row property was not invented for it. `background` and `reveal` are real. | Skipped | — |
 | 14 | **Per-page nav diff** (spec §12) not built — every CMS page is a top-level page sharing one correct bar today. | Needs a yes | The diff model (`{add, hide}` matching on href) is specced if wanted. |
-| 15 | **Zero-JS preview stills** (spec §11.2) are Next-specific (server-rendered markup to strip). The SPA's add menu keeps lazy, never-released iframes; the measured pain point (per-frame framework boot ×29) is much smaller here since all frames share one cached bundle. | Adapted | If the menu ever feels heavy, pre-rendered screenshots with an iframe fallback are the path. |
+| 15 | **Zero-JS preview stills** (spec §11.2) are Next-specific (server-rendered markup to strip). The SPA's block library keeps lazy, never-released iframes; the measured pain point (per-frame framework boot ×29) is much smaller here since all frames share one cached bundle — and the library is now the only screen that opens many at once. | Adapted | If the library ever feels heavy, pre-rendered screenshots with an iframe fallback are the path. |
 | 16 | **Deleting a published page is refused** ("take it off the site first — that change goes through Review") rather than inventing a fifth queue target for deletions. | Decided | — |
 | 17 | **Super Users stage like everyone** and self-approve with one click — the audit trail is the point; a bypass would erase it. | Decided | — |
 | 18 | **Display preferences** (spec §10.2's chrome-position cookie) reduced to the existing theme toggle — this editor has one chrome layout. | Reduced | — |
