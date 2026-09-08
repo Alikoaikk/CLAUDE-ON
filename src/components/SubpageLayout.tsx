@@ -33,6 +33,15 @@ interface SubpageLayoutProps {
   bare?: boolean
   /** optional control rendered top-right of the title row (e.g. a "next lesson" link) */
   headerAction?: ReactNode
+  /**
+   * A rail rendered beside the body — the lesson's "On this page" list.
+   *
+   * It is placed inside a `relative` wrapper that spans exactly the body, so
+   * the rail can position itself in the margin next to the bands and stop at
+   * the footer instead of floating over it. It sits OUTSIDE `<main>`: it is
+   * navigation about the article, not part of it.
+   */
+  aside?: ReactNode
 }
 
 /** Shared shell for every sub-page: breadcrumb nav, animated header, footer. */
@@ -46,6 +55,7 @@ export default function SubpageLayout({
   wide = false,
   bare = false,
   headerAction,
+  aside,
 }: SubpageLayoutProps) {
   const { user } = useProgress()
   const { theme, toggleTheme } = useTheme()
@@ -165,9 +175,12 @@ export default function SubpageLayout({
         </div>
       </div>
 
-      <main className={bare ? 'relative pb-32' : `relative mx-auto ${container} px-6 pb-32`}>
-        {children}
-      </main>
+      <div className="relative">
+        <main className={bare ? 'relative pb-32' : `relative mx-auto ${container} px-6 pb-32`}>
+          {children}
+        </main>
+        {aside}
+      </div>
 
       <Footer />
     </motion.div>

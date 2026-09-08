@@ -12,8 +12,9 @@ import DynamicPage from './DynamicPage'
  * cannot also turn up at the top level under a second URL.
  *
  * The CMS is asked first; slugs it does not own fall through to the retired
- * Notion mirror, which keeps every old URL working and redirects home when
- * nothing answers at all.
+ * Notion mirror, which keeps every old URL working. When nothing answers at
+ * all the mirror renders the not-found page — it used to redirect home, which
+ * made a dead link look like a working front page.
  */
 export default function SitePage() {
   const { parent, slug = '' } = useParams()

@@ -1,7 +1,8 @@
-import { useParams, Navigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import SubpageLayout from '../components/SubpageLayout'
 import NotionBlocks from '../components/NotionBlocks'
 import BlankPage from './BlankPage'
+import NotFoundPage from './NotFoundPage'
 import { customPages } from '../data/content'
 
 /**
@@ -12,7 +13,9 @@ export default function DynamicPage() {
   const { slug } = useParams()
   const page = slug ? customPages[slug] : undefined
 
-  if (!page) return <Navigate to="/" replace />
+  // The last thing asked about this address, and nothing answered. Redirecting
+  // home used to hide that: a dead link looked like a working front page.
+  if (!page) return <NotFoundPage />
 
   if (!page.blocks.length) {
     return (
