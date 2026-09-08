@@ -51,6 +51,10 @@ export const TYPE = {
   itemBody: 'mt-2 text-sm leading-relaxed text-muted',
   /** the small tracked line above a heading — always mono, always uppercase */
   eyebrow: 'font-mono text-[11px] tracking-[0.25em] text-faint uppercase',
+  /** the same line in coral — a separate entry because two colour utilities on
+   *  one element resolve by stylesheet order, not class order, and `text-faint`
+   *  won every time */
+  eyebrowCoral: 'font-mono text-[11px] tracking-[0.25em] text-coral uppercase',
   /** an ordinal or a date: mono, and lined up in a column */
   figure: 'font-mono text-[11px] tracking-[0.2em] text-faint uppercase tabular-nums',
 } as const

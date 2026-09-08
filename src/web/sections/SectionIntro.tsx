@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import type { SectionContent } from '@shared/content'
 import { useMotionOn } from './_tokens'
+import InlineMd from '../../components/ui/InlineMd'
 
 /**
  * The editorial chapter marker that opens a band: large index, rule, tracked
@@ -34,7 +35,11 @@ export default function SectionIntro({
         <h2 className="font-display text-[2.5rem] leading-[1.05] font-semibold tracking-tight text-ink md:text-6xl">
           {title}
         </h2>
-        {lead && <p className="mt-5 max-w-prose text-lg leading-relaxed text-muted">{lead}</p>}
+        {lead && (
+          <p className="mt-5 max-w-prose text-lg leading-relaxed text-muted">
+            <InlineMd text={lead} />
+          </p>
+        )}
       </motion.div>
     </section>
   )

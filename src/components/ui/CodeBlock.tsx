@@ -7,9 +7,21 @@ interface CodeBlockProps {
   lang?: string
 }
 
-/** Terminal-styled code block with mac dots and copy-to-clipboard. */
+/** The languages that are a shell: their lines get a prompt, one per command. */
+const SHELLS = new Set(['bash', 'sh', 'shell', 'zsh', 'terminal', 'console', 'powershell', 'ps1', 'cmd'])
+
+/**
+ * Terminal-styled code block with mac dots and copy-to-clipboard.
+ *
+ * A prompt is drawn only for shell languages — a `CLAUDE.md` or a `settings.json`
+ * sample is a file, not a command — and on every non-blank line that is not a
+ * comment, so a three-command block reads as three commands rather than one
+ * prompt followed by two orphans. The prompt is unselectable and never copied.
+ */
 export default function CodeBlock({ code, lang = 'bash' }: CodeBlockProps) {
   const [copied, setCopied] = useState(false)
+  const shell = SHELLS.has(lang.toLowerCase())
+  const lines = code.split('\n')
 
   const copy = async () => {
     await navigator.clipboard.writeText(code)
@@ -40,8 +52,17 @@ export default function CodeBlock({ code, lang = 'bash' }: CodeBlockProps) {
         </motion.button>
       </div>
       <pre className="code-scroll overflow-x-auto px-4 py-3.5 font-mono text-sm leading-relaxed text-[var(--color-code-fg)]">
-        <span className="select-none text-[var(--color-code-fg)]/40">$ </span>
-        {code}
+        {shell
+          ? lines.map((line, i) => {
+              const prompt = line.trim() !== '' && !line.trimStart().startsWith('#')
+              return (
+                <span key={i} className="block">
+                  {prompt && <span className="select-none text-[var(--color-code-fg)]/40">$ </span>}
+                  {line || ' '}
+                </span>
+              )
+            })
+          : code}
       </pre>
     </div>
   )

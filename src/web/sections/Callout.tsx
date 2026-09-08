@@ -1,6 +1,7 @@
 import type { SectionContent } from '@shared/content'
 import { BAND, TYPE } from './_tokens'
 import { PillLink, Rise } from './_kit'
+import InlineMd from '../../components/ui/InlineMd'
 
 /**
  * A single aside: a mark, a title, a body and one optional thing to click.
@@ -21,7 +22,9 @@ export default function Callout({ icon, title, body, cta }: SectionContent['call
           <div className="min-w-0 flex-1">
             {title && <h3 className={TYPE.panel}>{title}</h3>}
             {body && (
-              <p className={`mt-2 whitespace-pre-line ${TYPE.body}`}>{body}</p>
+              <p className={`mt-2 whitespace-pre-line ${TYPE.body}`}>
+                <InlineMd text={body} />
+              </p>
             )}
           </div>
 

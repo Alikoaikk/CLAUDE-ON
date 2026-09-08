@@ -12,6 +12,7 @@
  * that finishing this page could be remembered at all.
  */
 
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { SectionContent } from '@shared/content'
 import { useProgress } from '../../context/ProgressContext'
@@ -25,6 +26,8 @@ export default function ProgressMarker({
   progressId,
 }: SectionContent['progress_marker']) {
   const { user, states, setModuleState } = useProgress()
+  /** the sentence a failed save leaves behind; the toggle itself snaps back */
+  const [failure, setFailure] = useState<string | null>(null)
 
   // Mirrors the validator, which drops a row carrying no progress name: with
   // nothing to record against, this is a control that cannot control anything.
@@ -38,10 +41,22 @@ export default function ProgressMarker({
         <div className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           {label && <p className="text-sm text-muted">{label}</p>}
           {user ? (
-            <ProgressToggle
-              value={state}
-              onChange={(value) => void setModuleState(progressId, value)}
-            />
+            <div className="flex flex-col items-start gap-2 sm:items-end">
+              <ProgressToggle
+                value={state}
+                onChange={(value) => {
+                  setFailure(null)
+                  void setModuleState(progressId, value).then((err) => {
+                    if (err) setFailure(`Could not save: ${err}`)
+                  })
+                }}
+              />
+              {failure && (
+                <p role="status" className="text-xs text-coral">
+                  {failure}
+                </p>
+              )}
+            </div>
           ) : (
             <Link
               to="/login"

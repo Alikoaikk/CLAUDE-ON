@@ -57,7 +57,7 @@ export default function MediaFeature({
           <Rise>
             {eyebrow && (
               <>
-                <p className={`${TYPE.eyebrow} text-coral`}>{eyebrow}</p>
+                <p className={TYPE.eyebrowCoral}>{eyebrow}</p>
                 {/* the rule that runs out from under the eyebrow */}
                 <div className="mt-4 flex items-center" aria-hidden="true">
                   <span className="h-px w-16 bg-coral" />
