@@ -21,7 +21,6 @@ export default function FooterEditor() {
       }
       notAppearing="The footer isn’t appearing on the site."
       preview
-      previewHeight={420}
       load={getFooter}
       save={saveFooter}
       setVisible={setFooterVisible}

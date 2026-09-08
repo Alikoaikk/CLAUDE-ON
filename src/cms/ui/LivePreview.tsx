@@ -20,6 +20,13 @@
  * Redraws are debounced ~120ms: a redraw is felt in the FORM when a heavy
  * band repaints on every keystroke, stealing the main thread from the field
  * being typed into.
+ *
+ * The frame's HEIGHT is as load-bearing as its width. A frame is a viewport, so
+ * a band drawn in a 260px-tall one is that band on a 1280×260 screen — and a
+ * hero that says `min-h-screen` obediently became a 260px letterbox with its
+ * type crushed into it. That is not what the page looks like; it is what the
+ * preview looked like. Frames are an ordinary desktop window tall by default,
+ * which is the shape every band was designed against.
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -28,6 +35,15 @@ import { SECTION_FIELDS } from '../fields'
 
 /** The frame renders at this logical width, then scales down to fit. */
 export const FRAME_WIDTH = 1280
+
+/**
+ * And this logical height, unless told otherwise: an ordinary desktop window.
+ *
+ * In `follow` mode it is only the opening guess, and a shorter band shrinks to
+ * its own height — but a full-height band reports back exactly the viewport it
+ * was handed, so for those the guess is the answer.
+ */
+export const FRAME_HEIGHT = 720
 
 /** Ignore height chatter smaller than this, in frame pixels. */
 const DEADBAND = 8
@@ -39,7 +55,7 @@ export default function LivePreview({
   content,
   background,
   reveal,
-  height = 420,
+  height = FRAME_HEIGHT,
   follow = false,
   eager = false,
 }: {

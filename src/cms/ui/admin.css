@@ -164,3 +164,47 @@
 .cms select {
   color-scheme: inherit;
 }
+
+/* ── nested scrolling ──────────────────────────────────────────────────────
+   The editor is a shell of panes, so a pane that scrolls has to LOOK like one
+   and has to stop at its own end. `overscroll-contain` is set in the markup;
+   this is the thin, self-coloured bar that says a pane is scrollable at all —
+   the browser default is either a heavy grey slab (light) or invisible (dark).
+
+   Firefox takes the two-value `scrollbar-color`; WebKit/Blink take the
+   pseudo-elements. Both are declared so neither engine falls back to chrome
+   that belongs to some other design. */
+.cms .cms-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: light-dark(#cfd4dc, rgba(255, 255, 255, 0.16)) transparent;
+}
+.cms .cms-scroll::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+.cms .cms-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cms .cms-scroll::-webkit-scrollbar-thumb {
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-color: light-dark(#cfd4dc, rgba(255, 255, 255, 0.16));
+}
+.cms .cms-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: light-dark(#b6bcc7, rgba(255, 255, 255, 0.26));
+}
+
+/* An anchored jump inside the editor must clear the fixed 56px top bar, or the
+   thing you jumped to lands underneath it. */
+.cms [id] {
+  scroll-margin-top: 4.5rem;
+}
+
+/* A modal dialog is on the top layer, but the page behind it still takes the
+   wheel — so the full-screen preview would open and the screen underneath
+   would scroll away beneath it. Holding the document still is the dialog's
+   job while it is open, and it is given back the moment it closes. */
+html:has(.cms dialog[open]) {
+  overflow: hidden;
+}

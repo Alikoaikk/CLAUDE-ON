@@ -1,13 +1,14 @@
 /**
- * The full-screen preview, opened from the save bar as a native <dialog> +
- * showModal() — the focus trap, the Esc key and the inert background come
- * from the browser rather than hand-rolled, and the top layer is what lets it
- * escape any backdrop-blur containing block. (spec §11.4)
+ * The preview — **the only one**, opened from the save bar as a native <dialog>
+ * + showModal(): the focus trap, the Esc key and the inert background come from
+ * the browser rather than hand-rolled, and the top layer is what lets it escape
+ * any backdrop-blur containing block. (spec §11.4)
  *
  * Full screen on demand has no breakpoint to be on the wrong side of: a band
- * judged at ~55% in half a working column answers "is a hero there", not
- * "does this hero look right". The frame mounts ONLY while the window is
- * open, so a screen at rest pays nothing.
+ * judged at ~55% in half a working column answers "is a hero there", not "does
+ * this hero look right" — which is exactly why the small always-on frame that
+ * used to sit above the form was removed rather than kept alongside this. The
+ * frame mounts ONLY while the window is open, so a screen at rest pays nothing.
  *
  * No keyboard shortcut on purpose: the obvious one is ⌘P, and ⌘P prints.
  */
@@ -17,7 +18,7 @@ import { Maximize2, X } from 'lucide-react'
 import type { SectionType } from '@shared/content'
 import { SECTION_FIELDS } from '../fields'
 import { Button } from './chrome'
-import LivePreview from './LivePreview'
+import LivePreview, { FRAME_HEIGHT } from './LivePreview'
 
 export default function PreviewDialog({
   type,
@@ -41,7 +42,17 @@ export default function PreviewDialog({
     if (!open && dialog.open) dialog.close()
   }, [open])
 
-  if (meta.noLivePreview) return null
+  // A block that cannot be framed still owes the editor the reason. This used
+  // to be said by the inline preview, which is gone; returning null here would
+  // leave a screen with no preview and no explanation for why.
+  if (meta.noLivePreview) {
+    return (
+      <span className="text-[12px] leading-snug text-[var(--cms-faint)]">
+        This block moves as the page scrolls, so it can’t be shown in a frame — view the page to
+        see it.
+      </span>
+    )
+  }
 
   return (
     <>
@@ -68,7 +79,7 @@ export default function PreviewDialog({
                 <X size={15} />
               </Button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <div className="cms-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
               <LivePreview
                 type={type}
                 content={content}
@@ -76,7 +87,7 @@ export default function PreviewDialog({
                 reveal={reveal}
                 follow
                 eager
-                height={600}
+                height={FRAME_HEIGHT}
               />
             </div>
           </div>

@@ -13,6 +13,10 @@ import type { Capability, Role } from './roles'
 export interface PageSummary {
   slug: string
   title: string
+  /** the page it sits under, which is half of its address — a summary without
+   *  it can only guess, and guessed `/models` for a page living at
+   *  `/claude-code/models` */
+  parent?: string
   description: string
   published: boolean
   sectionCount: number

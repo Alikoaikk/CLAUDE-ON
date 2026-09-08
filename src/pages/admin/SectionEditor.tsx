@@ -1,12 +1,18 @@
 /**
  * The section edit screen — two columns, and the split is semantic.
  *
- *   Left:  the live preview (redrawing as you type, unsaved included), then
- *          the words, pictures and lists.
+ *   Left:  the words, pictures and lists.
  *   Right: a sticky rail — the "This block" facts, then each row property as
  *          a CARD OF ITS OWN (showing, background, entrance animation):
  *          switches are a different kind of decision from writing. Then the
  *          schema settings and the delete zone.
+ *
+ * ONE preview, not two. A frame used to sit above the form redrawing as you
+ * typed, while the save bar also offered a full-screen one — the same picture
+ * twice, and the small copy was the one that could not be judged: a band read
+ * at a third of its size answers "is a hero there", not "does this hero look
+ * right". The form starts at the first field; Preview shows the band properly
+ * when you want to look.
  *
  * What you edit here is your WORKING COPY: when a change would alter what the
  * public sees, saving updates your draft and the live site stays put until a
@@ -16,9 +22,10 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Send, Trash2, Undo2 } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Send, Trash2, Undo2 } from 'lucide-react'
 import type { SectionType, StoredPage, StoredSection } from '@shared/content'
 import { SECTION_SURFACES } from '@shared/content'
+import { pagePath } from '@shared/routes'
 import {
   deleteSection,
   getPage,
@@ -34,7 +41,6 @@ import type { PendingChange, SectionRowValue } from '@cms/types'
 import { Button, Chip, GroupLabel, Mono, Notice, Panel, Toggle } from '@cms/ui/chrome'
 import { useSession } from '@cms/ui/session'
 import SectionForm from '@cms/ui/SectionForm'
-import LivePreview from '@cms/ui/LivePreview'
 import PreviewDialog from '@cms/ui/PreviewDialog'
 
 type Content = Record<string, unknown>
@@ -126,6 +132,14 @@ export default function SectionEditor() {
   const renders = parseContent(type, row.content) !== null
   const dirty = initial !== null && JSON.stringify(row) !== initial
 
+  // where this band sits on the real site. A block's own `anchorId` wins over
+  // the type's, the same rule the destination picker follows — so the link
+  // lands ON the band rather than at the top of a long page.
+  const ownAnchor =
+    typeof row.content.anchorId === 'string' ? (row.content.anchorId as string).trim() : ''
+  const anchor = ownAnchor || meta.anchor
+  const liveHref = `${pagePath(page)}${anchor ? `#${anchor}` : ''}`
+
   const mine = change !== null && change.authorId === me?.id
   const lockedByOther = change !== null && !mine
   const inReview = mine && change!.status === 'submitted'
@@ -175,8 +189,12 @@ export default function SectionEditor() {
     blocked: '',
   }
 
+  // An edit screen is a FORM, not a list: with the preview frame gone the
+  // working column would otherwise stretch a lone textarea across a whole wide
+  // monitor. Capped and centred, with the rail still beside it — rather than a
+  // capped column and a rail marooned across a gutter.
   return (
-    <div className="pb-16">
+    <div className="mx-auto max-w-[88rem] pb-16">
       <Link
         to={`/admin/${slug}`}
         className="inline-flex items-center gap-1.5 text-[13px] text-[var(--cms-muted)] transition-colors hover:text-[var(--cms-ink)]"
@@ -187,7 +205,7 @@ export default function SectionEditor() {
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[19px] font-semibold text-[var(--cms-ink)]">{meta.label}</h1>
+            <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-[var(--cms-ink)]">{meta.label}</h1>
             {meta.sealed && <Chip>Fixed layout</Chip>}
             {!row.visible && <Chip tone="hidden">Hidden</Chip>}
             {row.visible && !renders && <Chip tone="warn">Not appearing</Chip>}
@@ -251,22 +269,10 @@ export default function SectionEditor() {
         </div>
       )}
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {/* ------------------------- words and pictures ------------------------- */}
         <div className="min-w-0">
           <div className="mb-1.5">
-            <GroupLabel>How it looks</GroupLabel>
-          </div>
-          <LivePreview
-            type={type}
-            content={row.content}
-            background={row.background}
-            reveal={row.reveal}
-            height={460}
-            follow
-          />
-
-          <div className="mt-5 mb-1.5">
             <GroupLabel>What it says</GroupLabel>
           </div>
           <Panel className="p-4">
@@ -283,7 +289,7 @@ export default function SectionEditor() {
         </div>
 
         {/* ------------------------------ the rail ------------------------------ */}
-        <div className="space-y-4 lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100vh-8.5rem)] lg:self-start lg:overflow-y-auto">
+        <div className="cms-scroll space-y-4 lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100vh-8.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain">
           <Panel className="space-y-2.5 p-3.5">
             <GroupLabel>This block</GroupLabel>
             <div className="flex items-center justify-between text-[13px]">
@@ -423,52 +429,63 @@ export default function SectionEditor() {
       </div>
 
       {/* the save bar stays reachable from anywhere in a long form */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--cms-line)] bg-[var(--cms-panel)] px-4 py-2.5 lg:pl-60">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2.5">
-          {canEdit && !readOnly && (
-            <Button variant="primary" disabled={busy || !dirty} onClick={save}>
-              {busy ? 'Saving…' : 'Save changes'}
-            </Button>
-          )}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--cms-line)] bg-[var(--cms-glass)] px-4 py-2.5 backdrop-blur-xl lg:pl-60">
+        <div className="mx-auto max-w-[102rem] px-1 sm:px-5">
+          <div className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-2.5">
+            {canEdit && !readOnly && (
+              <Button variant="primary" disabled={busy || !dirty} onClick={save}>
+                {busy ? 'Saving…' : 'Save changes'}
+              </Button>
+            )}
 
-          {mine && change!.status !== 'submitted' && !dirty && (
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => run(() => submitChange(change!.target))}
-            >
-              <Send size={13} /> Send to Review
-            </Button>
-          )}
+            {mine && change!.status !== 'submitted' && !dirty && (
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={() => run(() => submitChange(change!.target))}
+              >
+                <Send size={13} /> Send to Review
+              </Button>
+            )}
 
-          {inReview && (
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => run(() => withdrawChange(change!.target))}
-            >
-              <Undo2 size={13} /> Withdraw from Review
-            </Button>
-          )}
+            {inReview && (
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={() => run(() => withdrawChange(change!.target))}
+              >
+                <Undo2 size={13} /> Withdraw from Review
+              </Button>
+            )}
 
-          <PreviewDialog
-            type={type}
-            content={row.content}
-            background={row.background}
-            reveal={row.reveal}
-          />
+            <PreviewDialog
+              type={type}
+              content={row.content}
+              background={row.background}
+              reveal={row.reveal}
+            />
 
-          <Link to={`/admin/${slug}`}>
-            <Button variant="quiet">Back to the page</Button>
-          </Link>
+            {/* the band in its real company — the one thing a frame cannot show */}
+            {page.published && (
+              <a href={liveHref} target="_blank" rel="noreferrer" title="Open this band on the site">
+                <Button variant="quiet">
+                  <ExternalLink size={13} /> View the page
+                </Button>
+              </a>
+            )}
 
-          <span aria-live="polite" className="text-[12px]">
-            {dirty ? (
-              <span className="text-[var(--cms-warn)]">Unsaved changes</span>
-            ) : savedAs && savedAs !== 'blocked' ? (
-              <span className="text-[var(--cms-ok)]">{savedLine[savedAs]}</span>
-            ) : null}
-          </span>
+            <Link to={`/admin/${slug}`}>
+              <Button variant="quiet">Back to the page</Button>
+            </Link>
+
+            <span aria-live="polite" className="text-[12px]">
+              {dirty ? (
+                <span className="text-[var(--cms-warn)]">Unsaved changes</span>
+              ) : savedAs && savedAs !== 'blocked' ? (
+                <span className="text-[var(--cms-ok)]">{savedLine[savedAs]}</span>
+              ) : null}
+              </span>
+          </div>
         </div>
       </div>
     </div>

@@ -24,12 +24,14 @@ const shot = async (name) => {
   console.log('shot', name)
 }
 
-// sign in
+// Sign in. BOTH fields: accounts are per-user now, so a password alone leaves
+// the form on the sign-in screen and every shot below is a picture of it.
 await page.goto(`${base}/admin`, { waitUntil: 'networkidle' })
 await page.waitForTimeout(1200)
 const pw = page.locator('input[type=password]')
 if (await pw.count()) {
-  await pw.fill('letmein')
+  await page.locator('input[autocomplete=username]').fill(process.env.ADMIN_USER ?? 'owner')
+  await pw.fill(process.env.ADMIN_PASSWORD ?? 'letmein')
   await page.getByRole('button', { name: /Sign in/ }).click()
   await page.waitForTimeout(1500)
 }
@@ -38,7 +40,7 @@ await page.goto(`${base}/admin`, { waitUntil: 'networkidle' })
 await shot('dashboard-dark')
 
 await page.goto(`${base}/admin/blocks`, { waitUntil: 'networkidle' })
-await page.waitForTimeout(2500) // let live previews load
+await page.waitForTimeout(3500) // let live previews load
 await shot('blocks-dark')
 
 // flip theme: pref auto→light via the toggle in the top bar
@@ -53,6 +55,11 @@ await shot('dashboard-light')
 // a page editor
 await page.goto(`${base}/admin/home`, { waitUntil: 'networkidle' })
 await shot('page-editor-light')
+
+// the screen a block is actually added from, carrying the page it came from
+await page.goto(`${base}/admin/blocks?to=home`, { waitUntil: 'networkidle' })
+await page.waitForTimeout(3000)
+await shot('add-a-block-light')
 
 console.log('\nconsole errors:', errors.length ? errors : 'none')
 await browser.close()

@@ -9,6 +9,7 @@
 
 import { listPages, getStoredPage } from './store'
 import { SECTION_FIELDS, isSectionType } from './fields'
+import { pagePath } from '@shared/routes'
 import type { Destination } from './types'
 
 export async function listDestinations(): Promise<Destination[]> {
@@ -16,7 +17,7 @@ export async function listDestinations(): Promise<Destination[]> {
   const pages = await listPages()
 
   for (const summary of pages) {
-    const href = summary.slug === 'home' ? '/' : `/${summary.slug}`
+    const href = pagePath(summary)
     out.push({
       href,
       label: summary.title,

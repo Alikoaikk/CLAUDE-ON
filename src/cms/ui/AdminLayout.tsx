@@ -12,10 +12,11 @@
  * cannot reach anything" panel — a page, not a redirect loop.
  */
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   Activity,
+  CornerDownRight,
   ExternalLink,
   FileText,
   Inbox,
@@ -27,10 +28,12 @@ import {
   Navigation,
   PanelBottom,
   Plus,
+  Search,
   Sun,
   UserRound,
   Users,
 } from 'lucide-react'
+import { pageLabel } from '@shared/routes'
 import { getMyCounts, getSession, listPages, signIn, signOut } from '../api'
 import type { PageSummary, QueueCounts, SessionUser } from '../types'
 import { SessionContext } from './session'
@@ -144,6 +147,35 @@ const railLink = (active: boolean) =>
 const railHeadingText = 'text-[10px] font-semibold tracking-[0.1em] text-[var(--cms-faint)] uppercase'
 const railHeading = `mb-1.5 px-2.5 ${railHeadingText}`
 
+/**
+ * The pages in the shape the SITE has, not the order the store returns them in.
+ *
+ * A child sits under the page it answers beneath, because that is what an editor
+ * is scanning for: the lesson inside the course, not the eleventh row of a flat
+ * eighteen. A child whose parent is missing is listed at the top level rather
+ * than hidden — a page you cannot see is a page you cannot fix.
+ */
+function pageTree(pages: PageSummary[]): { page: PageSummary; depth: number }[] {
+  const byTitle = (a: PageSummary, b: PageSummary) => a.title.localeCompare(b.title)
+  const known = new Set(pages.map((p) => p.slug))
+  const roots = pages
+    .filter((p) => !p.parent || !known.has(p.parent))
+    // the front page first: it is where everyone starts
+    .sort((a, b) => Number(b.slug === 'home') - Number(a.slug === 'home') || byTitle(a, b))
+
+  const rows: { page: PageSummary; depth: number }[] = []
+  for (const root of roots) {
+    rows.push({ page: root, depth: 0 })
+    for (const child of pages.filter((p) => p.parent === root.slug).sort(byTitle)) {
+      rows.push({ page: child, depth: 1 })
+    }
+  }
+  return rows
+}
+
+/** Long enough that scanning beats reading — below it a filter is furniture. */
+const FILTER_FROM = 9
+
 function Sidebar({
   user,
   counts,
@@ -156,6 +188,7 @@ function Sidebar({
   const { slug } = useParams()
   const { pathname } = useLocation()
   const [pages, setPages] = useState<PageSummary[]>([])
+  const [filter, setFilter] = useState('')
   const can = (cap: string) => user.capabilities.includes(cap as never)
 
   useEffect(() => {
@@ -164,12 +197,28 @@ function Sidebar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
+  const rows = useMemo(() => {
+    const q = filter.trim().toLowerCase()
+    // a filtered list is deliberately flat: a match whose parent does not match
+    // would otherwise be indented under a heading that is not on screen
+    if (q) {
+      return pages
+        .filter((p) => p.title.toLowerCase().includes(q) || p.slug.includes(q))
+        .sort((a, b) => a.title.localeCompare(b.title))
+        .map((page) => ({ page, depth: 0 }))
+    }
+    return pageTree(pages)
+  }, [pages, filter])
+
   // what needs THIS person: a reviewer sees the actionable number, an editor
   // their own sent-back work
   const badge = can('review') ? (counts?.actionable ?? 0) : (counts?.mine ?? 0)
 
   return (
-    <nav className="flex h-full flex-col gap-6 overflow-y-auto p-3">
+    // the rail scrolls; the way out of the editor does not — "View the site"
+    // should never be eighteen pages below the fold
+    <div className="flex h-full flex-col">
+      <nav className="cms-scroll flex-1 space-y-6 overflow-y-auto overscroll-contain p-3">
       {can('view_content') && (
         <div>
           <div className="mb-1.5 flex items-center justify-between px-2.5">
@@ -183,22 +232,46 @@ function Sidebar({
             )}
           </div>
 
+          {pages.length >= FILTER_FROM && (
+            <label className="relative mb-1.5 block">
+              <Search
+                size={13}
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[var(--cms-faint)]"
+              />
+              <input
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                placeholder={`Find one of ${pages.length}…`}
+                aria-label="Filter pages"
+                className="w-full rounded-[var(--cms-radius)] border border-transparent bg-[var(--cms-sunken)] py-1.5 pr-2 pl-[1.85rem] text-[12px] text-[var(--cms-ink)] outline-none transition-colors placeholder:text-[var(--cms-faint)] focus:border-[var(--cms-accent)]"
+              />
+            </label>
+          )}
+
           <ul className="space-y-px">
-            {pages.map((page) => (
+            {rows.map(({ page, depth }) => (
               <li key={page.slug}>
                 <Link
                   to={`/admin/${page.slug}`}
                   onClick={onNavigate}
+                  style={depth ? { paddingLeft: '1.3rem' } : undefined}
                   className={railLink(slug === page.slug && pathname.startsWith('/admin/'))}
                 >
-                  <FileText size={14} className="shrink-0 opacity-70" />
-                  <span className="min-w-0 flex-1 truncate">{page.title}</span>
+                  {depth ? (
+                    <CornerDownRight size={13} className="shrink-0 opacity-45" />
+                  ) : (
+                    <FileText size={14} className="shrink-0 opacity-70" />
+                  )}
+                  <span className="min-w-0 flex-1 truncate">{pageLabel(page)}</span>
                   {!page.published && <Chip tone="hidden">Off</Chip>}
                 </Link>
               </li>
             ))}
-            {pages.length === 0 && (
-              <li className="px-2.5 py-1.5 text-[12px] text-[var(--cms-faint)]">No pages yet.</li>
+            {rows.length === 0 && (
+              <li className="px-2.5 py-1.5 text-[12px] text-[var(--cms-faint)]">
+                {pages.length === 0 ? 'No pages yet.' : 'No page matches that.'}
+              </li>
             )}
           </ul>
         </div>
@@ -308,16 +381,20 @@ function Sidebar({
         </ul>
       </div>
 
-      <a
-        href="/"
-        target="_blank"
-        rel="noreferrer"
-        className="mt-auto flex items-center gap-2.5 rounded-[var(--cms-radius)] px-2.5 py-2 text-[13px] text-[var(--cms-muted)] transition-colors hover:bg-[var(--cms-sunken)] hover:text-[var(--cms-ink)]"
-      >
-        <ExternalLink size={14} className="shrink-0 opacity-70" />
-        View the site
-      </a>
-    </nav>
+      </nav>
+
+      <div className="shrink-0 border-t border-[var(--cms-line)] p-2">
+        <a
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-2.5 rounded-[var(--cms-radius)] px-2.5 py-2 text-[13px] text-[var(--cms-muted)] transition-colors hover:bg-[var(--cms-sunken)] hover:text-[var(--cms-ink)]"
+        >
+          <ExternalLink size={14} className="shrink-0 opacity-70" />
+          View the site
+        </a>
+      </div>
+    </div>
   )
 }
 
@@ -541,8 +618,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           />
         )}
 
+        {/* The measure is the WORK's, not a document's: these screens are a list
+            beside a rail, and a 64rem column left a third of a laptop empty while
+            the list it held was still truncating its own words. Capped so the two
+            columns cannot drift apart on a very wide display. */}
         <main className="px-4 pt-14 lg:pl-60">
-          <div className="mx-auto max-w-5xl px-1 py-7 sm:px-4">{children}</div>
+          <div className="mx-auto max-w-[102rem] px-1 py-7 sm:px-5">{children}</div>
         </main>
       </>
     )

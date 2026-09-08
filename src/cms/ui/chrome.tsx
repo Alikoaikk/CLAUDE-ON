@@ -188,13 +188,24 @@ export function GroupLabel({ children }: { children: ReactNode }) {
   )
 }
 
-export function Empty({ title, body }: { title: string; body: string }) {
+/** Nothing here yet — and, where there is one, the way out of that. */
+export function Empty({
+  title,
+  body,
+  action,
+}: {
+  title: string
+  body: string
+  /** the single next step, so an empty screen is never a dead end */
+  action?: ReactNode
+}) {
   return (
     <div className="rounded-[var(--cms-radius-lg)] border border-dashed border-[var(--cms-line-strong)] px-6 py-10 text-center">
       <p className="text-[15px] font-medium text-[var(--cms-ink)]">{title}</p>
       <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-[var(--cms-muted)]">
         {body}
       </p>
+      {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
   )
 }

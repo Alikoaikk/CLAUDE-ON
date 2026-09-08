@@ -18,7 +18,6 @@ import type { PendingChange, SharedEnvelope, SharedValue } from '@cms/types'
 import { Button, Chip, GroupLabel, Notice, Panel, Toggle } from '@cms/ui/chrome'
 import { useSession } from '@cms/ui/session'
 import SectionForm from '@cms/ui/SectionForm'
-import LivePreview from '@cms/ui/LivePreview'
 import PreviewDialog from '@cms/ui/PreviewDialog'
 
 type Content = Record<string, unknown>
@@ -29,7 +28,6 @@ export default function SharedBlockEditor({
   lead,
   notAppearing,
   preview,
-  previewHeight = 380,
   load: loadBlock,
   save: saveBlock,
   setVisible: saveVisible,
@@ -39,8 +37,8 @@ export default function SharedBlockEditor({
   lead: React.ReactNode
   /** the sentence shown when the block is on but fails validation */
   notAppearing: string
+  /** does this block have a preview worth opening? (the nav has none) */
   preview?: boolean
-  previewHeight?: number
   load: () => Promise<SharedEnvelope>
   save: (content: unknown) => Promise<{ mode: SaveMode }>
   setVisible: (visible: boolean) => Promise<{ mode: SaveMode }>
@@ -195,18 +193,9 @@ export default function SharedBlockEditor({
         </div>
       )}
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
-          {preview && (
-            <>
-              <div className="mb-1.5">
-                <GroupLabel>How it looks</GroupLabel>
-              </div>
-              <LivePreview type={type} content={content} height={previewHeight} follow />
-              <div className="mt-5" />
-            </>
-          )}
-
+          {/* One preview, in the save bar — see SectionEditor's note. */}
           <div className="mb-1.5">
             <GroupLabel>What it says</GroupLabel>
           </div>
@@ -218,7 +207,7 @@ export default function SharedBlockEditor({
         </div>
 
         {hasSettings && (
-          <div className="lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100vh-8.5rem)] lg:self-start lg:overflow-y-auto">
+          <div className="cms-scroll lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100vh-8.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain">
             <Panel className="space-y-4 p-3.5">
               <GroupLabel>Settings</GroupLabel>
               <fieldset disabled={readOnly} className="disabled:opacity-70">
@@ -230,7 +219,7 @@ export default function SharedBlockEditor({
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--cms-line)] bg-[var(--cms-panel)] px-4 py-2.5 lg:pl-60">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2.5">
+        <div className="mx-auto flex max-w-[102rem] flex-wrap items-center gap-2.5 px-1 sm:px-5">
           {canEdit && !readOnly && (
             <Button variant="primary" disabled={busy || !dirty} onClick={save}>
               {busy ? 'Saving…' : 'Save changes'}
