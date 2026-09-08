@@ -1,9 +1,10 @@
 {
   "slug": "claude-design",
   "title": "Claude Design",
-  "description": "Claude Design is an AI-powered visual creation tool where you describe what you want in plain language, and it builds it for you — no design skills or coding required.",
+  "description": "A guide to Claude Design: the canvas beside the chat where you describe what you want built, edit what Claude draws, and export it or hand it to Claude Code.",
   "published": true,
   "icon": "🎨",
+  "progressId": "claude-design",
   "inNav": true,
   "navLabel": "Claude Design",
   "navOrder": 20,
@@ -16,10 +17,10 @@
       "content": {
         "title": "Claude",
         "accent": " Design",
-        "heading": "Learning Notes",
-        "intro": "",
+        "heading": "Describe it, then edit what it drew",
+        "intro": "Claude Design gives a conversation a canvas. You describe what you want built — a screen, a deck, a one-pager — and Claude draws it there, writing the code behind it as it goes. Then you change it: by talking to it, by commenting on a single element, or by dragging things around yourself. No design tool to learn, and no code to write unless you want to.",
         "showOrb": false,
-        "scrollCue": ""
+        "scrollCue": "scroll"
       }
     },
     {
@@ -28,8 +29,8 @@
       "sort_order": 20,
       "visible": true,
       "content": {
-        "heading": "What is Claude Design?",
-        "body": "Claude Design is an AI-powered visual creation tool where you describe what you want in plain language, and it builds it for you — no design skills or coding required.",
+        "heading": "What Claude Design is",
+        "body": "The layout tells you most of what you need to know: a chat interface on the left, a canvas on the right. You talk on one side and watch the result appear on the other.\n\nYou open it at [claude.ai/design](https://claude.ai/design) or from the sidebar in Claude Desktop. It is in beta on Pro, Max, Team and Enterprise plans, included with the subscription you already have — Enterprise administrators have to opt in first. What you do there counts toward the same usage limits as the rest of Claude; there is no separate allowance to keep track of.",
         "align": "center"
       }
     },
@@ -39,11 +40,11 @@
       "sort_order": 30,
       "visible": true,
       "content": {
-        "chapter": "📁",
-        "kicker": "",
-        "title": "Starting a New Project",
-        "lead": "When you create a new project, you choose from 3 starting points:",
-        "anchorId": "starting-a-new-project"
+        "chapter": "01",
+        "kicker": "🎨 what it makes",
+        "title": "What you can build with it",
+        "lead": "It is not only a UI tool. The same canvas produces anything that is mostly layout and words, which turns out to be a large share of the visual work most teams need.",
+        "anchorId": "what-you-can-make"
       }
     },
     {
@@ -52,27 +53,45 @@
       "sort_order": 40,
       "visible": true,
       "content": {
-        "heading": "",
+        "heading": "Six kinds of output",
         "lead": "",
         "columns": 3,
-        "hover": "none",
+        "hover": "lift",
         "cards": [
           {
             "icon": "🖥️",
-            "title": "Prototype",
-            "body": "for building UI screens, apps, websites, mockups",
+            "title": "Interactive prototypes",
+            "body": "Working screens you can click through and share, rather than flat pictures of an interface.",
+            "href": ""
+          },
+          {
+            "icon": "🔲",
+            "title": "Wireframes and mockups",
+            "body": "Rough, structure-first layouts for the stage where you are still deciding what goes where.",
+            "href": ""
+          },
+          {
+            "icon": "🧭",
+            "title": "Design explorations",
+            "body": "Several takes on the same idea, generated quickly enough that you can throw most of them away.",
             "href": ""
           },
           {
             "icon": "📽️",
-            "title": "Slide Deck",
-            "body": "for presentations",
+            "title": "Pitch decks",
+            "body": "On-brand presentations built through conversation and exported as PPTX, PDF or HTML.",
+            "href": ""
+          },
+          {
+            "icon": "📣",
+            "title": "Marketing collateral",
+            "body": "The one-off visual pieces that normally wait in a queue for a designer who has better things to do.",
             "href": ""
           },
           {
             "icon": "📄",
-            "title": "Other",
-            "body": "for one-pagers, marketing material, anything else",
+            "title": "Documents",
+            "body": "Résumés, one-pagers and anything else where the layout carries as much weight as the words.",
             "href": ""
           }
         ]
@@ -84,11 +103,11 @@
       "sort_order": 50,
       "visible": true,
       "content": {
-        "chapter": "🖥️",
-        "kicker": "",
-        "title": "Prototype",
-        "lead": "When you choose Prototype, you first pick your fidelity level:",
-        "anchorId": "prototype"
+        "chapter": "02",
+        "kicker": "📁 getting going",
+        "title": "Starting a project",
+        "lead": "The workflow is the same every time: create a project, attach or import a design system, add whatever context you have, describe what you want, review what appears on the canvas, refine it, then export or share. The part that decides how good the first draft is happens before you describe anything — it is how much you give Claude to work from.",
+        "anchorId": "starting-a-project"
       }
     },
     {
@@ -97,21 +116,33 @@
       "sort_order": 60,
       "visible": true,
       "content": {
-        "heading": "",
-        "lead": "",
+        "heading": "Give Claude something to work from",
+        "lead": "Any of these can be the starting point, and they combine.",
         "columns": 2,
         "hover": "lift",
         "cards": [
           {
-            "icon": "🔲",
-            "title": "Wireframe",
-            "body": "rough layout, structure-focused, no styling",
+            "icon": "📝",
+            "title": "A written brief",
+            "body": "Say what you are building, who it is for, what has to be on the screen, and what matters most — the same four things a designer would ask you.",
             "href": ""
           },
           {
-            "icon": "✨",
-            "title": "High Fidelity",
-            "body": "polished, branded, production-ready visuals",
+            "icon": "🖼️",
+            "title": "Screenshots and references",
+            "body": "Upload a screenshot of something you want to recreate or match, which saves several rounds of describing it in words.",
+            "href": ""
+          },
+          {
+            "icon": "💻",
+            "title": "A codebase or design file",
+            "body": "Import from GitHub, a design file, or your local codebase so Claude builds with the components your product already has.",
+            "href": ""
+          },
+          {
+            "icon": "✏️",
+            "title": "Notes on the canvas",
+            "body": "Add context and requirements directly beside the work, so the constraints stay visible while Claude iterates on it.",
             "href": ""
           }
         ]
@@ -123,10 +154,10 @@
       "sort_order": 70,
       "visible": true,
       "content": {
-        "chapter": "⚙️",
-        "kicker": "",
-        "title": "Design System (applies to both Wireframe & High Fidelity)",
-        "lead": "Before starting, you can set up a Design System — this tells Claude the visual identity of the project so outputs stay consistent with your brand.",
+        "chapter": "03",
+        "kicker": "⚙️ your brand",
+        "title": "Set up a design system first",
+        "lead": "A design system tells Claude what your work is supposed to look like. It extracts reusable components, colors, typography and layout patterns from whatever you provide, then builds every project on top of them. On Team and Enterprise, once it is set up every member’s new project inherits it automatically.",
         "anchorId": "design-system"
       }
     },
@@ -136,27 +167,27 @@
       "sort_order": 80,
       "visible": true,
       "content": {
-        "heading": "",
-        "lead": "You can provide it in 3 ways:",
+        "heading": "Where a design system can come from",
+        "lead": "You almost certainly already have one of these, even if nobody has ever called it a design system.",
         "columns": 3,
         "hover": "lift",
         "cards": [
           {
             "icon": "🔗",
-            "title": "GitHub link",
-            "body": "link a code repo that contains your design system",
+            "title": "A code repository",
+            "body": "If your design system lives in code — a React component library, say — link or upload the repository and Claude reads the components and styles.",
             "href": ""
           },
           {
-            "icon": "💻",
-            "title": "Computer files",
-            "body": "upload .fig files (Figma), fonts, logos, and other assets",
+            "icon": "🎯",
+            "title": "Design files and assets",
+            "body": "Upload design files, screenshots and prototypes, or individual pieces: logos, color palette files, typography specimens.",
             "href": ""
           },
           {
-            "icon": "🏷️",
-            "title": "Company name",
-            "body": "just type the company name and Claude will infer a basic style",
+            "icon": "📊",
+            "title": "A deck or document",
+            "body": "Even a well-made PowerPoint or PDF that reflects your brand works — Claude pulls the colors, layout patterns and type choices out of it.",
             "href": ""
           }
         ]
@@ -168,8 +199,8 @@
       "sort_order": 90,
       "visible": true,
       "content": {
-        "quote": "Think of the Design System like giving Claude your brand's rulebook before it starts drawing — so it doesn't invent colors and fonts that don't belong to you.",
-        "attribution": "Analogy",
+        "quote": "A design system is your brand’s rulebook, handed over before Claude starts drawing — so it does not invent colors and fonts that were never yours.",
+        "attribution": "The short version",
         "role": "",
         "portrait": {
           "src": "",
@@ -183,10 +214,10 @@
       "sort_order": 100,
       "visible": true,
       "content": {
-        "chapter": "🔲",
-        "kicker": "",
-        "title": "Wireframe Mode",
-        "lead": "",
+        "chapter": "04",
+        "kicker": "🔲 fidelity",
+        "title": "Wireframe first, polish later",
+        "lead": "Claude will happily produce a finished-looking screen on the first try. That is usually the wrong thing to ask for, because a polished draft is expensive to abandon and you are still deciding what the thing is.",
         "anchorId": "wireframe-mode"
       }
     },
@@ -196,8 +227,8 @@
       "sort_order": 110,
       "visible": true,
       "content": {
-        "heading": "What it is",
-        "body": "A rough, structure-first sketch of your design. No real colors or styling — just layout and placement. Used for exploring ideas quickly before committing to a look.",
+        "heading": "Why start rough",
+        "body": "A wireframe is a structure-first sketch: layout and placement, no real styling. Asking for one is faster, and it keeps Claude focused on the higher-level structure of the design instead of the visuals — which makes it the cheapest way to try a lot of different ideas.\n\nThat is the recommendation from the designer who built Claude Design: iterate heavily while it is still rough, and only move to high fidelity once the shape is settled. Otherwise you spend your afternoon perfecting the color of a button on a screen you are about to delete.",
         "align": "left"
       }
     },
@@ -207,8 +238,8 @@
       "sort_order": 120,
       "visible": true,
       "content": {
-        "quote": "Like drawing a floor plan before deciding on furniture or paint.",
-        "attribution": "Analogy",
+        "quote": "Draw the floor plan before you argue about the furniture.",
+        "attribution": "The short version",
         "role": "",
         "portrait": {
           "src": "",
@@ -222,59 +253,37 @@
       "sort_order": 130,
       "visible": true,
       "content": {
-        "heading": "How to give Claude your idea",
-        "lead": "You have 4 ways to communicate what you want:",
-        "columns": 4,
+        "heading": "Two ways to ask",
+        "lead": "Say which one you want in the prompt. The difference is what Claude spends its effort on.",
+        "columns": 2,
         "hover": "lift",
         "cards": [
           {
-            "icon": "📝",
-            "title": "Written prompt",
-            "body": "describe the screen or layout in text",
+            "icon": "🔲",
+            "title": "Ask for a wireframe",
+            "body": "You get rough layout and structure with no styling, which is what you want while you are still exploring what the screen should contain.",
             "href": ""
           },
           {
-            "icon": "🖼️",
-            "title": "Screenshots",
-            "body": "upload a screenshot of something you like or want to recreate",
-            "href": ""
-          },
-          {
-            "icon": "📌",
-            "title": "Notes",
-            "body": "add context, requirements, or references",
-            "href": ""
-          },
-          {
-            "icon": "✏️",
-            "title": "Drawing",
-            "body": "sketch directly on the canvas with a description of what you meant",
+            "icon": "✨",
+            "title": "Ask for high fidelity",
+            "body": "You get polished, branded visuals — and with a codebase connected, Claude can build them from your existing components so the result is closer to production.",
             "href": ""
           }
         ]
       }
     },
     {
-      "id": "feature_list-140",
-      "type": "feature_list",
+      "id": "section_intro-140",
+      "type": "section_intro",
       "sort_order": 140,
       "visible": true,
       "content": {
-        "heading": "What Claude produces",
-        "lead": "",
-        "columns": 2,
-        "items": [
-          {
-            "icon": "",
-            "title": "Writes the actual code files behind the scenes",
-            "body": ""
-          },
-          {
-            "icon": "",
-            "title": "Shows you a live visual preview of the result on the canvas",
-            "body": ""
-          }
-        ]
+        "chapter": "05",
+        "kicker": "✏️ finishing",
+        "title": "Editing, sharing, and exporting",
+        "lead": "Once something is on the canvas you are no longer stuck with prompting. Claude Design gives you the fine-grained controls a design tool would, and the chat is only one of four ways to change what is there.",
+        "anchorId": "finishing"
       }
     },
     {
@@ -283,33 +292,33 @@
       "sort_order": 150,
       "visible": true,
       "content": {
-        "heading": "Editing the result",
-        "lead": "After Claude generates the design, you can refine it in multiple ways:",
-        "columns": 4,
+        "heading": "Four ways to change what Claude drew",
+        "lead": "Use the chat for structure and the canvas for everything small.",
+        "columns": 2,
         "hover": "lift",
         "cards": [
           {
             "icon": "💬",
-            "title": "Prompt",
-            "body": "type a follow-up instruction (\"make the header bigger\")",
+            "title": "Chat",
+            "body": "Best for broad structural changes — a different layout, a new section, a rethink of the whole flow.",
             "href": ""
           },
           {
-            "icon": "✏️",
-            "title": "Drawing",
-            "body": "draw on the canvas to show what to change",
+            "icon": "📌",
+            "title": "Inline comments",
+            "body": "Click a specific part of the canvas and ask for a targeted change there, such as more padding on one button.",
+            "href": ""
+          },
+          {
+            "icon": "🖐️",
+            "title": "Direct editing",
+            "body": "Edit text in place, and drag, resize and align elements yourself when describing the change would take longer than making it.",
             "href": ""
           },
           {
             "icon": "🎛️",
-            "title": "Tweaks",
-            "body": "per-item settings Claude generates automatically for quick adjustments",
-            "href": ""
-          },
-          {
-            "icon": "🗂️",
-            "title": "Sidebar",
-            "body": "detailed editing panel per element: background color, font type & size, other element-specific properties",
+            "title": "Adjustment sliders",
+            "body": "Claude generates sliders for the properties of an element, so you can tune spacing and color by feel rather than by prompt.",
             "href": ""
           }
         ]
@@ -320,41 +329,42 @@
       "type": "card_grid",
       "sort_order": 160,
       "visible": true,
+      "background": "tint",
       "content": {
-        "heading": "Exporting your work",
-        "lead": "When you're done, you can export as:",
-        "columns": 4,
+        "heading": "Where your work can go next",
+        "lead": "Claude has been writing real code the whole time, which is why the exit routes are this wide.",
+        "columns": 3,
         "hover": "lift",
         "cards": [
           {
             "icon": "📦",
-            "title": "ZIP file",
-            "body": "all the code files",
-            "href": ""
-          },
-          {
-            "icon": "📊",
-            "title": "PowerPoint (PPTX)",
-            "body": "",
+            "title": "Download the files",
+            "body": "Take the project away as a .zip of the code files behind the canvas.",
             "href": ""
           },
           {
             "icon": "📄",
-            "title": "PDF",
-            "body": "",
+            "title": "Export a document",
+            "body": "Export to PPTX, PDF or HTML when what you need is something to send rather than something to build.",
+            "href": ""
+          },
+          {
+            "icon": "🔗",
+            "title": "Share a link",
+            "body": "Share the project inside your organization with view-only, comment or edit access.",
             "href": ""
           },
           {
             "icon": "🎨",
-            "title": "Canva",
-            "body": "sends directly to Canva",
+            "title": "Send it to another app",
+            "body": "Push it to tools you already use — Adobe, Canva, Figma, Gamma, Miro, Replit, Vercel and Wix among them.",
             "href": ""
           },
           {
-            "icon": "🤖",
-            "title": "Claude Code",
-            "body": "hands off to Claude Code to build the real product",
-            "href": ""
+            "icon": "💻",
+            "title": "Hand off to Claude Code",
+            "body": "Send the design straight to Claude Code and carry on building the real product from it.",
+            "href": "/claude-code"
           }
         ]
       }
@@ -365,24 +375,24 @@
       "sort_order": 170,
       "visible": true,
       "content": {
-        "heading": "Additional Utilities",
+        "heading": "Three things people ask about",
         "lead": "",
-        "columns": 1,
+        "columns": 3,
         "items": [
           {
-            "icon": "",
-            "title": "Inline comments",
-            "body": "you can leave comments directly on elements on the canvas, though currently they can sometimes disappear — the workaround is to also paste the comment in the chat"
+            "icon": "🗣️",
+            "title": "Feedback lives on the canvas",
+            "body": "Reviewers comment directly on the element they mean, so the note and the thing it is about stay together."
           },
           {
-            "icon": "",
-            "title": "Sharing",
-            "body": "you can share your wireframe with a link (view-only or edit access for collaborators)"
+            "icon": "🔐",
+            "title": "Sharing is org-scoped",
+            "body": "A shared link works inside your organization, with view-only, comment or edit access chosen per share."
           },
           {
-            "icon": "",
-            "title": "Iteration tip",
-            "body": "the recommended workflow is to iterate heavily in Wireframe before switching to High Fidelity, so you don't waste time polishing a layout you'll change anyway"
+            "icon": "📉",
+            "title": "It uses your normal allowance",
+            "body": "Claude Design draws on the same usage limits as the rest of Claude, so there is no second budget to manage."
           }
         ]
       }
@@ -394,8 +404,66 @@
       "visible": true,
       "content": {
         "icon": "⚠️",
-        "title": "One important thing",
-        "body": "High Fidelity works best when you already have a Design System set up. Without it, Claude will still generate polished visuals but they won't match any specific brand. So if you're working on a real project, set up the Design System first, wireframe second, then go High Fidelity."
+        "title": "Design system first, high fidelity last",
+        "body": "High fidelity is only as on-brand as what you gave Claude to work from. Without a design system it will still produce polished visuals, they just will not be yours. On a real project the order that saves the most time is: attach the design system, wireframe until the structure is settled, then ask for the polish."
+      }
+    },
+    {
+      "id": "reference_list-190",
+      "type": "reference_list",
+      "sort_order": 190,
+      "visible": true,
+      "content": {
+        "heading": "References",
+        "note": "Checked in September 2026.",
+        "references": [
+          {
+            "label": "Claude Design",
+            "href": "https://claude.com/product/design"
+          },
+          {
+            "label": "Get started with Claude Design",
+            "href": "https://support.claude.com/en/articles/14604416-get-started-with-claude-design"
+          },
+          {
+            "label": "Set up your design system in Claude Design",
+            "href": "https://support.claude.com/en/articles/14604397-set-up-your-design-system-in-claude-design"
+          },
+          {
+            "label": "Claude Design admin guide for Team and Enterprise",
+            "href": "https://support.claude.com/en/articles/14604406-claude-design-admin-guide-for-team-and-enterprise-plans"
+          },
+          {
+            "label": "How the product designer who built Claude Design uses it",
+            "href": "https://claude.com/blog/how-the-product-designer-who-built-claude-design-uses-it-to-explore-ideas-before-building-them"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-200",
+      "type": "callout",
+      "sort_order": 200,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Claude Code",
+        "body": "A design hands off to Claude Code, and that is where it becomes a real product. The course on this site takes it from installation to agents.",
+        "cta": {
+          "label": "Open the Claude Code course",
+          "href": "/claude-code"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-210",
+      "type": "progress_marker",
+      "sort_order": 210,
+      "visible": true,
+      "content": {
+        "label": "Mark this guide once you have read it.",
+        "signedOutLabel": "Sign in to save progress",
+        "progressId": "claude-design"
       }
     }
   ]

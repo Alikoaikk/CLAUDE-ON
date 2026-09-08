@@ -1,8 +1,9 @@
 {
   "slug": "claude-cowork",
   "title": "Claude Cowork",
-  "description": "Claude Cowork — learning notes.",
+  "description": "A guide to Claude Cowork: Claude working through multi-step tasks in folders you choose, what it can and cannot do, how to hand over a job safely, and when to use Claude Code instead.",
   "published": true,
+  "progressId": "claude-cowork",
   "sections": [
     {
       "id": "hero-10",
@@ -10,23 +11,417 @@
       "sort_order": 10,
       "visible": true,
       "content": {
-        "title": "Claude Cowork",
-        "accent": "",
-        "heading": "",
-        "intro": "",
+        "title": "Claude",
+        "accent": " Cowork",
+        "heading": "Hand over the task, not just the question",
+        "intro": "Cowork is what happens when you stop asking Claude for an answer and start giving it a job. You describe an outcome, point it at the folders and tools the work lives in, and come back to finished output — a spreadsheet, a deck, a reorganized folder, a written synthesis — with every step it took laid out for review.",
         "showOrb": false,
         "scrollCue": "scroll"
       }
     },
     {
-      "id": "callout-20",
-      "type": "callout",
+      "id": "section_intro-20",
+      "type": "section_intro",
       "sort_order": 20,
-      "visible": false,
+      "visible": true,
       "content": {
-        "icon": "⚡",
-        "title": "Nothing here yet",
-        "body": "This page was imported empty. Add sections to fill it in."
+        "chapter": "01",
+        "kicker": "the idea",
+        "title": "What Cowork is",
+        "lead": "Anthropic describes it as bringing agentic capabilities to knowledge work beyond coding. In practice: Chat answers you, Cowork works for you. It runs multi-step tasks, keeps going after you close your laptop, and hands back files rather than paragraphs. Chat and Cowork share one home — you choose between them in the message box.",
+        "anchorId": "what-it-is"
+      }
+    },
+    {
+      "id": "feature_list-30",
+      "type": "feature_list",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "heading": "What it does, and what it will not do",
+        "lead": "The first five are the reasons to use it. The last three are the boundaries, and they are worth knowing before you rely on it.",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "📂",
+            "title": "Works in folders you connect",
+            "body": "On the desktop app Claude reads and writes files in the folders you have chosen, with no uploading and no downloading."
+          },
+          {
+            "icon": "📑",
+            "title": "Produces real documents",
+            "body": "It returns finished work — Excel spreadsheets with live formulas, PowerPoint decks, formatted documents — rather than text for you to reformat."
+          },
+          {
+            "icon": "🌐",
+            "title": "Opens a browser when it needs one",
+            "body": "It has a built-in browser for tasks that live on a website, and takes over your screen only when it has to."
+          },
+          {
+            "icon": "⏰",
+            "title": "Runs on a schedule",
+            "body": "A task can be set to repeat on any cadence and run in the cloud, with no device of yours online."
+          },
+          {
+            "icon": "👀",
+            "title": "Shows its work",
+            "body": "It lists each step — the files it opens, the tools it uses, the choices it makes — so you can follow along from anywhere and redirect it."
+          },
+          {
+            "icon": "🚫",
+            "title": "It cannot reach your network",
+            "body": "Sessions run in an isolated, temporary environment on Anthropic’s servers that cannot reach your home or company network and is removed when the session ends."
+          },
+          {
+            "icon": "🗑️",
+            "title": "It will not delete files quietly",
+            "body": "Claude asks for explicit permission before it permanently deletes any file."
+          },
+          {
+            "icon": "🆓",
+            "title": "It does not run on the free plan",
+            "body": "Cowork needs a paid plan. There is no free tier and no trial mode inside Chat."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-40",
+      "type": "section_intro",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "getting set up",
+        "title": "Where it runs, and what you need",
+        "lead": "Cowork sessions run in the cloud, in beta, so they follow your account across surfaces. The desktop app is the one that matters most: it is what gives a cloud session access to files on your computer.",
+        "anchorId": "install"
+      }
+    },
+    {
+      "id": "steps-50",
+      "type": "steps",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "Get to a working setup",
+        "lead": "Four steps, and the fourth is the one that changes what Cowork can do for you.",
+        "steps": [
+          {
+            "title": "Check your plan and surface",
+            "body": "Cowork is on paid plans only. The desktop app for macOS and Windows covers all paid plans; web and mobile are Pro, Max and Team, with Enterprise where it has been enabled; the Chrome side panel is Max and Team, with Pro rolling out."
+          },
+          {
+            "title": "Install Claude Desktop",
+            "body": "Download the desktop app from claude.com and sign in. Without it, Cowork still runs — it simply has no way to reach files on your machine."
+          },
+          {
+            "title": "Switch from Chat to Cowork",
+            "body": "In the message box, select Cowork instead of Chat. You are in the same app, with the same history and the same account."
+          },
+          {
+            "title": "Connect a folder",
+            "body": "Point Claude at the folder the work lives in. A cloud session reaches those files only while the desktop app is open, only for folders you connected, and only with the permissions you already set."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-60",
+      "type": "section_intro",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "handing over work",
+        "title": "Giving Cowork a task",
+        "lead": "The instruction that works is a brief, not a command list. Tell Claude what you need, not how to do it — and be specific about what finished looks like, because it will produce a file and you want it to be the right file.",
+        "anchorId": "first-task"
+      }
+    },
+    {
+      "id": "steps-70",
+      "type": "steps",
+      "sort_order": 70,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "Five steps to a task you can trust",
+        "lead": "",
+        "steps": [
+          {
+            "title": "Describe the outcome",
+            "body": "“Reconcile these two spreadsheets and give me the rows that disagree” is a task. “Open the first file, then sort column C…” is you doing the work through a proxy."
+          },
+          {
+            "title": "Say where the material is",
+            "body": "Name the folder and the files. If the work spans a website too, say which one — Cowork can open a browser, but only if it knows to."
+          },
+          {
+            "title": "Say what done looks like",
+            "body": "A spreadsheet with one row per exception? A two-page brief? A folder renamed by date? Name the artifact and the format up front."
+          },
+          {
+            "title": "Choose how much you want to approve",
+            "body": "There are three permission modes. Manual asks before each action. Auto lets Claude proceed with an automatic safety check. Skip turns that review off. Start on Manual for anything unfamiliar."
+          },
+          {
+            "title": "Leave, then actually review",
+            "body": "Cowork keeps working while you do something else and shows every step when you come back. Read the steps, not only the output — that is where a wrong turn is visible."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-80",
+      "type": "section_intro",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "chapter": "04",
+        "kicker": "your files",
+        "title": "Folder access and safety",
+        "lead": "Cowork can read, write and permanently delete files in a folder you connect. That is the whole point, and it is also the whole risk. Anthropic’s safety guidance for Cowork is short and worth reading in full; here is what it comes down to.",
+        "anchorId": "safety"
+      }
+    },
+    {
+      "id": "feature_list-90",
+      "type": "feature_list",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "heading": "The controls, and the one risk they do not remove",
+        "lead": "",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "🧪",
+            "title": "An isolated session",
+            "body": "The task runs in a temporary environment on Anthropic’s servers that cannot reach your network and is destroyed when the session ends."
+          },
+          {
+            "icon": "🙋",
+            "title": "Manual approval when it matters",
+            "body": "Switch to Manually approve for sensitive files, accounts or sites, and for anything hard to undo, such as sending a message or making a purchase."
+          },
+          {
+            "icon": "🗑️",
+            "title": "Deletion needs permission",
+            "body": "Claude asks for explicit permission before permanently deleting any file, and computer use is checked before it touches an application."
+          },
+          {
+            "icon": "🧨",
+            "title": "Prompt injection is the real risk",
+            "body": "Instructions written for Claude can hide inside content it reads — an email, a web page, a document. Classifiers screen for it and automatic mode blocks what it judges unsafe, but the defence is not perfect."
+          },
+          {
+            "icon": "📅",
+            "title": "Scheduled tasks compound it",
+            "body": "Start with low-risk work before automating anything, and avoid scheduling tasks that touch sensitive files, send messages on your behalf or make purchases."
+          },
+          {
+            "icon": "📋",
+            "title": "You are still responsible",
+            "body": "You remain responsible for everything Claude does on your behalf, including whatever a scheduled task did while you were asleep."
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-100",
+      "type": "callout",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "icon": "⚠️",
+        "title": "Give it a working folder, not your home directory",
+        "body": "Create a dedicated folder for Claude rather than granting broad access. Keep folders holding financial documents, credentials or personal records out of it, and keep backups of anything you would hate to lose. Projects you create from a folder on your computer stay on that computer and are not saved to your Claude account."
+      }
+    },
+    {
+      "id": "section_intro-110",
+      "type": "section_intro",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "chapter": "05",
+        "kicker": "examples",
+        "title": "Workflows worth trying",
+        "lead": "The shape that suits Cowork: a job with several steps, real files at both ends, and a definition of done you can state in a sentence.",
+        "anchorId": "workflows"
+      }
+    },
+    {
+      "id": "card_grid-120",
+      "type": "card_grid",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "heading": "Six tasks people actually hand over",
+        "lead": "",
+        "columns": 3,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "📊",
+            "title": "A weekly report that writes itself",
+            "body": "Schedule the same reporting task each week and read the finished document instead of assembling it by hand every Monday.",
+            "href": ""
+          },
+          {
+            "icon": "🧾",
+            "title": "Reconcile two spreadsheets",
+            "body": "Hand Claude both files and let it find the rows that do not agree, with the differences laid out in a sheet you can act on.",
+            "href": ""
+          },
+          {
+            "icon": "📜",
+            "title": "Review contracts against a playbook",
+            "body": "Point it at a folder of contracts and your standard terms, and get back the clauses that deviate and by how much.",
+            "href": ""
+          },
+          {
+            "icon": "🗣️",
+            "title": "Turn deal notes into something useful",
+            "body": "Read a folder of call notes and produce the summary, the recurring themes and the follow-ups they imply.",
+            "href": ""
+          },
+          {
+            "icon": "🗂️",
+            "title": "Sort out a messy folder",
+            "body": "Rename, group and file a pile of documents into a structure you can navigate a month from now.",
+            "href": ""
+          },
+          {
+            "icon": "🔬",
+            "title": "Synthesize research",
+            "body": "Read the sources you have collected and come back with a written synthesis rather than another list of links.",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-130",
+      "type": "section_intro",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "chapter": "06",
+        "kicker": "choosing",
+        "title": "Cowork or Claude Code?",
+        "lead": "Both are Claude working rather than answering. The difference is the material: Claude Code lives in a repository and a terminal, Cowork lives in documents and folders. Pick by what the output is.",
+        "anchorId": "vs-claude-code"
+      }
+    },
+    {
+      "id": "use_case_table-140",
+      "type": "use_case_table",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "heading": "Which one for which job",
+        "columns": {
+          "want": "When I want to…",
+          "use": "Use"
+        },
+        "rows": [
+          {
+            "want": "Change code in a repository, run the tests and open a pull request",
+            "use": "Claude Code"
+          },
+          {
+            "want": "Turn a folder of documents into a report someone can read",
+            "use": "Cowork"
+          },
+          {
+            "want": "Work with git, hooks, subagents and a CLAUDE.md",
+            "use": "Claude Code"
+          },
+          {
+            "want": "Give a colleague who does not use a terminal something they can run",
+            "use": "Cowork"
+          },
+          {
+            "want": "Repeat a job every Monday whether or not my laptop is on",
+            "use": "Cowork — scheduled tasks run in the cloud"
+          },
+          {
+            "want": "Produce a spreadsheet or a deck as the actual deliverable",
+            "use": "Cowork"
+          },
+          {
+            "want": "Debug a failing build and fix the code that broke it",
+            "use": "Claude Code"
+          },
+          {
+            "want": "Have Claude drive a browser",
+            "use": "Either — both use the same Claude in Chrome extension"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reference_list-150",
+      "type": "reference_list",
+      "sort_order": 150,
+      "visible": true,
+      "content": {
+        "heading": "References",
+        "note": "Checked in September 2026. The Anthropic course is the best place to start if you would rather be shown than told.",
+        "references": [
+          {
+            "label": "Introduction to Claude Cowork — Anthropic course",
+            "href": "https://anthropic.skilljar.com/introduction-to-claude-cowork"
+          },
+          {
+            "label": "Claude Cowork",
+            "href": "https://claude.com/cowork"
+          },
+          {
+            "label": "Get started with Claude Cowork",
+            "href": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork"
+          },
+          {
+            "label": "Use Claude Cowork safely",
+            "href": "https://support.claude.com/en/articles/13364135-use-claude-cowork-safely"
+          },
+          {
+            "label": "Use Claude Cowork on web, desktop, and mobile",
+            "href": "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile"
+          },
+          {
+            "label": "Organize your tasks with projects in Claude Cowork",
+            "href": "https://support.claude.com/en/articles/14116274-organize-your-tasks-with-projects-in-claude-cowork"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-160",
+      "type": "callout",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Claude Code",
+        "body": "Cowork is Claude working in documents. Claude Code is the same idea pointed at a codebase, with far more control over how it behaves — and it has a full course on this site.",
+        "cta": {
+          "label": "Open the Claude Code course",
+          "href": "/claude-code"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-170",
+      "type": "progress_marker",
+      "sort_order": 170,
+      "visible": true,
+      "content": {
+        "label": "Mark this guide once you have read it.",
+        "signedOutLabel": "Sign in to save progress",
+        "progressId": "claude-cowork"
       }
     }
   ]
