@@ -7,26 +7,391 @@
   "layout": "lesson",
   "icon": "🗄️",
   "progressId": "config-permissions",
+  "showToc": true,
   "navOrder": 100,
   "sections": [
     {
-      "id": "text_block-10",
-      "type": "text_block",
+      "id": "section_intro-10",
+      "type": "section_intro",
       "sort_order": 10,
       "visible": true,
       "content": {
-        "heading": "Config & Permissions",
-        "body": "This lesson is being written. The rest of the path is ready — carry on and come back to it.",
+        "chapter": "01",
+        "kicker": "where settings live",
+        "title": "Four files decide how Claude Code behaves.",
+        "lead": "Installing Claude Code creates none of them. You make the ones you need, and a key set in a higher file quietly wins over the same key in a lower one.",
+        "anchorId": "settings-files"
+      }
+    },
+    {
+      "id": "feature_list-20",
+      "type": "feature_list",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "Four files, and who each one reaches",
+        "lead": "All of them are strict JSON — a `//` comment or a trailing comma is a syntax error Claude Code will report at the next start.",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "🏠",
+            "title": "~/.claude/settings.json",
+            "body": "You, in every project on this machine. Personal preferences: theme, editor mode, default model, your own permission rules. `/config` writes most of what it saves here."
+          },
+          {
+            "icon": "👥",
+            "title": ".claude/settings.json",
+            "body": "Everyone working in the folder that contains it. Commit it and your team gets the same permissions, hooks, environment variables and plugins. Cloud sessions read it too."
+          },
+          {
+            "icon": "🔒",
+            "title": ".claude/settings.local.json",
+            "body": "You, in this one project. Personal overrides that do not belong in a commit. Claude Code writes this file itself when you answer a permission prompt with \"Yes, and don't ask again\", and adds it to your global git excludes the first time it does."
+          },
+          {
+            "icon": "🏢",
+            "title": "managed-settings.json",
+            "body": "Everyone your organization deploys it to, via a file, an MDM policy or the claude.ai console. Nothing you set overrides it, apart from a few security-sensitive exceptions where the stricter value wins."
+          }
+        ]
+      }
+    },
+    {
+      "id": "text_block-30",
+      "type": "text_block",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "heading": "Which value wins",
+        "body": "Highest precedence first: **managed settings**, then **command-line flags** for this session (`claude --settings`), then **project local**, then **shared project**, then **user**. A key set at a higher level overrides the same key everywhere below it.\n\nOne important exception: **list keys merge instead of overriding.** If your user file allows `Bash(git diff *)` and the project file allows `Bash(npm run *)`, you get both. That is what lets a team file add rules without deleting yours.\n\nEnvironment variables are not a level in that stack. Whether a variable or a settings key wins is decided per pair — `ANTHROPIC_MODEL` beats the `model` key from any file, while `ANTHROPIC_DEFAULT_MODEL` applies only when no file sets `model`.\n\nClaude Code watches these files and reloads them mid-session, so most edits — including `permissions` and `hooks` — apply without a restart. A few keys are read once at startup; for those, use the command instead: `/model` for the model, `/effort` for the effort level.\n\nTo see what actually loaded, run `/status`: the **Setting sources** line lists every settings file the session read.",
         "align": "left"
       }
     },
     {
-      "id": "progress_marker-20",
-      "type": "progress_marker",
-      "sort_order": 20,
+      "id": "code_sample-40",
+      "type": "code_sample",
+      "sort_order": 40,
       "visible": true,
       "content": {
-        "label": "Mark this lesson once you have finished it.",
+        "heading": "A settings file worth copying",
+        "lead": "A team's shared file: run the project's npm scripts without asking, always confirm a push, never read the secrets. Delete what you do not want — every key falls back to its default.",
+        "filename": ".claude/settings.json",
+        "lang": "json",
+        "code": "{\n  \"model\": \"claude-opus-5\",\n  \"effortLevel\": \"xhigh\",\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(npm run *)\",\n      \"Bash(git diff *)\",\n      \"Bash(git log *)\"\n    ],\n    \"ask\": [\n      \"Bash(git push *)\"\n    ],\n    \"deny\": [\n      \"Read(./.env)\",\n      \"Read(./.env.*)\",\n      \"Read(./secrets/**)\",\n      \"Bash(rm -rf *)\"\n    ]\n  },\n  \"env\": {\n    \"BASH_DEFAULT_TIMEOUT_MS\": \"300000\"\n  },\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"jq -r '.tool_input.file_path' | xargs npx prettier --write\"\n          }\n        ]\n      }\n    ]\n  },\n  \"sandbox\": {\n    \"enabled\": true,\n    \"network\": {\n      \"allowedDomains\": [\"registry.npmjs.org\"]\n    }\n  }\n}"
+      }
+    },
+    {
+      "id": "section_intro-50",
+      "type": "section_intro",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "permissions",
+        "title": "Saying yes once, instead of forty times",
+        "lead": "Permission rules are enforced by Claude Code, not by the model. Nothing you write in CLAUDE.md changes what is allowed — only these rules, a mode, or a hook do.",
+        "anchorId": "permission-rules"
+      }
+    },
+    {
+      "id": "text_block-60",
+      "type": "text_block",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "heading": "Allow, ask, deny",
+        "body": "Three lists, under a `permissions` key in any settings file, or edited interactively with `/permissions` — which also shows you which file each rule came from.\n\n- **allow** — run it without asking.\n- **ask** — always confirm, even when something else would have allowed it.\n- **deny** — never, in any mode, including `bypassPermissions`.\n\nRules are evaluated **deny, then ask, then allow**, and the first match decides. Specificity does not enter into it: a broad `Bash(aws *)` deny blocks a call that also matches a narrow `Bash(aws s3 ls)` allow, so you cannot carve exceptions out of a deny rule.\n\nOne more distinction worth knowing. A **bare tool name** in the deny list, like `\"WebSearch\"`, removes the tool from Claude's context entirely — Claude never sees that it exists. A **scoped rule**, like `Bash(rm *)`, leaves the tool available and blocks only the matching calls.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "text_block-70",
+      "type": "text_block",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "heading": "Writing a Tool(pattern) rule",
+        "body": "The shape is `Tool` on its own to match every use, or `Tool(specifier)` to be precise. `Bash(npm run build)` matches that exact command. `Read(./.env)` matches reading that file. `WebFetch(domain:example.com)` matches fetches to one host.\n\nA `*` stands in for any text, including spaces. The rule that matters most in practice:\n\n**Put the `*` after the subcommand.** Everything before the first `*` is matched literally, so that is what limits the rule. `Bash(git log *)` allows only `git log`. `Bash(git *)` allows *every* git command — including `git push` and `git -c core.fsmonitor=<script> diff`, which runs a program you did not name. Claude Code warns at startup about an allow rule with a wildcard before the subcommand.\n\nTwo smaller rules that explain most surprises:\n\n- A trailing `* ` with a space before it also matches the bare command: `Bash(ls *)` matches `ls`. Without the space, `Bash(ls*)` also matches `lsof`.\n- `Bash(ls:*)` is an equivalent way to write a trailing wildcard. The permission dialog writes the space form when you choose \"Yes, and don't ask again\".",
+        "align": "left"
+      }
+    },
+    {
+      "id": "callout-80",
+      "type": "callout",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "icon": "🎚️",
+        "title": "Modes set the baseline; rules layer on top",
+        "body": "A permission mode decides what runs without a prompt at all: `default` (labeled Manual) asks before almost everything, `acceptEdits` takes file edits on trust, `plan` reads but does not write, `auto` lets a second model review actions instead of you, `dontAsk` denies anything not pre-approved, and `bypassPermissions` skips the prompts entirely and belongs only in a container you can throw away. Shift+Tab cycles them; `defaultMode` in settings picks the one a session starts in. Rules still apply on top — deny blocks in every mode, and allow rules do nothing in `bypassPermissions`.",
+        "cta": {
+          "label": "The Modes lesson",
+          "href": "/claude-code/modes"
+        }
+      }
+    },
+    {
+      "id": "text_block-90",
+      "type": "text_block",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "heading": "The sandboxed Bash tool",
+        "body": "There is a third option between approving every command and approving none: run them inside a sandbox and let the operating system hold the boundary.\n\nWith `sandbox.enabled` on, Bash commands and their child processes can write only to the working directory, the session temp directory and any directories you added — and the first time a command wants a new network domain, you are asked about the *domain*, not the command. That is a far smaller number of decisions, and each one is about something you can actually reason about.\n\nRun `/sandbox` to see the panel: a Mode tab (auto-allow, or keep the normal prompts), an Overrides tab for whether commands that fail under the sandbox may retry unsandboxed, and a Config tab showing what resolved. It is built in on macOS, Linux and WSL2; native Windows is not supported. Commands that cannot run sandboxed fall back to the ordinary permission prompt, titled \"Bash command (unsandboxed)\" so you can tell them apart.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "section_intro-100",
+      "type": "section_intro",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "automation",
+        "title": "Making things happen every time",
+        "lead": "Asking Claude to always run the formatter is a hope. A hook is a guarantee: Claude Code runs it, so it happens whether or not the model remembered.",
+        "anchorId": "hooks-and-skills"
+      }
+    },
+    {
+      "id": "text_block-110",
+      "type": "text_block",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "heading": "Hooks",
+        "body": "A hook is a shell command Claude Code runs at a fixed point in its lifecycle. You declare it under a `hooks` key in any settings file, keyed by event name. Each entry has a `matcher` — for tool events, the tool name, as a regular expression — and a list of commands to run.\n\nThe hook receives a JSON payload on standard input, which is why the example below pipes it through `jq` to pull out the path of the file that was just written. What the hook does with its exit code matters too: a `PreToolUse` hook can block the tool call it was called for.\n\nUse them for the deterministic things: format after every edit, refuse a command your team has banned, send a desktop notification when Claude is waiting on you, run a check before a commit.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-120",
+      "type": "code_sample",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "The smallest useful hook: run Prettier on every file Claude edits or writes.",
+        "filename": ".claude/settings.json",
+        "lang": "json",
+        "code": "{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"jq -r '.tool_input.file_path' | xargs npx prettier --write\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+      }
+    },
+    {
+      "id": "feature_list-130",
+      "type": "feature_list",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "heading": "The events you will reach for first",
+        "lead": "There are more than thirty. These six cover most of what people actually automate.",
+        "columns": 3,
+        "items": [
+          {
+            "icon": "🛑",
+            "title": "PreToolUse",
+            "body": "Before a tool call runs. It can block the call — this is where a \"never run this\" rule that needs real logic lives."
+          },
+          {
+            "icon": "✅",
+            "title": "PostToolUse",
+            "body": "After a tool call succeeds. Formatting, linting and regenerating derived files belong here."
+          },
+          {
+            "icon": "📝",
+            "title": "UserPromptSubmit",
+            "body": "When you submit a prompt, before Claude sees it. Good for injecting context or rejecting a request."
+          },
+          {
+            "icon": "🔔",
+            "title": "Notification",
+            "body": "When Claude Code sends a notification — the hook to wire up if you want a desktop alert when Claude needs you."
+          },
+          {
+            "icon": "🏁",
+            "title": "Stop",
+            "body": "When Claude finishes responding. Run the test suite, or announce that the turn is done."
+          },
+          {
+            "icon": "🚪",
+            "title": "SessionStart",
+            "body": "When a session begins or resumes. Its matcher tells you which: `startup`, `resume`, `clear`, `compact` or `fork`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "text_block-140",
+      "type": "text_block",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "heading": "Skills and custom slash commands",
+        "body": "A hook is deterministic; a **skill** is the opposite — instructions Claude follows when they are relevant. Create a directory and one file:\n\n`.claude/skills/<name>/SKILL.md` in a project, or `~/.claude/skills/<name>/SKILL.md` for every project.\n\nThe directory name becomes the command you type, so that file gives you `/<name>`. The frontmatter's `description` is what Claude reads to decide whether to load the skill on its own; the body is what it follows once it does. The body loads **only when the skill is used**, which is what makes a skill the right home for a long procedure that would bloat CLAUDE.md.\n\nCustom slash commands have been merged into skills. A single file at `.claude/commands/deploy.md` and a skill at `.claude/skills/deploy/SKILL.md` both produce `/deploy` and behave the same way; the skill form adds a directory for supporting files and the option of automatic invocation.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-150",
+      "type": "code_sample",
+      "sort_order": 150,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "A skill that summarizes your uncommitted changes. The line that starts with `!` runs as a shell command before Claude reads the file, so the instructions arrive with the real diff already inlined.",
+        "filename": ".claude/skills/summarize-changes/SKILL.md",
+        "lang": "markdown",
+        "code": "---\ndescription: Summarizes uncommitted changes and flags anything risky. Use when the user asks what changed, wants a commit message, or asks to review their diff.\n---\n\n## Current changes\n\n!git diff HEAD\n\n## Instructions\n\nSummarize the changes above in two or three bullet points, then list any\nrisks you notice: missing error handling, hardcoded values, tests that\nneed updating. If the diff is empty, say there are no uncommitted changes."
+      }
+    },
+    {
+      "id": "section_intro-160",
+      "type": "section_intro",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "chapter": "04",
+        "kicker": "the map",
+        "title": "What is in a .claude directory",
+        "lead": "Everything on this page lives in one of two folders: `.claude/` in your project, and `~/.claude/` in your home directory. Same shape, different reach.",
+        "anchorId": "the-claude-directory"
+      }
+    },
+    {
+      "id": "feature_list-170",
+      "type": "feature_list",
+      "sort_order": 170,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "📄",
+            "title": "CLAUDE.md",
+            "body": "Project instructions, loaded into context every session. Lives at the project root, or at `.claude/CLAUDE.md` if you prefer a clean root. Commit it. Aim under 200 lines."
+          },
+          {
+            "icon": "📐",
+            "title": "rules/*.md",
+            "body": "Topic-scoped instructions, optionally gated to a path, so they load only when they are relevant instead of every session."
+          },
+          {
+            "icon": "⚙️",
+            "title": "settings.json · settings.local.json",
+            "body": "Permissions, hooks, environment variables, model defaults. Commit the first, keep the second out of git."
+          },
+          {
+            "icon": "🔌",
+            "title": ".mcp.json",
+            "body": "Team-shared MCP servers, at the project root. Project scope only — there is no user-level version of this file."
+          },
+          {
+            "icon": "📚",
+            "title": "skills/<name>/SKILL.md",
+            "body": "Reusable prompts, invoked with `/name` or loaded automatically. `commands/*.md` is the older single-file form of the same thing."
+          },
+          {
+            "icon": "🤝",
+            "title": "agents/*.md",
+            "body": "Subagent definitions, each with its own prompt, tools and model. `agent-memory/<name>/` holds a subagent's persistent notes."
+          },
+          {
+            "icon": "🌳",
+            "title": "worktrees/ · .worktreeinclude",
+            "body": "Where `--worktree` puts isolated checkouts, and the list of gitignored files to copy into each new one. Add `worktrees/` to `.gitignore`."
+          },
+          {
+            "icon": "🗝️",
+            "title": "~/.claude.json",
+            "body": "Not yours to edit. Claude Code keeps its own state here: your sign-in, personal MCP servers, per-project trust decisions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "text_block-180",
+      "type": "text_block",
+      "sort_order": 180,
+      "visible": true,
+      "content": {
+        "heading": "Two commands and a handful of variables",
+        "body": "`/config` opens the settings interface and lists the short set of personal options — theme, editor mode, verbose output. Set one without opening the panel by passing a pair: `/config theme=dark`, `/config verbose=true`. Run `/config --help` for the keys it accepts.\n\n`/doctor` is the setup checkup. It looks for duplicate installs, `PATH` problems, settings files that will not parse, skills and MCP servers you never use against what they cost in context, slow hooks, and a newer version on your release channel. It reports first and asks before it changes anything. From the terminal, `claude doctor` prints read-only diagnostics without starting a session.\n\nA few environment variables are worth knowing by name. Set them in your shell, or in the `env` block of a settings file:\n\n- `ANTHROPIC_MODEL` — the model for the session; it beats the `model` key in every file.\n- `CLAUDE_CODE_EFFORT_LEVEL` — `low`, `medium`, `high`, `xhigh`, `max`, or `auto`. It takes precedence over `--effort` and `/effort`.\n- `BASH_DEFAULT_TIMEOUT_MS` — how long a command may run before Claude Code gives up. Two minutes by default, which a slow test suite will outlive.\n- `MCP_TIMEOUT` — how long to wait for an MCP server to start. Thirty seconds by default.\n- `CLAUDE_CONFIG_DIR` — move `~/.claude` somewhere else, settings, history, plugins and all.\n- `DISABLE_TELEMETRY` — any non-empty value opts out. Note that `0` and `false` also opt out; unset it to turn telemetry back on.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "reference_list-190",
+      "type": "reference_list",
+      "sort_order": 190,
+      "visible": true,
+      "content": {
+        "heading": "Read the source",
+        "note": "The official documentation behind everything on this page.",
+        "references": [
+          {
+            "label": "Claude Code settings",
+            "href": "https://code.claude.com/docs/en/settings"
+          },
+          {
+            "label": "Settings reference: every key",
+            "href": "https://code.claude.com/docs/en/settings-reference"
+          },
+          {
+            "label": "Example settings files",
+            "href": "https://code.claude.com/docs/en/settings-example"
+          },
+          {
+            "label": "Configure permissions",
+            "href": "https://code.claude.com/docs/en/permissions"
+          },
+          {
+            "label": "Choose a permission mode",
+            "href": "https://code.claude.com/docs/en/permission-modes"
+          },
+          {
+            "label": "Configure the sandboxed Bash tool",
+            "href": "https://code.claude.com/docs/en/sandboxing"
+          },
+          {
+            "label": "Automate actions with hooks",
+            "href": "https://code.claude.com/docs/en/hooks-guide"
+          },
+          {
+            "label": "Explore the .claude directory",
+            "href": "https://code.claude.com/docs/en/claude-directory"
+          },
+          {
+            "label": "Environment variables",
+            "href": "https://code.claude.com/docs/en/env-vars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-200",
+      "type": "callout",
+      "sort_order": 200,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Tips & Notes",
+        "body": "That is the whole setup. The last lesson is the part nobody writes down: the habits that make it work and the mistakes that waste your afternoon.",
+        "cta": {
+          "label": "Tips & Notes",
+          "href": "/claude-code/tips-notes"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-210",
+      "type": "progress_marker",
+      "sort_order": 210,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson done once you have a settings.json of your own.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "config-permissions"
       }

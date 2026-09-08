@@ -7,26 +7,313 @@
   "layout": "lesson",
   "icon": "🔑",
   "progressId": "api-auth",
+  "showToc": true,
   "navOrder": 90,
   "sections": [
     {
-      "id": "text_block-10",
-      "type": "text_block",
+      "id": "section_intro-10",
+      "type": "section_intro",
       "sort_order": 10,
       "visible": true,
       "content": {
-        "heading": "API & Auth",
-        "body": "This lesson is being written. The rest of the path is ready — carry on and come back to it.",
+        "chapter": "01",
+        "kicker": "two doors",
+        "title": "Who is Claude Code billing, and to whom?",
+        "lead": "There are two ways to sign in, and they lead to the same models but to completely different bills. Knowing which one is active is the difference between a flat monthly fee and a metered one.",
+        "anchorId": "how-you-sign-in"
+      }
+    },
+    {
+      "id": "text_block-20",
+      "type": "text_block",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "Two doors into the same models",
+        "body": "Run `claude` for the first time and it opens a browser window to sign you in. What you sign in with decides everything downstream.\n\nA **claude.ai subscription** — Pro, Max, Team or Enterprise — is a flat monthly fee with usage limits. Claude Code is included. This is what most individuals want, and Claude for Teams or Enterprise is the recommended route for organizations, because it gives everyone Claude Code and Claude on the web with one bill.\n\nAn **Anthropic Console account** bills per token instead. You create an API key in the Console at platform.claude.com and hand it to Claude Code, or sign in to your Console account without creating a key at all. There is no monthly fee and no usage limit — you pay for what you use.\n\nIf the browser does not open, press `c` to copy the login URL. If the browser shows you a code instead of redirecting back — common in WSL2, over SSH, and in containers — paste that code at the `Paste code here if prompted` prompt.",
         "align": "left"
       }
     },
     {
-      "id": "progress_marker-20",
-      "type": "progress_marker",
-      "sort_order": 20,
+      "id": "card_grid-30",
+      "type": "card_grid",
+      "sort_order": 30,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "",
+        "lead": "",
+        "columns": 2,
+        "hover": "none",
+        "cards": [
+          {
+            "icon": "🪪",
+            "title": "A claude.ai subscription",
+            "body": "Pro, Max, Team or Enterprise. Sign in through the browser with `/login` and Claude Code stores an OAuth credential. Only a subscription unlocks the surfaces that live outside the terminal: Claude Code on the web and mobile, the desktop app, Remote Control, the Chrome extension, routines (`/schedule`) and voice dictation. Enterprise adds SSO, role-based permissions and managed policy settings.",
+            "href": ""
+          },
+          {
+            "icon": "🔐",
+            "title": "An Anthropic Console account",
+            "body": "Pay-as-you-go, metered per token. Set `ANTHROPIC_API_KEY` in your environment and Claude Code skips the login prompt and asks you to approve the key instead. You can also sign in to Console in the browser without creating a key at all, which stores a refreshable login rather than a static credential. Team admins invite people with a **Claude Code** role (Claude Code keys only) or a **Developer** role (any key).",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "code_sample-40",
+      "type": "code_sample",
+      "sort_order": 40,
       "visible": true,
       "content": {
-        "label": "Mark this lesson once you have finished it.",
+        "heading": "The three commands you need",
+        "lead": "`/login` and `/logout` are typed inside a session. `/status` is the one to reach for when something is billing to the wrong place.",
+        "filename": "in a session",
+        "lang": "bash",
+        "code": "/login     # sign in, or switch accounts\n/logout    # sign out and revoke the stored credential\n/status    # version, model, account, connectivity — who you actually are\n/usage     # session cost, plan limits, activity. /cost is an alias"
+      }
+    },
+    {
+      "id": "text_block-50",
+      "type": "text_block",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "Which credential wins",
+        "body": "You can easily end up with two. Claude Code picks one, and the order is not the one people expect: **an environment variable beats the account you logged in with.**\n\nRoughly, from highest to lowest: cloud provider credentials (`CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`, `CLAUDE_CODE_USE_FOUNDRY`), then `ANTHROPIC_AUTH_TOKEN`, then `ANTHROPIC_API_KEY`, then an `apiKeyHelper` script, then `CLAUDE_CODE_OAUTH_TOKEN`, and last of all the subscription login from `/login`.\n\nSo if you have a Max subscription and a stale `ANTHROPIC_API_KEY` exported in your shell profile, you are being billed per token — and if that key belongs to a disabled organization, you are getting authentication failures with a perfectly good subscription. The fix is one line:\n\n`unset ANTHROPIC_API_KEY`\n\nThen check `/status`: the **Login method** row names your subscription account, and an **API key** row appears whenever a key is in use. In interactive mode you are asked once to approve a detected key, and the \"Use custom API key\" toggle in `/config` lets you change that answer later.\n\nFor CI, where there is no browser, `claude setup-token` runs the same authorization flow and prints a one-year OAuth token. Copy it into `CLAUDE_CODE_OAUTH_TOKEN` wherever the pipeline runs. It authenticates against your subscription, so it needs a Pro, Max, Team or Enterprise plan.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "section_intro-60",
+      "type": "section_intro",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "what it costs",
+        "title": "Limits, meters and where to look",
+        "lead": "A subscription gives you usage limits that reset. An API key gives you a meter that keeps running. Both are visible from inside a session.",
+        "anchorId": "usage-and-billing"
+      }
+    },
+    {
+      "id": "text_block-70",
+      "type": "text_block",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "heading": "Usage limits versus pay-as-you-go",
+        "body": "On a **subscription**, your usage is included and capped. You work until you hit the plan's limit, and it resets. If you want to keep going past it, *usage credits* let you spend beyond the limit at API rates — run `/usage-credits` to turn them on, check your balance and set a monthly spend limit. That command needs a claude.ai login; it is not available with an API key.\n\nOn the **Console**, there is no limit and no reset. Every token is billed to your organization, and you cap it with workspace spend limits in the Console rather than in Claude Code. The authoritative numbers live on the Console's usage page; what Claude Code shows you is a local estimate computed from token counts at list price.\n\nOn Teams and Enterprise plans, usage draws from each member's seat allowance instead. If your organization mixes sign-in methods, each developer is metered according to the one they authenticated with.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "stat_row-80",
+      "type": "stat_row",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "heading": "What it costs, in round numbers",
+        "stats": [
+          {
+            "figure": "$5 / $25",
+            "label": "per million tokens in / out, on Opus 5"
+          },
+          {
+            "figure": "~$13",
+            "label": "average per developer, per active day"
+          },
+          {
+            "figure": "$150–250",
+            "label": "average per developer, per month"
+          },
+          {
+            "figure": "90%",
+            "label": "of users stay under $30 on an active day"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feature_list-90",
+      "type": "feature_list",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "heading": "Where to look",
+        "lead": "",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "📊",
+            "title": "/usage",
+            "body": "Session cost, duration, code changed and tokens by model. On a paid plan it also shows your plan usage bars and a breakdown attributing recent usage to skills, subagents, plugins and individual MCP servers. Press `d` or `w` to switch between 24 hours and 7 days. `/cost` and `/stats` are aliases."
+          },
+          {
+            "icon": "🧾",
+            "title": "/status",
+            "body": "Which account and credential are actually in use, plus version, model and connectivity. The first thing to check when the bill is going somewhere unexpected."
+          },
+          {
+            "icon": "💳",
+            "title": "/usage-credits",
+            "body": "Turn usage credits on or off, see your balance and this month's spend, and set a monthly limit. Subscription logins only."
+          },
+          {
+            "icon": "🧠",
+            "title": "/insights",
+            "body": "Not a bill — a report on how you work. It reads your recent local sessions and writes an HTML report of what you spend time on and where the friction is."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-100",
+      "type": "section_intro",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "the api itself",
+        "title": "The same models, without the terminal",
+        "lead": "Claude Code is one client for the Claude API. If you want Claude inside your own software, you talk to the API directly.",
+        "anchorId": "the-claude-api"
+      }
+    },
+    {
+      "id": "text_block-110",
+      "type": "text_block",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "heading": "The Claude API in a nutshell",
+        "body": "Everything starts at the **Claude Console** at platform.claude.com: that is where you create an organization, invite people, make API keys, set workspace spend limits and watch the usage dashboard.\n\nThe main endpoint is the **Messages API**. You send a model name, a token budget for the reply, and a list of messages; you get a reply back. That is the whole shape — tools, images, streaming and system prompts are all additions to that one call.\n\nYou can call it over plain HTTP, but the official SDKs are easier: `@anthropic-ai/sdk` for TypeScript and JavaScript, and `anthropic` for Python. Both read `ANTHROPIC_API_KEY` from the environment, so you never pass a key in code.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-120",
+      "type": "code_sample",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "The smallest useful call. `new Anthropic()` picks up `ANTHROPIC_API_KEY` on its own.",
+        "filename": "hello.ts",
+        "lang": "typescript",
+        "code": "import Anthropic from '@anthropic-ai/sdk'\n\nconst client = new Anthropic()\n\nconst msg = await client.messages.create({\n  model: 'claude-opus-5',\n  max_tokens: 1024,\n  messages: [{ role: 'user', content: 'Hello' }],\n})\n\nconsole.log(msg.content)"
+      }
+    },
+    {
+      "id": "text_block-130",
+      "type": "text_block",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "heading": "What a token costs",
+        "body": "API pricing is quoted per **MTok** — one million tokens — and input and output are priced separately, because generating text costs more than reading it. Current list prices:\n\n- **Claude Fable 5.1** — `claude-fable-5-1`, $10 in / $50 out. The most capable model, with thinking always on.\n- **Claude Opus 5** — `claude-opus-5`, $5 in / $25 out. Claude Code's default since July 2026.\n- **Claude Sonnet 5** — `claude-sonnet-5`, $2 in / $10 out.\n- **Claude Haiku 4.5** — `claude-haiku-4-5`, $1 in / $5 out. The one to route cheap, high-volume work to.\n\nTwo things make the real bill lower than the arithmetic suggests. Prompt caching is on by default on every provider, so the repeated part of a conversation is not re-read at full price. And most of a Claude Code session is input, not output. The [Models lesson](/claude-code/models) covers what each one is actually good at.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "feature_list-140",
+      "type": "feature_list",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "heading": "Or run it on a cloud you already buy from",
+        "lead": "If your organization would rather bill Claude through an existing cloud contract, three providers serve the same models. Set the variable, skip the browser login.",
+        "columns": 3,
+        "items": [
+          {
+            "icon": "🟧",
+            "title": "Amazon Bedrock",
+            "body": "`CLAUDE_CODE_USE_BEDROCK`. Authenticates with AWS credentials or an API key, bills through AWS, and you track spend in Cost Explorer."
+          },
+          {
+            "icon": "🔵",
+            "title": "Google Cloud's Agent Platform",
+            "body": "`CLAUDE_CODE_USE_VERTEX`. Formerly Vertex AI. GCP credentials, GCP billing."
+          },
+          {
+            "icon": "🟦",
+            "title": "Microsoft Foundry",
+            "body": "`CLAUDE_CODE_USE_FOUNDRY`. An API key or Microsoft Entra ID, billed through Azure."
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-150",
+      "type": "callout",
+      "sort_order": 150,
+      "visible": true,
+      "content": {
+        "icon": "🔒",
+        "title": "Key hygiene, in four rules",
+        "body": "An API key is a password that spends money.\n\n**Never commit one.** Not in a config file, not in a test fixture, not in a comment \"temporarily\". Keys have been found in public repositories within minutes of being pushed.\n\n**Keep them in the environment.** Export `ANTHROPIC_API_KEY` from your shell profile or a `.env` file that is in `.gitignore`. The SDKs read it for you, so the key never appears in your source.\n\n**Rotate them.** Delete and reissue keys in the Console on a schedule, and immediately if one was ever printed, pasted or logged. For credentials that should be short-lived by design, point the `apiKeyHelper` setting at a script that fetches one from your vault.\n\n**Scope them.** Give each service and each person their own key so you can revoke one without breaking everything else, and use workspace spend limits so a runaway loop has a ceiling."
+      }
+    },
+    {
+      "id": "reference_list-160",
+      "type": "reference_list",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "heading": "Read the source",
+        "note": "The official documentation behind everything on this page.",
+        "references": [
+          {
+            "label": "Authentication",
+            "href": "https://code.claude.com/docs/en/authentication"
+          },
+          {
+            "label": "Manage costs effectively",
+            "href": "https://code.claude.com/docs/en/costs"
+          },
+          {
+            "label": "Feature availability by plan and provider",
+            "href": "https://code.claude.com/docs/en/feature-availability"
+          },
+          {
+            "label": "Enterprise deployment overview",
+            "href": "https://code.claude.com/docs/en/third-party-integrations"
+          },
+          {
+            "label": "The Claude Console",
+            "href": "https://platform.claude.com"
+          },
+          {
+            "label": "Plans and pricing",
+            "href": "https://claude.com/pricing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-170",
+      "type": "callout",
+      "sort_order": 170,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Config & Permissions",
+        "body": "You know who Claude is signed in as. The last lesson before the tips is about what it is allowed to do once it gets there.",
+        "cta": {
+          "label": "Config & Permissions",
+          "href": "/claude-code/config-permissions"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-180",
+      "type": "progress_marker",
+      "sort_order": 180,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson done once /status shows the account you meant.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "api-auth"
       }

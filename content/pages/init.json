@@ -16,6 +16,7 @@
       "sort_order": 10,
       "visible": true,
       "content": {
+        "chapter": "01",
         "kicker": "your first real step",
         "title": "Teach Claude your project in one command.",
         "lead": "Once Claude Code is installed, introduce it to your codebase so it understands your project from the very first message instead of guessing.",
@@ -28,19 +29,20 @@
       "sort_order": 20,
       "visible": true,
       "content": {
-        "heading": "how it works",
+        "heading": "How it works",
+        "lead": "One command, run once, that pays for itself in every session after it.",
         "steps": [
           {
             "title": "You run /init",
-            "body": "One command, once, inside a Claude Code session."
+            "body": "Inside a Claude Code session, in the root of your project."
           },
           {
             "title": "Claude reads your project",
-            "body": "It scans your files, structure, and conventions to understand the codebase."
+            "body": "It explores your files, structure and conventions, and picks up build commands, test instructions and the patterns the codebase already follows."
           },
           {
             "title": "It writes CLAUDE.md",
-            "body": "A short memo Claude loads at the start of every future session."
+            "body": "A short markdown memo at the root of the repo, loaded at the start of every future session. If a CLAUDE.md already exists, /init proposes improvements rather than overwriting it."
           }
         ]
       }
@@ -52,8 +54,9 @@
       "visible": true,
       "content": {
         "heading": "Run /init",
-        "lead": "Inside a session, type /init once. Claude reads through your project and writes a short CLAUDE.md file at its root — usually in seconds.",
-        "lang": "bash",
+        "lead": "Type it once, at the prompt. Claude reads through the project and writes CLAUDE.md — usually in under a minute. Read what it wrote before you commit it: this is the file every future session starts from.",
+        "filename": "",
+        "lang": "prompt",
         "code": "/init"
       }
     },
@@ -63,15 +66,19 @@
       "sort_order": 40,
       "visible": true,
       "content": {
+        "heading": "Why it is worth the minute",
+        "lead": "",
         "columns": 2,
         "items": [
           {
-            "title": "without CLAUDE.md",
-            "body": "Claude has to guess your build command and re-discover your structure every session — you repeat the same context again and again."
+            "icon": "🤷",
+            "title": "Without CLAUDE.md",
+            "body": "Claude guesses your build command and rediscovers your structure every session, and you repeat the same context again and again."
           },
           {
-            "title": "with CLAUDE.md",
-            "body": "Claude already knows how to build, test, and lint — follows your patterns and gets things right on the first try."
+            "icon": "🎯",
+            "title": "With CLAUDE.md",
+            "body": "Claude already knows how to build, test and lint, follows the patterns you use, and gets more things right on the first attempt."
           }
         ]
       }
@@ -83,7 +90,7 @@
       "visible": true,
       "content": {
         "heading": "The CLAUDE.md file",
-        "body": "It's a plain markdown memo about your project, loaded at the start of every session. Edit it two ways: open it in your editor, or just ask Claude in plain language.",
+        "body": "It is a plain markdown memo about your project, read into context at the start of every session. Nothing about it is magic — it is a file you own and can edit like any other.\n\nIt can live in more than one place, and the scopes stack:\n\n- `./CLAUDE.md` or `./.claude/CLAUDE.md` — the project file, shared with your team. Commit it.\n- `./CLAUDE.local.md` — your own notes for this project. Add it to `.gitignore`.\n- `~/.claude/CLAUDE.md` — personal preferences that follow you into every project.\n\nEdit it two ways: open it in your editor, or run `/memory` inside a session. You can also just ask Claude in plain language.",
         "align": "left"
       }
     },
@@ -93,67 +100,87 @@
       "sort_order": 60,
       "visible": true,
       "content": {
-        "lead": "Try asking Claude directly:",
-        "lang": "bash",
-        "code": "Add a rule to CLAUDE.md: always run `npm run lint` before finishing a task."
+        "heading": "",
+        "lead": "Asking beats editing when the rule occurs to you mid-task:",
+        "filename": "",
+        "lang": "prompt",
+        "code": "Add a rule to CLAUDE.md: always run `npm run lint` before finishing a task.\n\nWhen I work in the api/ folder, never edit the generated client — note that in CLAUDE.md."
       }
     },
     {
-      "id": "code_sample-70",
-      "type": "code_sample",
+      "id": "section_intro-70",
+      "type": "section_intro",
       "sort_order": 70,
       "visible": true,
       "content": {
-        "lang": "bash",
-        "code": "When I work in the api/ folder, never edit the generated client — note that in CLAUDE.md."
-      }
-    },
-    {
-      "id": "section_intro-80",
-      "type": "section_intro",
-      "sort_order": 80,
-      "visible": true,
-      "content": {
+        "chapter": "02",
         "kicker": "going further",
         "title": "What a good CLAUDE.md contains",
-        "lead": "No fixed template — but the most useful files tend to cover these areas. Each snippet is a starting point you can copy and adapt.",
+        "lead": "There is no required format. The most useful files tend to cover these six areas, and nothing else — every line costs context in every session.",
         "anchorId": "what-a-good-claude-md-contains"
       }
     },
     {
-      "id": "card_grid-90",
+      "id": "card_grid-80",
       "type": "card_grid",
-      "sort_order": 90,
+      "sort_order": 80,
       "visible": true,
       "content": {
+        "heading": "",
+        "lead": "",
         "columns": 3,
         "hover": "none",
         "cards": [
           {
+            "icon": "⌨️",
             "title": "Commands",
-            "body": "The build, dev, lint, and test commands — so Claude never guesses the right script name.\n\n## Commands\n\n- `npm run dev` — start the dev server\n- `npm run build` — type-check + build\n- `npm run lint` — ESLint across the repo\n- `npm run test` — run the test suite"
+            "body": "The build, dev, lint and test commands, exactly as you would type them — so Claude never guesses a script name that does not exist.",
+            "href": ""
           },
           {
-            "title": "Code style & conventions",
-            "body": "The patterns your codebase already follows, so new code matches the rest.\n\n## Code style\n\n- TypeScript, no `any`; explicit types\n- Functional React components + hooks\n- Tailwind utility classes only\n- Imports: external, then `../`, then `./`"
+            "icon": "🎨",
+            "title": "Code style",
+            "body": "The conventions your codebase already follows, and only where they differ from the language defaults. Claude knows the defaults.",
+            "href": ""
           },
           {
-            "title": "Architecture overview",
-            "body": "A short map of the project, so Claude knows where things live before searching.\n\n## Architecture\n\n- `src/pages/` — route-level pages\n- `src/components/ui/` — shared primitives\n- `src/data/` — typed content adapters\n- Routing is client-side (react-router)"
+            "icon": "🗺️",
+            "title": "Architecture",
+            "body": "A short map of where things live, so Claude opens the right folder instead of searching the whole repo for it.",
+            "href": ""
           },
           {
+            "icon": "🚧",
             "title": "Do's and don'ts",
-            "body": "Hard constraints and guardrails that keep Claude inside the lines every session.\n\n## Rules\n\n- DO reuse existing UI components\n- DO keep changes scoped to the task\n- DON'T edit generated files by hand\n- DON'T commit unless asked"
+            "body": "The hard constraints: generated files nobody edits by hand, branches nobody pushes to, the thing that broke production last time.",
+            "href": ""
           },
           {
+            "icon": "🔀",
             "title": "Conditional rules",
-            "body": "\"When working on X, do Y\" — behavior applied only where it's relevant.\n\n## When working on...\n\n- ...the API: update the OpenAPI spec\n- ...styles: use tokens, no raw hex\n- ...migrations: never edit applied ones\n- ...auth: add a test for the new path"
+            "body": "\"When working on X, do Y.\" Behavior that only applies in one corner of the codebase, scoped so it is not advice everywhere else.",
+            "href": ""
           },
           {
-            "title": "Testing & workflow",
-            "body": "How to verify changes and how your team ships them — tests plus branch/PR conventions.\n\n## Testing & PRs\n\n- Run `npm run test` before finishing\n- New features need a test\n- Branch off `main`; never push to it\n- PR titles: `type: short summary`"
+            "icon": "✅",
+            "title": "Testing and workflow",
+            "body": "How a change is verified and how your team ships it: which tests to run, branch naming, pull request conventions.",
+            "href": ""
           }
         ]
+      }
+    },
+    {
+      "id": "code_sample-90",
+      "type": "code_sample",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "A whole file can be this short. Start here and add a line each time you catch yourself repeating an instruction.",
+        "filename": "CLAUDE.md",
+        "lang": "markdown",
+        "code": "# Commands\n- `npm run dev` — start the dev server\n- `npm run build` — type-check, then build\n- `npm test` — run the suite; a new feature needs a test\n\n# Code style\n- TypeScript, no `any`. Explicit return types on exported functions.\n- Tailwind utilities only; no raw hex values, use the tokens in `src/index.css`.\n\n# Architecture\n- `src/pages/` route-level pages, `src/components/ui/` shared primitives\n- Routing is client-side (react-router)\n- `src/data/generated.json` is build output — never edit it by hand\n\n# Workflow\n- Run `npm run lint` before you call a task done.\n- Branch off `main`; never push to it directly."
       }
     },
     {
@@ -163,34 +190,97 @@
       "visible": true,
       "content": {
         "heading": "A few best practices",
+        "lead": "",
         "columns": 2,
         "items": [
           {
-            "title": "Keep it concise.",
-            "body": "Short, specific instructions beat long prose — Claude reads the whole file every session."
+            "icon": "✂️",
+            "title": "Keep it short",
+            "body": "Aim for under 200 lines. The whole file is read every session, and a long one buries the rules that matter — for each line, ask whether removing it would cause a mistake."
           },
           {
-            "title": "Be concrete.",
-            "body": "Prefer exact commands and rules over vague advice like \"write clean code\"."
+            "icon": "📐",
+            "title": "Be concrete",
+            "body": "\"Run npm test before committing\" beats \"test your changes\". Write instructions specific enough that you could check whether Claude followed them."
           },
           {
-            "title": "Keep it current.",
-            "body": "When a rule keeps getting repeated, that's a sign it belongs in the file."
+            "icon": "🔄",
+            "title": "Keep it current",
+            "body": "When you find yourself repeating a correction, that is the file asking for a line. When a rule keeps being ignored, the file is probably too long."
           },
           {
-            "title": "Commit it.",
-            "body": "Check it into the repo so the whole team shares the same context."
+            "icon": "📦",
+            "title": "Commit it",
+            "body": "Check it into the repo so the whole team shares the same context, and review it like code when something goes wrong."
           }
         ]
       }
     },
     {
-      "id": "progress_marker-110",
-      "type": "progress_marker",
+      "id": "callout-110",
+      "type": "callout",
       "sort_order": 110,
       "visible": true,
       "content": {
-        "label": "Mark this section once you've run it.",
+        "icon": "🧠",
+        "title": "Claude keeps notes of its own",
+        "body": "Alongside CLAUDE.md there is auto memory: on by default, written by Claude rather than by you, and used for the things it learns as you work — your preferences, the corrections you give it, project context it cannot read out of the code. It is stored per repository and loaded every session. Run /memory to read it, edit it, or switch it off.",
+        "cta": {
+          "label": "How Claude remembers your project",
+          "href": "https://code.claude.com/docs/en/memory"
+        }
+      }
+    },
+    {
+      "id": "reference_list-120",
+      "type": "reference_list",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "heading": "References",
+        "note": "",
+        "references": [
+          {
+            "label": "Memory — CLAUDE.md files and auto memory",
+            "href": "https://code.claude.com/docs/en/memory"
+          },
+          {
+            "label": "Best practices — write an effective CLAUDE.md",
+            "href": "https://code.claude.com/docs/en/best-practices"
+          },
+          {
+            "label": "Slash commands",
+            "href": "https://code.claude.com/docs/en/commands"
+          },
+          {
+            "label": "AGENTS.md",
+            "href": "https://agents.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-130",
+      "type": "callout",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Models",
+        "body": "Claude knows your project now. The next choice is which Claude does the work — and the models differ in speed, cost and how much they can hold in mind at once.",
+        "cta": {
+          "label": "Models",
+          "href": "/claude-code/models"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-140",
+      "type": "progress_marker",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson once you have run /init and read what it wrote.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "init"
       }

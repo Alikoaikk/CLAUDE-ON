@@ -7,26 +7,338 @@
   "layout": "lesson",
   "icon": "🔌",
   "progressId": "mcp-servers",
+  "showToc": true,
   "navOrder": 80,
   "sections": [
     {
-      "id": "text_block-10",
-      "type": "text_block",
+      "id": "section_intro-10",
+      "type": "section_intro",
       "sort_order": 10,
       "visible": true,
       "content": {
-        "heading": "MCP Servers",
-        "body": "This lesson is being written. The rest of the path is ready — carry on and come back to it.",
+        "chapter": "01",
+        "kicker": "the protocol",
+        "title": "Stop pasting your other tools into chat.",
+        "lead": "When you find yourself copying a ticket out of Jira, a row out of a database, or an error out of Sentry so Claude can see it, that is the moment to connect an MCP server.",
+        "anchorId": "what-mcp-is"
+      }
+    },
+    {
+      "id": "text_block-20",
+      "type": "text_block",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "What MCP actually is",
+        "body": "The **Model Context Protocol** (MCP) is an open standard for connecting AI assistants to other software. Before it, every assistant needed its own custom integration for every tool. MCP replaces that with one agreed shape: a program that speaks the protocol is an *MCP server*, and any client that speaks it — Claude Code, the Claude apps, other editors — can use that server without knowing anything about it in advance.\n\nSo an MCP server is not a thing you write for Claude Code. It is a thing someone wrote once, for everybody. Your job is to point Claude Code at it.\n\nA server runs in one of two places. **Local (stdio)** servers are processes on your machine that Claude Code starts and talks to over standard input and output — good for anything that needs direct access to your filesystem or a local database. **Remote** servers live at a URL and are shared by everyone who connects to them — good for hosted services like an issue tracker.",
         "align": "left"
       }
     },
     {
-      "id": "progress_marker-20",
-      "type": "progress_marker",
-      "sort_order": 20,
+      "id": "feature_list-30",
+      "type": "feature_list",
+      "sort_order": 30,
       "visible": true,
       "content": {
-        "label": "Mark this lesson once you have finished it.",
+        "heading": "What a server gives Claude",
+        "lead": "Three kinds of thing, and you use each one differently.",
+        "columns": 3,
+        "items": [
+          {
+            "icon": "🔧",
+            "title": "Tools",
+            "body": "Actions Claude can take: search issues, run a query, create a draft. Claude picks these on its own, the same way it picks Read or Bash. They are named `mcp__<server>__<tool>` wherever a name is needed."
+          },
+          {
+            "icon": "📎",
+            "title": "Resources",
+            "body": "Content you can point at, like a file. Type `@` and server resources appear in the autocomplete beside your files. The full form is `@server:protocol://path`."
+          },
+          {
+            "icon": "⌨️",
+            "title": "Prompts",
+            "body": "Canned prompts the server ships, which show up as slash commands. Type `/` and they are listed as `/servername:promptname (MCP)`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-40",
+      "type": "section_intro",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "connecting one",
+        "title": "Adding a server takes one command",
+        "lead": "`claude mcp add` is run in your terminal, not inside a session. It writes the server into a config file and does not connect to anything yet.",
+        "anchorId": "add-a-server"
+      }
+    },
+    {
+      "id": "code_sample-50",
+      "type": "code_sample",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "The name is yours to choose — it is only a label. Everything else comes from the server's own documentation.",
+        "filename": "terminal",
+        "lang": "bash",
+        "code": "# remote, over HTTP — the recommended transport\nclaude mcp add --transport http <name> <url>\nclaude mcp add --transport http notion https://mcp.notion.com/mcp\n\n# remote, with a token instead of a browser sign-in\nclaude mcp add --transport http github https://api.githubcopilot.com/mcp/ \\\n  --header \"Authorization: Bearer YOUR_GITHUB_PAT\"\n\n# remote, over SSE — deprecated, but some services still only offer it\nclaude mcp add --transport sse asana https://mcp.asana.com/sse\n\n# local, as a process on your machine\nclaude mcp add [options] <name> -- <command> [args...]\nclaude mcp add --env AIRTABLE_API_KEY=YOUR_KEY --transport stdio airtable \\\n  -- npx -y airtable-mcp-server"
+      }
+    },
+    {
+      "id": "text_block-60",
+      "type": "text_block",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "heading": "The parts that trip people up",
+        "body": "- **`--transport http` is the default choice.** It is the most widely supported transport for cloud services and the only remote one that supports OAuth sign-in. `sse` is deprecated; use it only when a service offers nothing else.\n- **The `--` before a stdio command is not optional.** It separates Claude Code's own flags from the command that runs the server. Without it, Claude Code tries to parse the server's flags as its own.\n- **Put `--env` before the other options.** If the server name comes straight after `--env`, the CLI reads the name as another `KEY=value` pair and rejects it.\n- **Adding does not validate anything.** `claude mcp add` writes the config and prints `Added …`. A bad token is accepted happily and shows up later as a failed connection.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "feature_list-70",
+      "type": "feature_list",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "heading": "Three scopes: who gets this server?",
+        "lead": "Pass `--scope` to choose. If the same name is defined in more than one, local wins, then project, then user.",
+        "columns": 3,
+        "items": [
+          {
+            "icon": "👤",
+            "title": "local — the default",
+            "body": "Loads only in the project you added it from, private to you. Stored in `~/.claude.json` under that project's path. Use it for experiments and anything holding a credential you would not commit."
+          },
+          {
+            "icon": "👥",
+            "title": "project",
+            "body": "Written to a `.mcp.json` file at your repository root. Check it in and your whole team gets the same servers. `--scope project`."
+          },
+          {
+            "icon": "🌍",
+            "title": "user",
+            "body": "Stored in `~/.claude.json` and available in every project on your machine, private to you. Good for personal utilities you reach for everywhere. `--scope user`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "code_sample-80",
+      "type": "code_sample",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "heading": "The file your team shares",
+        "lead": "`--scope project` writes this for you, and you can edit it by hand. `${VAR}` and `${VAR:-default}` expand from your environment in `command`, `args`, `env`, `url` and `headers` — which is how a shared file references a secret without containing one.",
+        "filename": ".mcp.json",
+        "lang": "json",
+        "code": "{\n  \"mcpServers\": {\n    \"claude-code-docs\": {\n      \"type\": \"http\",\n      \"url\": \"https://code.claude.com/docs/mcp\"\n    },\n    \"api-server\": {\n      \"type\": \"http\",\n      \"url\": \"${API_BASE_URL:-https://api.example.com}/mcp\",\n      \"headers\": {\n        \"Authorization\": \"Bearer ${API_KEY}\"\n      }\n    },\n    \"db\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@bytebase/dbhub\", \"--dsn\", \"${DATABASE_URL}\"]\n    }\n  }\n}"
+      }
+    },
+    {
+      "id": "text_block-90",
+      "type": "text_block",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "heading": "Signing in to a remote server",
+        "body": "Most hosted servers need to know who you are. Claude Code supports OAuth 2.0, so the usual flow is a browser round trip rather than a token you paste.\n\nAdd the server, then run `/mcp` inside a session. The panel lists every configured server with its status; pick the one marked **Needs authentication** and finish the sign-in in your browser. Tokens are stored securely and refreshed automatically. \"Clear authentication\" in the same menu revokes them.\n\nYou can also do it from the shell without opening a session: `claude mcp login sentry`, and `claude mcp logout sentry` to clear the credentials again. On a machine with no browser — an SSH session, a Linux box with no display — the command prints the authorization URL instead, and you paste the redirect URL back at the prompt. Force that behavior anywhere with `--no-browser`.\n\n`/mcp` is also where you go the rest of the time: it shows each server's status and tool count, lets you reconnect one, and lets you toggle a server off for a project without deleting its configuration.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "section_intro-100",
+      "type": "section_intro",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "using it",
+        "title": "Once it is connected, you mostly just ask",
+        "lead": "Claude chooses server tools the same way it chooses its built-in ones. Naming the server in your prompt is a way to be sure, not a requirement.",
+        "anchorId": "use-the-tools"
+      }
+    },
+    {
+      "id": "code_sample-110",
+      "type": "code_sample",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "Tools are implicit. Resources are @-mentioned. Prompts are slash commands.",
+        "filename": "in a session",
+        "lang": "text",
+        "code": "Review PR #456 and suggest improvements\n\nFind customers who haven't made a purchase in 90 days\n\nCan you analyze @github:issue://123 and suggest a fix?\n\nCompare @postgres:schema://users with @docs:file://database/user-model\n\n/github:pr_review 456"
+      }
+    },
+    {
+      "id": "text_block-120",
+      "type": "text_block",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "heading": "How each kind is invoked",
+        "body": "**Tools** need nothing from you. Claude reads what is available and calls what fits. The first time it calls a server's tool, Claude Code asks your permission; the tool call in the transcript is labeled with the server name, which is how you confirm an answer really came from the server rather than from Claude's own knowledge.\n\n**Resources** are @-mentioned exactly like files. Type `@` and server resources appear in the same autocomplete, fuzzy-searchable. Referenced resources are fetched and attached automatically, and you can mention several in one message.\n\n**Prompts** appear when you type `/`, listed as `/servername:promptname (MCP)`. They take arguments: `/jira:create_issue login-bug high`. The older `/mcp__servername__promptname` form still runs them too.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "card_grid-130",
+      "type": "card_grid",
+      "sort_order": 130,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "Servers to start with",
+        "lead": "Every one of these is named in the official documentation with a working endpoint. For more, browse the reviewed connectors in the Anthropic Directory at claude.ai/directory — Directory connectors use the same infrastructure, so anything listed there can be added with `claude mcp add`.",
+        "columns": 3,
+        "hover": "none",
+        "cards": [
+          {
+            "icon": "📖",
+            "title": "Claude Code docs",
+            "body": "Full-text search over these docs. No authentication and no configuration, which makes it the best first server to test your setup with.",
+            "href": ""
+          },
+          {
+            "icon": "🐛",
+            "title": "Sentry",
+            "body": "Read your errors and issues where they live. Needs a browser sign-in, so add it and then run `/mcp`.",
+            "href": ""
+          },
+          {
+            "icon": "🐙",
+            "title": "GitHub",
+            "body": "Review pull requests, open issues, list what is assigned to you. Authenticates with a fine-grained personal access token passed as a header.",
+            "href": ""
+          },
+          {
+            "icon": "📝",
+            "title": "Notion",
+            "body": "Read and write your pages and databases instead of pasting them into chat.",
+            "href": ""
+          },
+          {
+            "icon": "💳",
+            "title": "Stripe",
+            "body": "Query payments and customers.",
+            "href": ""
+          },
+          {
+            "icon": "🗃️",
+            "title": "PostgreSQL, via DBHub",
+            "body": "A local stdio server that reaches a relational database over a connection string. Use a read-only database user so Claude's queries cannot change anything.",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "code_sample-140",
+      "type": "code_sample",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "The six commands, in the same order as the cards above.",
+        "filename": "terminal",
+        "lang": "bash",
+        "code": "claude mcp add --transport http claude-code-docs https://code.claude.com/docs/mcp\n\nclaude mcp add --transport http sentry https://mcp.sentry.dev/mcp\n\nclaude mcp add --transport http github https://api.githubcopilot.com/mcp/ \\\n  --header \"Authorization: Bearer YOUR_GITHUB_PAT\"\n\nclaude mcp add --transport http notion https://mcp.notion.com/mcp\n\nclaude mcp add --transport http stripe https://mcp.stripe.com\n\nclaude mcp add --transport stdio db -- npx -y @bytebase/dbhub \\\n  --dsn \"postgresql://readonly:pass@host:5432/analytics\""
+      }
+    },
+    {
+      "id": "text_block-150",
+      "type": "text_block",
+      "sort_order": 150,
+      "visible": true,
+      "content": {
+        "heading": "Listing, checking and removing",
+        "body": "Four commands cover the whole lifecycle:\n\n- `claude mcp list` — every configured server with a health status: `✔ Connected`, `! Needs authentication`, `✘ Failed to connect`, `⏸ Pending approval`.\n- `claude mcp get <name>` — the detail for one server, including the failure reason on an `Issue:` line.\n- `claude mcp remove <name>` — deletes the configuration. For a remote server it also deletes the OAuth tokens Claude Code stored for it.\n- `/mcp`, inside a session — the interactive version of all of the above, plus reconnect, re-authenticate, and a per-project off switch.\n\nRemoving matters more than it sounds. Every connected server puts its tool names and server instructions into every session, so servers you no longer use are quietly spending your context window. Prune them.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "callout-160",
+      "type": "callout",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "icon": "🛡️",
+        "title": "Trust the server before you connect it",
+        "body": "An MCP server can read what you give it and act on your behalf, and a server that fetches external content — web pages, issue comments, emails — can carry a prompt injection back into your session. Verify you trust a server before adding it, and prefer read-only credentials where the server only needs to read.\n\nThis is why project scope asks. A `.mcp.json` arrives with a repository you cloned, so in an interactive session Claude Code prompts for approval before using any server it defines. `claude mcp reset-project-choices` resets those answers. Note that non-interactive runs (`claude -p`) cannot show that prompt and load project servers without asking — use `disabledMcpjsonServers` in settings to block one in every mode."
+      }
+    },
+    {
+      "id": "callout-170",
+      "type": "callout",
+      "sort_order": 170,
+      "visible": true,
+      "content": {
+        "icon": "🧩",
+        "title": "Skills or MCP?",
+        "body": "They answer different questions, which is why they compose rather than compete.\n\nA **skill** is instructions. A `SKILL.md` file tells Claude how you want something done — a checklist, a procedure, a house style — and its body loads only when it is used. It changes Claude's behavior with the tools it already has.\n\nAn **MCP server** is a connection. It gives Claude tools it did not have, to reach a system that lives outside your machine.\n\nSo: \"always run the linter before you finish\" is a skill. \"Read our Sentry issues\" is an MCP server. And a skill that says \"when a bug comes in, look it up in Sentry first, then…\" is the two working together."
+      }
+    },
+    {
+      "id": "reference_list-180",
+      "type": "reference_list",
+      "sort_order": 180,
+      "visible": true,
+      "content": {
+        "heading": "Read the source",
+        "note": "The official documentation behind everything on this page.",
+        "references": [
+          {
+            "label": "Connect Claude Code to tools via MCP",
+            "href": "https://code.claude.com/docs/en/mcp"
+          },
+          {
+            "label": "MCP quickstart: add your first server",
+            "href": "https://code.claude.com/docs/en/mcp-quickstart"
+          },
+          {
+            "label": "Extend Claude with skills",
+            "href": "https://code.claude.com/docs/en/skills"
+          },
+          {
+            "label": "The Model Context Protocol",
+            "href": "https://modelcontextprotocol.io/introduction"
+          },
+          {
+            "label": "Anthropic Directory of reviewed connectors",
+            "href": "https://claude.ai/directory"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-190",
+      "type": "callout",
+      "sort_order": 190,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: API & Auth",
+        "body": "You have connected Claude to your tools. Now look at what Claude itself is connected to — which account you are signed in with, and what it costs.",
+        "cta": {
+          "label": "API & Auth",
+          "href": "/claude-code/api-auth"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-200",
+      "type": "progress_marker",
+      "sort_order": 200,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson done once you have a server showing ✔ Connected.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "mcp-servers"
       }

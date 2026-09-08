@@ -1,32 +1,315 @@
 {
   "slug": "effort-thinking",
   "title": "Effort & Thinking",
-  "description": "How to control how deeply Claude reasons before responding",
+  "description": "How to control how deeply Claude reasons before responding — effort levels, extended thinking, and fast mode.",
   "published": true,
   "parent": "claude-code",
   "layout": "lesson",
   "icon": "🎯",
   "progressId": "effort-thinking",
+  "showToc": true,
   "navOrder": 50,
   "sections": [
     {
-      "id": "text_block-10",
-      "type": "text_block",
+      "id": "section_intro-10",
+      "type": "section_intro",
       "sort_order": 10,
       "visible": true,
       "content": {
-        "heading": "Effort & Thinking",
-        "body": "This lesson is being written. The rest of the path is ready — carry on and come back to it.",
+        "chapter": "01",
+        "kicker": "one dial",
+        "title": "How hard should Claude think?",
+        "lead": "Effort is the dial that decides how much reasoning Claude puts into each step before it acts. Turn it down and answers come back faster and cheaper. Turn it up and Claude thinks longer, checks more, and calls more tools before it commits.",
+        "anchorId": "what-effort-is"
+      }
+    },
+    {
+      "id": "text_block-20",
+      "type": "text_block",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "What effort actually controls",
+        "body": "Effort levels control **adaptive reasoning** — the model deciding, step by step, whether a moment needs thinking and how much. It is not a quality switch you flip between good and bad; it is a budget.\n\nRaising the level generally means:\n\n- more thinking before each action, and more of it on the steps that are genuinely hard\n- more tool calls: more reading, more searching, more verifying its own work\n- more tokens, so more time and more money per turn\n\nThe scale is calibrated per model, so `high` on Sonnet 5 and `high` on Opus 5 are not the same underlying number. And the levels a model offers depend on the model: if you ask for one it does not support, Claude Code quietly uses the highest level at or below what you asked for.",
         "align": "left"
       }
     },
     {
-      "id": "progress_marker-20",
-      "type": "progress_marker",
-      "sort_order": 20,
+      "id": "use_case_table-30",
+      "type": "use_case_table",
+      "sort_order": 30,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "The five levels",
+        "columns": {
+          "want": "The task in front of you",
+          "use": "Level"
+        },
+        "rows": [
+          {
+            "want": "Short, scoped and latency-sensitive, with little to reason about",
+            "use": "low"
+          },
+          {
+            "want": "Cost-sensitive work that can afford to trade away some intelligence",
+            "use": "medium"
+          },
+          {
+            "want": "The balance of tokens and intelligence — and the default",
+            "use": "high"
+          },
+          {
+            "want": "Deeper reasoning, when being right beats being quick",
+            "use": "xhigh"
+          },
+          {
+            "want": "Demanding problems, accepting diminishing returns and some overthinking",
+            "use": "max"
+          }
+        ]
+      }
+    },
+    {
+      "id": "code_sample-40",
+      "type": "code_sample",
+      "sort_order": 40,
       "visible": true,
       "content": {
-        "label": "Mark this lesson once you have finished it.",
+        "heading": "Setting the level",
+        "lead": "/effort with no argument opens a slider you can move with the arrow keys. You can run it while Claude is working. In an interactive session, low through xhigh are remembered per model for next time; max applies to the current session only.",
+        "filename": "Terminal",
+        "lang": "bash",
+        "code": "/effort              # open the slider\n/effort low          # set it directly\n/effort status       # print the level in use\n/effort auto         # forget the level you saved for this model\n\n# for one session, from the shell\nclaude --effort high\n\n# the effort slider also lives in the model picker — left/right arrows\n/model"
+      }
+    },
+    {
+      "id": "text_block-50",
+      "type": "text_block",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "Where else effort comes from",
+        "body": "Beyond `/effort` and `--effort`, the level can be set by the `CLAUDE_CODE_EFFORT_LEVEL` environment variable, by `effortLevel` or a per-model entry under `modelSettings` in a settings file, and by an `effort` field in a skill's or a subagent's frontmatter — which is how you give one worker a different budget from the conversation that spawned it.\n\nThe level in use is printed in the session header next to the model name, as “with low effort”, so you never have to guess which one is active.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "section_intro-60",
+      "type": "section_intro",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "the part before the answer",
+        "title": "Extended thinking",
+        "lead": "Extended thinking is the reasoning Claude produces before it responds. On models with adaptive reasoning, effort is the main control over how much of it happens; the switches below only turn it on and off.",
+        "anchorId": "extended-thinking"
+      }
+    },
+    {
+      "id": "feature_list-70",
+      "type": "feature_list",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "heading": "Seeing it, hiding it, asking for more of it",
+        "lead": "Claude Code collapses thinking by default — you see a summary line rather than the reasoning itself.",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "👁️",
+            "title": "Show the reasoning",
+            "body": "Press Ctrl+O to toggle verbose mode. Thinking appears as gray italic text alongside the tool calls, which is also the fastest way to see why Claude went the way it did."
+          },
+          {
+            "icon": "🔇",
+            "title": "Turn thinking off for a session",
+            "body": "Option+T on macOS, Alt+T on Windows and Linux. It has no effect on the Fable models, which always think."
+          },
+          {
+            "icon": "⚙️",
+            "title": "Change the default",
+            "body": "Run /config and toggle thinking mode. The choice is saved as alwaysThinkingEnabled in ~/.claude/settings.json."
+          },
+          {
+            "icon": "🧠",
+            "title": "Ask for more, once",
+            "body": "Put the word ultrathink anywhere in a prompt and Claude Code adds an instruction to reason harder on that turn. Your session's effort level is untouched."
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-80",
+      "type": "callout",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "icon": "💡",
+        "title": "Adaptive reasoning is why thinking comes and goes",
+        "body": "Fable 5.1, Fable 5, Sonnet 5 and Opus 4.7 and later always reason adaptively: Claude answers a routine prompt straight away and saves the deep thinking for the steps that earn it. So a session at high effort will still look fast most of the time — the budget is spent where it matters, not spread evenly.\n\nOn the Fable models, thinking cannot be switched off at all. The session toggle, the setting and the environment variable all have no effect there."
+      }
+    },
+    {
+      "id": "section_intro-90",
+      "type": "section_intro",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "in practice",
+        "title": "When to turn the dial",
+        "lead": "The default suits most coding work. Move off it when the shape of the task is clearly at one end or the other.",
+        "anchorId": "when-to-turn-the-dial"
+      }
+    },
+    {
+      "id": "feature_list-100",
+      "type": "feature_list",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "↓",
+            "title": "Lower it for small, obvious edits",
+            "body": "Renaming a variable, adding a log line, fixing an import, writing a commit message. There is nothing to reason about, so the reasoning is pure latency."
+          },
+          {
+            "icon": "↓",
+            "title": "Lower it for subagents",
+            "body": "A worker sent to grep a codebase or summarize a file does not need the main conversation's budget. Set effort in the subagent's frontmatter and the cheap work stays cheap."
+          },
+          {
+            "icon": "↑",
+            "title": "Raise it for architecture",
+            "body": "Choosing a data model, planning a migration, deciding how three services should talk. Wrong answers here cost days; a slower answer costs minutes."
+          },
+          {
+            "icon": "↑",
+            "title": "Raise it for gnarly bugs",
+            "body": "The race condition nobody can reproduce, the test that only fails in CI. Higher effort means more investigation before a guess, which is exactly what these need."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-110",
+      "type": "section_intro",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "chapter": "04",
+        "kicker": "the other speed control",
+        "title": "Fast mode",
+        "lead": "Fast mode is not a smaller model and not a lower effort level. It runs Claude Opus through a configuration tuned for speed — up to 2.5× faster, with identical quality, at a higher price per token.",
+        "anchorId": "fast-mode"
+      }
+    },
+    {
+      "id": "text_block-120",
+      "type": "text_block",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "heading": "What to know before you switch it on",
+        "body": "- It is **Opus only** — Opus 5 and Opus 4.8. Turn it on while you are on another model and Claude Code switches you to Opus. Switch to a model without support and it turns itself off.\n- Pricing is $10 per million input tokens and $50 per million output tokens, flat across the whole context window. On a subscription plan it is billed to usage credits rather than your plan's included usage.\n- **Turn it on at the start of a session, not halfway through.** The first fast-mode request in a conversation pays the full uncached input price for everything already in context, so the deeper you are, the more the switch costs.\n- A small `↯` appears next to the prompt while it is on. It is a research preview, so the pricing and availability may change.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-130",
+      "type": "code_sample",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "heading": "Toggling fast mode",
+        "lead": "/fast on its own reports and flips the current state; Option+O on macOS or Alt+O elsewhere does the same from the keyboard.",
+        "filename": "Terminal",
+        "lang": "bash",
+        "code": "/fast        # toggle it\n/fast on\n/fast off"
+      }
+    },
+    {
+      "id": "text_block-140",
+      "type": "text_block",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "heading": "Effort, fast mode and the model choice",
+        "body": "Three controls, three different trades:\n\n- **The model** decides how capable the reasoning is at all. Opus 5 is the default for real work; Sonnet 5 is the cheaper, quicker sibling; Haiku is for small, high-volume jobs. See the [Models lesson](/claude-code/models).\n- **Effort** decides how much reasoning that model spends. Same intelligence available, different budget.\n- **Fast mode** decides how quickly the tokens come back. Same quality, lower latency, higher price.\n\nThey compose. Fast mode with a lower effort level is the quickest way to iterate on something straightforward. Opus at `xhigh` with fast mode off is the setting for the problem that has beaten you twice already. And because effort is saved per model, switching models can change the level in use — the session header tells you which one you are on.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "callout-150",
+      "type": "callout",
+      "sort_order": 150,
+      "visible": true,
+      "content": {
+        "icon": "💰",
+        "title": "Watch what it costs",
+        "body": "/usage shows the current session's token use and cost, your plan's usage bars, and a breakdown by model. /cost and /stats are aliases for the same screen. Check it after a session at max effort or an afternoon in fast mode — the number is the fastest way to learn where your dial should sit."
+      }
+    },
+    {
+      "id": "reference_list-160",
+      "type": "reference_list",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "heading": "Read the source",
+        "note": "The official documentation behind everything on this page.",
+        "references": [
+          {
+            "label": "Model configuration — effort levels and extended thinking",
+            "href": "https://code.claude.com/docs/en/model-config"
+          },
+          {
+            "label": "Speed up responses with fast mode",
+            "href": "https://code.claude.com/docs/en/fast-mode"
+          },
+          {
+            "label": "Manage costs effectively",
+            "href": "https://code.claude.com/docs/en/costs"
+          },
+          {
+            "label": "Slash commands",
+            "href": "https://code.claude.com/docs/en/commands"
+          },
+          {
+            "label": "Interactive mode and keyboard shortcuts",
+            "href": "https://code.claude.com/docs/en/interactive-mode"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-170",
+      "type": "callout",
+      "sort_order": 170,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Files & Context",
+        "body": "Thinking is only half of it. What Claude is thinking about — which files it has read, what it remembers, how much room is left — is the other half.",
+        "cta": {
+          "label": "Files & Context",
+          "href": "/claude-code/files-context"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-180",
+      "type": "progress_marker",
+      "sort_order": 180,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson done once you have moved the effort slider yourself.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "effort-thinking"
       }

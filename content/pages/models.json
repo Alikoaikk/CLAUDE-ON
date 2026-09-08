@@ -1,12 +1,13 @@
 {
   "slug": "models",
   "title": "Models",
-  "description": "Which Claude models are available and when to use each one",
+  "description": "Which Claude models Claude Code can run, what each one costs, and how to pick between them.",
   "published": true,
   "parent": "claude-code",
   "layout": "lesson",
   "icon": "🤖",
   "progressId": "models",
+  "showToc": true,
   "navOrder": 30,
   "sections": [
     {
@@ -15,11 +16,11 @@
       "sort_order": 10,
       "visible": true,
       "content": {
-        "chapter": "",
+        "chapter": "01",
         "kicker": "the line-up",
-        "title": "Models",
-        "lead": "Which Claude models are available and when to use each one.",
-        "anchorId": ""
+        "title": "Four models, one keyboard shortcut apart.",
+        "lead": "Claude Code runs on the Claude 5 family. They share the same tools and the same behaviour — what differs is how deeply each one reasons, how fast it answers, how much it can read at once, and what it costs. Opus 5 is the default; the other three are one command away.",
+        "anchorId": "the-line-up"
       }
     },
     {
@@ -30,73 +31,243 @@
       "content": {
         "eyebrow": "",
         "heading": "The line-up",
-        "lead": "Pick Sonnet as your default. Escalate to Opus only when it gets stuck or the problem is unusually hard. Pick Haiku when the task is small and clearly defined — speed and cost win, depth is not needed.",
+        "lead": "Prices are US dollars per million tokens, input and output. Every model here writes up to 128K tokens in one response, except Haiku 4.5, which writes up to 64K.",
         "models": [
           {
-            "name": "Fable 5",
-            "family": "claude-fable-5",
-            "tagline": "Next-generation intelligence for long-running agents",
-            "badge": "Slower",
-            "context": "1M tokens",
-            "strengths": [],
-            "bestFor": "",
-            "href": ""
-          },
-          {
-            "name": "Opus",
-            "family": "claude-opus-4-8",
-            "tagline": "The deep thinker",
-            "badge": "Moderate",
+            "name": "Fable 5.1",
+            "family": "claude-fable-5-1",
+            "tagline": "The long-horizon specialist. $10 in / $50 out per MTok.",
+            "badge": "most capable",
             "context": "1M tokens",
             "strengths": [
-              "Strongest reasoning on complex, multi-step problems",
-              "Best at holding large codebases in its head",
-              "Most reliable on subtle bugs and edge cases",
-              "Supports fast mode (/fast) for quicker output without downgrading"
+              "Sustains long autonomous sessions without losing the thread",
+              "Investigates root causes rather than guessing at symptoms",
+              "Verifies its own work with little prompting",
+              "Thinking is always on and cannot be turned off"
             ],
-            "bestFor": "Large refactors across many files, debugging problems nobody can figure out, architecture and design decisions, long autonomous coding sessions.",
-            "href": ""
+            "bestFor": "Outage investigations, sprawling migrations, ambiguous architecture calls — work you would normally break into pieces.",
+            "href": "/claude-code/models/fable"
           },
           {
-            "name": "Sonnet",
+            "name": "Opus 5",
+            "family": "claude-opus-5",
+            "tagline": "The deep thinker. $5 in / $25 out per MTok.",
+            "badge": "the default",
+            "context": "1M tokens",
+            "strengths": [
+              "Strong reasoning on complex, multi-step problems",
+              "Comfortable holding a large codebase in one window",
+              "Reliable on subtle bugs and edge cases",
+              "The only family with fast mode for lower latency"
+            ],
+            "bestFor": "Large refactors, hard debugging, design decisions, and long autonomous coding sessions.",
+            "href": "/claude-code/models/opus"
+          },
+          {
+            "name": "Sonnet 5",
             "family": "claude-sonnet-5",
-            "tagline": "The everyday default",
-            "badge": "Fast",
+            "tagline": "Speed at low cost. $2 in / $10 out per MTok.",
+            "badge": "best value",
             "context": "1M tokens",
             "strengths": [
               "Strong coding ability at conversational speed",
-              "Great cost-to-quality ratio for daily work",
-              "Handles most tasks Opus can, faster",
-              "Comfortable default for pair-programming flow"
+              "Less than half the price of Opus, same context window",
+              "Handles most of what Opus can, faster",
+              "Reasons adaptively, so routine turns stay quick"
             ],
-            "bestFor": "Everyday feature building, code review and iteration, writing tests and docs, most tasks, most of the time.",
-            "href": ""
+            "bestFor": "Everyday feature work, code review, tests and docs — and long sessions where cost adds up.",
+            "href": "/claude-code/models/sonnet"
           },
           {
-            "name": "Haiku",
+            "name": "Haiku 4.5",
             "family": "claude-haiku-4-5",
-            "tagline": "The quick one",
-            "badge": "Fastest",
-            "context": "200k tokens",
+            "tagline": "The quick one. $1 in / $5 out per MTok.",
+            "badge": "fastest",
+            "context": "200K tokens",
             "strengths": [
               "Near-instant responses",
-              "Lowest cost per task by far",
-              "Great for simple, repetitive edits",
-              "Often used as the worker model for subagents"
+              "The lowest cost per task by a wide margin",
+              "Good at simple, repetitive edits",
+              "A sensible worker model for subagents"
             ],
-            "bestFor": "Quick one-file edits and renames, answering simple questions about code, high-volume batch tasks, fast subagent workers.",
-            "href": ""
+            "bestFor": "One-file edits, simple questions, high-volume batch work, and fast subagent workers.",
+            "href": "/claude-code/models/haiku"
           }
         ]
       }
     },
     {
-      "id": "progress_marker-30",
-      "type": "progress_marker",
+      "id": "text_block-30",
+      "type": "text_block",
       "sort_order": 30,
       "visible": true,
       "content": {
-        "label": "Mark this lesson once you have read it.",
+        "heading": "Aliases beat version numbers",
+        "body": "You rarely need to type a full model name. Claude Code accepts short aliases that always point at the current recommended version:\n\n- `opus`, `sonnet`, `haiku` — the latest of each. On the Anthropic API these resolve to Opus 5, Sonnet 5 and Haiku 4.5.\n- `fable` — the latest Fable model, currently Fable 5.1.\n- `best` — Fable where you have it, otherwise the same model as `opus`.\n- `opusplan` — a hybrid: Opus while you are in plan mode, then Sonnet to carry the plan out.\n- `default` — clears any override and goes back to your account's runtime default.\n\nWhen you need a specific version pinned, use the full name instead: `claude-opus-5`, `claude-sonnet-5`, `claude-haiku-4-5`, `claude-fable-5-1`.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-40",
+      "type": "code_sample",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "heading": "How to switch",
+        "lead": "/model with no argument opens a picker: Enter switches and saves the model as your default for new sessions, s switches for this session only. The left and right arrow keys move the effort slider while you are in there.",
+        "filename": "Terminal",
+        "lang": "bash",
+        "code": "/model                  # open the picker\n/model opus             # switch now, and make it the default\n/model claude-fable-5-1 # pin an exact version\n\n# choose at launch instead — this applies to that session only\nclaude --model sonnet"
+      }
+    },
+    {
+      "id": "section_intro-50",
+      "type": "section_intro",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "picking one",
+        "title": "Start on Opus, and move for a reason.",
+        "lead": "The honest default is Opus 5: start there, and move only when the task gives you a reason. Speed and cost push you down the list; sheer size and ambiguity push you up.",
+        "anchorId": "which-model-when"
+      }
+    },
+    {
+      "id": "use_case_table-60",
+      "type": "use_case_table",
+      "sort_order": 60,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "Which model, when",
+        "columns": {
+          "want": "When I want to…",
+          "use": "Reach for"
+        },
+        "rows": [
+          {
+            "want": "Do real work and not think about it",
+            "use": "Opus 5"
+          },
+          {
+            "want": "Move fast on something that is not hard",
+            "use": "Sonnet 5"
+          },
+          {
+            "want": "Keep a long session affordable",
+            "use": "Sonnet 5"
+          },
+          {
+            "want": "Rename a symbol or fix an import",
+            "use": "Haiku 4.5"
+          },
+          {
+            "want": "Run the same small job hundreds of times",
+            "use": "Haiku 4.5"
+          },
+          {
+            "want": "Give a subagent a cheap worker model",
+            "use": "Haiku 4.5"
+          },
+          {
+            "want": "Hand over a problem that has beaten me twice",
+            "use": "Fable 5.1"
+          },
+          {
+            "want": "Start something bigger than one sitting",
+            "use": "Fable 5.1"
+          },
+          {
+            "want": "Plan with the big model, build with the cheap one",
+            "use": "The opusplan alias"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-70",
+      "type": "callout",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "icon": "✨",
+        "title": "Fable is never the default — you have to ask",
+        "body": "Neither Fable model is the starting model on any plan or provider. Select one explicitly with /model fable or claude --model fable. Depending on your plan and seat, Fable usage can bill to usage credits rather than your plan's included limits; when it does, Claude Code asks you to confirm before the first request goes out."
+      }
+    },
+    {
+      "id": "text_block-80",
+      "type": "text_block",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "heading": "The model is only one of three dials",
+        "body": "Changing model is the blunt control. Two finer ones sit alongside it, and they interact:\n\n- **Effort** decides how much reasoning the model you picked will spend. Sonnet 5 at high effort can beat Opus 5 at low effort on the same task — and cost less. Effort is saved per model, so switching model can change the level in use; the session header names both.\n- **Fast mode** (`/fast`) makes Opus answer up to 2.5× faster at a higher price per token. It is Opus-only, and it does not change the model's quality.\n\nIf you find yourself reaching for a bigger model, try raising effort on the one you are on first. It is often the cheaper fix. The [Effort & Thinking lesson](/claude-code/effort-thinking) covers both dials properly.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "callout-90",
+      "type": "callout",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "icon": "💰",
+        "title": "Know what you are spending",
+        "body": "/usage shows the current session's token use and dollar cost, broken down by model, alongside your plan's usage bars. /cost and /stats open the same screen. Run it after an hour on a new model — one look usually settles the argument about which one you should be on."
+      }
+    },
+    {
+      "id": "reference_list-100",
+      "type": "reference_list",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "heading": "Read the source",
+        "note": "The official documentation behind everything on this page.",
+        "references": [
+          {
+            "label": "Model configuration — aliases, switching, effort",
+            "href": "https://code.claude.com/docs/en/model-config"
+          },
+          {
+            "label": "Speed up responses with fast mode",
+            "href": "https://code.claude.com/docs/en/fast-mode"
+          },
+          {
+            "label": "Manage costs effectively",
+            "href": "https://code.claude.com/docs/en/costs"
+          },
+          {
+            "label": "Claude model overview and pricing",
+            "href": "https://platform.claude.com/docs/en/about-claude/models/overview"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-110",
+      "type": "callout",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Modes",
+        "body": "You have picked the brain. Next comes the shape of the session it runs in — interactive, scripted or headless, and how much it may do without asking you first.",
+        "cta": {
+          "label": "Modes",
+          "href": "/claude-code/modes"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-120",
+      "type": "progress_marker",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson done once you have switched models at least once.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "models"
       }
