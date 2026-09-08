@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react'
 import { UserRound, Sun, Moon, Menu, X } from 'lucide-react'
 import type { SectionContent } from '@shared/content'
@@ -18,15 +18,18 @@ function holdMeasurement(until: { current: number }) {
   until.current = performance.now() + HOLD_MS
 }
 
+/** Anything the router cannot answer for: another site, a mail client, a phone. */
+function isExternal(href: string): boolean {
+  return /^([a-z]+:)?\/\//i.test(href) || /^(mailto:|tel:)/i.test(href)
+}
+
 /** A bare `#id` scrolls nowhere from another page, so links are page-absolute
- *  (`/#products`). On the page that owns the anchor, scroll instead of navigate. */
-function hashOnThisPage(href: string): string | null {
-  const hash = href.startsWith('#') ? href : href.match(/^\/?(#.+)$/)?.[1] ?? null
-  if (hash) return hash
-  const [path, frag] = href.split('#')
-  if (frag && (path === '/' || path === '') && window.location.pathname === '/') return `#${frag}`
-  if (frag && path === window.location.pathname) return `#${frag}`
-  return null
+ *  (`/#products`). Split one into the page that owns the anchor and the anchor
+ *  itself; a bare hash belongs to whatever page the reader is on. */
+function parseHref(href: string, pathname: string): { path: string; hash: string } {
+  if (href.startsWith('#')) return { path: pathname, hash: href.slice(1) }
+  const [rawPath, frag = ''] = href.split('#')
+  return { path: rawPath || '/', hash: frag }
 }
 
 export default function Nav({
@@ -38,10 +41,12 @@ export default function Nav({
 }: SectionContent['nav']) {
   const { user } = useProgress()
   const { theme, toggleTheme } = useTheme()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
   const [active, setActive] = useState('')
   const [scrolled, setScrolled] = useState(false)
-  /* Below `md` the link list does not fit the pill, so it moves into a
-     disclosure. Without this the bar has no navigation at all on a phone. */
+  /* Below `lg` six links do not fit the pill without wrapping, so they move
+     into a disclosure. Without this the bar has no navigation at all there. */
   const [menuOpen, setMenuOpen] = useState(false)
   const motionOn = useMotionOn()
   // computed, not literal: the nav also renders inside preview frames, and two
@@ -54,6 +59,8 @@ export default function Nav({
    * the hold, because the reader has taken back control. (design.md §16)
    */
   const committedUntil = useRef(0)
+  /** An anchor on another page: navigate first, scroll once it has mounted. */
+  const pendingHash = useRef('')
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 })
 
@@ -88,16 +95,34 @@ export default function Nav({
       window.removeEventListener('touchstart', cancelHold)
       observer.disconnect()
     }
-  }, [links])
+  }, [links, pathname])
 
-  // Esc closes the disclosure, and widening past `md` closes it too — the
+  /**
+   * A link to an anchor on another page navigates first. The route change lands
+   * the new page at its top (App's ScrollReset), so the scroll has to happen
+   * after that, on the next frame — otherwise Lenis is handed two destinations
+   * in one tick and keeps the first.
+   */
+  useEffect(() => {
+    const hash = pendingHash.current
+    if (!hash) return
+    pendingHash.current = ''
+    const frame = requestAnimationFrame(() => {
+      setActive(hash)
+      holdMeasurement(committedUntil)
+      scrollToTarget(`#${hash}`)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [pathname])
+
+  // Esc closes the disclosure, and widening past `lg` closes it too — the
   // links reappear in the pill, and a panel left open would duplicate them.
   useEffect(() => {
     if (!menuOpen) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false)
     }
-    const desktop = window.matchMedia('(min-width: 768px)')
+    const desktop = window.matchMedia('(min-width: 1024px)')
     const onWide = () => desktop.matches && setMenuOpen(false)
     window.addEventListener('keydown', onKey)
     desktop.addEventListener('change', onWide)
@@ -107,19 +132,37 @@ export default function Nav({
     }
   }, [menuOpen])
 
-  /** Follow a nav link: scroll when its anchor is on this page, navigate otherwise. */
+  /**
+   * Follow a nav link: scroll when its anchor is on this page, route when it is
+   * somewhere else on the site, and leave the app only for a real URL — a full
+   * page load between two pages of a single-page app throws away the whole
+   * bundle to render markup React already has.
+   */
   const go = (href: string) => {
     setMenuOpen(false)
-    const hash = hashOnThisPage(href)
-    if (hash) {
+    if (isExternal(href)) {
+      window.location.assign(href)
+      return
+    }
+    const { path, hash } = parseHref(href, pathname)
+    if (hash && path === pathname) {
       // commit the destination and hold measurement while the page travels;
       // hand-scrolling cancels the hold
-      setActive(hash.slice(1))
+      setActive(hash)
       holdMeasurement(committedUntil)
-      scrollToTarget(hash)
-    } else {
-      window.location.assign(href)
+      scrollToTarget(`#${hash}`)
+      return
     }
+    pendingHash.current = hash
+    navigate(hash ? `${path}#${hash}` : path)
+  }
+
+  /** Current when its anchor is the one in view, or when it names this page. */
+  const isCurrent = (href: string) => {
+    if (isExternal(href)) return false
+    const { path, hash } = parseHref(href, pathname)
+    if (hash) return path === pathname && active === hash
+    return pathname === path || (path !== '/' && pathname.startsWith(`${path}/`))
   }
 
   return (
@@ -134,17 +177,16 @@ export default function Nav({
           >
             <button
               type="button"
-              onClick={() => scrollToTarget(0)}
+              onClick={() => (pathname === '/' ? scrollToTarget(0) : navigate('/'))}
               className="mr-3 font-display text-lg font-semibold tracking-tight text-ink"
             >
               {wordmark}
               <span className="text-coral">{accent}</span>
             </button>
 
-            <ul className="hidden items-center gap-1 md:flex">
+            <ul className="hidden items-center gap-1 lg:flex">
               {links.map((link) => {
-                const id = link.href.split('#')[1] ?? ''
-                const isActive = Boolean(id) && active === id
+                const isActive = isCurrent(link.href)
 
                 return (
                   <li key={link.href} className="relative">
@@ -176,7 +218,7 @@ export default function Nav({
                 aria-expanded={menuOpen}
                 aria-controls={menuId}
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-                className="ml-3 inline-flex items-center justify-center rounded-full border border-line p-2 text-muted transition-colors hover:border-coral/40 hover:text-ink md:hidden"
+                className="ml-3 inline-flex items-center justify-center rounded-full border border-line p-2 text-muted transition-colors hover:border-coral/40 hover:text-ink lg:hidden"
               >
                 {menuOpen ? <X size={15} /> : <Menu size={15} />}
               </button>
@@ -204,7 +246,7 @@ export default function Nav({
             )}
           </motion.nav>
 
-          {/* The same links as a panel under the pill, below `md`. */}
+          {/* The same links as a panel under the pill, below `lg`. */}
           <AnimatePresence>
             {menuOpen && (
               <motion.div
@@ -213,12 +255,11 @@ export default function Nav({
                 animate={{ opacity: 1, y: 0 }}
                 exit={motionOn ? { opacity: 0, y: -8 } : undefined}
                 transition={{ duration: 0.22, ease: EASE }}
-                className="glass-panel absolute inset-x-0 top-full mt-2 overflow-hidden rounded-3xl p-2 md:hidden"
+                className="glass-panel absolute inset-x-0 top-full mt-2 overflow-hidden rounded-3xl p-2 lg:hidden"
               >
                 <ul>
                   {links.map((link) => {
-                    const id = link.href.split('#')[1] ?? ''
-                    const isActive = Boolean(id) && active === id
+                    const isActive = isCurrent(link.href)
                     return (
                       <li key={link.href}>
                         <button

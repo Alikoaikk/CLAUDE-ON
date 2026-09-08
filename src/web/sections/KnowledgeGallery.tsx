@@ -34,6 +34,14 @@ function CardItem({ card, index }: { card: Card; index: number }) {
       </div>
       <h3 className="mt-6 font-display text-2xl font-medium text-ink">{card.name}</h3>
       {card.blurb && <p className="mt-2 text-sm leading-relaxed text-muted">{card.blurb}</p>}
+      {/* A finished guide says nothing: "Done" on every card is noise, and the
+          mark is only worth the reader's attention when it warns them. */}
+      {card.status !== 'Done' && (
+        <span className="mt-auto flex items-center gap-2 pt-6 font-mono text-[10px] tracking-[0.2em] text-faint uppercase">
+          <span className="h-1.5 w-1.5 rounded-full bg-coral/60" aria-hidden="true" />
+          {card.status}
+        </span>
+      )}
     </>
   )
 

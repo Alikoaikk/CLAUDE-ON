@@ -1,7 +1,7 @@
 {
   "slug": "block-demo",
   "title": "Block demo",
-  "description": "Every block in the library, rendered for reference. Kept off the site.",
+  "description": "An editor reference, not a page on the site: every block in the library rendered once so you can see what each one looks like before adding it.",
   "published": false,
   "sections": [
     {
@@ -252,22 +252,22 @@
       "sort_order": 110,
       "visible": true,
       "content": {
-        "heading": "What\u2019s included",
+        "heading": "What’s included",
         "lead": "",
         "columns": 3,
         "items": [
           {
-            "icon": "\u26a1",
+            "icon": "⚡",
             "title": "Fast",
             "body": "A sentence about this one."
           },
           {
-            "icon": "\ud83d\udd12",
+            "icon": "🔒",
             "title": "Private",
             "body": "A sentence about this one."
           },
           {
-            "icon": "\ud83e\udde9",
+            "icon": "🧩",
             "title": "Extensible",
             "body": "A sentence about this one."
           }
