@@ -10,6 +10,7 @@ import ModelDetailPage from './pages/ModelDetailPage'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
 import PreviewPage from './pages/PreviewPage'
+import NotFoundPage from './pages/NotFoundPage'
 import AdminLayout from '@cms/ui/AdminLayout'
 import Dashboard from './pages/admin/Dashboard'
 import BlocksLibrary from './pages/admin/BlocksLibrary'
@@ -130,11 +131,15 @@ export default function App() {
                         anything an editor makes next. Both addresses go through
                         SitePage, which serves a page only at the address it
                         actually claims; unknown slugs fall through to the retired
-                        Notion mirror, then home. The two-segment route sits after
-                        every bespoke one, so it never shadows them. */}
+                        Notion mirror, and then to the not-found page. The
+                        two-segment route sits after every bespoke one, so it
+                        never shadows them. */}
                     <Route path="/:slug" element={<SitePage />} />
                     <Route path="/:parent/:slug" element={<SitePage />} />
-                    <Route path="*" element={<Home />} />
+                    {/* Deeper than two segments, or nothing claims it: say so.
+                        Rendering the front page here made every dead link look
+                        like a working one, to a reader and to a crawler. */}
+                    <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </div>
               }
