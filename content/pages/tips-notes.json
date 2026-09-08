@@ -1,32 +1,497 @@
 {
   "slug": "tips-notes",
   "title": "Tips & Notes",
-  "description": "Best practices, common mistakes, and pro tips for getting the most out of Claude Code",
+  "description": "The habits that make Claude Code work, the mistakes that waste your time, and the commands and shortcuts worth memorizing.",
   "published": true,
   "parent": "claude-code",
   "layout": "lesson",
   "icon": "💡",
   "progressId": "tips-notes",
+  "showToc": true,
   "navOrder": 110,
   "sections": [
     {
-      "id": "text_block-10",
-      "type": "text_block",
+      "id": "section_intro-10",
+      "type": "section_intro",
       "sort_order": 10,
       "visible": true,
       "content": {
-        "heading": "Tips & Notes",
-        "body": "This lesson is being written. The rest of the path is ready — carry on and come back to it.",
+        "chapter": "01",
+        "kicker": "the short version",
+        "title": "Habits that make Claude Code work",
+        "lead": "Almost every practice below comes back to one constraint: the context window fills up fast, and Claude gets less reliable as it fills. Keep the context small and the instructions precise, and most other problems go away.",
+        "anchorId": "best-practices"
+      }
+    },
+    {
+      "id": "feature_list-20",
+      "type": "feature_list",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "Eight things to do every time",
+        "lead": "",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "🧭",
+            "title": "Start with /init",
+            "body": "In a new project, /init reads your codebase and writes a CLAUDE.md — the memo Claude loads at the start of every session. Keep it short and concrete; a bloated one gets ignored."
+          },
+          {
+            "icon": "🗺️",
+            "title": "Plan before you build",
+            "body": "Press Shift+Tab until the status bar shows plan mode. Claude explores and proposes an approach without touching a file, and you approve it before any code is written."
+          },
+          {
+            "icon": "🎯",
+            "title": "Be specific",
+            "body": "Name the file, the scenario, and what \"fixed\" looks like. Every detail you leave out is a correction you pay for later."
+          },
+          {
+            "icon": "✅",
+            "title": "Give it a way to verify",
+            "body": "A test suite, a build, a linter, a screenshot to compare against. With a check it can run, Claude closes its own loop instead of stopping at \"looks done\"."
+          },
+          {
+            "icon": "🧹",
+            "title": "Clear between tasks",
+            "body": "Run /clear when you switch to unrelated work. Stale context costs tokens on every later message and crowds out the instructions that matter."
+          },
+          {
+            "icon": "📦",
+            "title": "Commit in small pieces",
+            "body": "Ask for a commit as soon as a change works, before starting the next one. Checkpoints only track edits made through Claude's file tools, so git is your real undo."
+          },
+          {
+            "icon": "⏪",
+            "title": "Course-correct early",
+            "body": "Press Esc the moment Claude heads the wrong way — the context is kept, so you can redirect. Two failed corrections in a row means it is time to /clear and rewrite the prompt."
+          },
+          {
+            "icon": "🧾",
+            "title": "Ask for evidence",
+            "body": "Have Claude show the test output or the command it ran, not an assurance that it worked. Reading the evidence is faster than re-running the check yourself."
+          }
+        ]
+      }
+    },
+    {
+      "id": "use_case_table-30",
+      "type": "use_case_table",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "heading": "Vague in, corrections out",
+        "columns": {
+          "want": "Instead of",
+          "use": "Ask for"
+        },
+        "rows": [
+          {
+            "want": "fix the login bug",
+            "use": "users report that login fails after a session timeout. check the auth flow in src/auth/, especially token refresh. write a failing test that reproduces it, then fix it"
+          },
+          {
+            "want": "add tests for foo.py",
+            "use": "write a test for foo.py covering the edge case where the user is logged out. avoid mocks"
+          },
+          {
+            "want": "add a calendar widget",
+            "use": "look at how the existing widgets on the home page are built — HotDogWidget.php is a good example — and follow that pattern, using only libraries the codebase already has"
+          },
+          {
+            "want": "make the dashboard look better",
+            "use": "[paste a screenshot] implement this design, take a screenshot of the result, compare it to the original, list the differences and fix them"
+          },
+          {
+            "want": "the build is failing",
+            "use": "the build fails with this error: [paste it]. fix the root cause and verify the build succeeds — do not suppress the error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-40",
+      "type": "callout",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "icon": "✅",
+        "title": "Close the loop",
+        "body": "Claude stops when the work looks done, and without a check it can run, \"looks done\" is the only signal it has — which makes you the verification loop. Give it something that returns pass or fail: a test command, a build, a linter, a screenshot to diff. Then it runs the check, reads the result, and iterates without you.",
+        "cta": {
+          "label": "Best practices, in full",
+          "href": "https://code.claude.com/docs/en/best-practices"
+        }
+      }
+    },
+    {
+      "id": "section_intro-50",
+      "type": "section_intro",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "what goes wrong",
+        "title": "Six ways people lose an afternoon",
+        "lead": "These are the failure patterns worth recognizing early, because each one is cheap to fix and expensive to sit in.",
+        "anchorId": "common-mistakes"
+      }
+    },
+    {
+      "id": "card_grid-60",
+      "type": "card_grid",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "",
+        "columns": 3,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "🗑️",
+            "title": "The kitchen sink session",
+            "body": "One task, then an unrelated question, then back to the first. Half the context is now noise. Fix: /clear between unrelated tasks.",
+            "href": ""
+          },
+          {
+            "icon": "🔁",
+            "title": "Correcting over and over",
+            "body": "Claude gets it wrong, you correct it, it is still wrong. The context is full of failed approaches. Fix: after two corrections, /clear and write a better prompt with what you just learned.",
+            "href": ""
+          },
+          {
+            "icon": "📚",
+            "title": "The over-specified CLAUDE.md",
+            "body": "A long file means the rules that matter get lost in the noise. Fix: prune it. If Claude already does something right without the instruction, delete the instruction.",
+            "href": ""
+          },
+          {
+            "icon": "🥊",
+            "title": "Fighting the tool",
+            "body": "You retype the same correction every session instead of writing it down. Fix: a correction you repeat belongs in CLAUDE.md — and anything that must happen every time without exception belongs in a hook.",
+            "href": ""
+          },
+          {
+            "icon": "🤞",
+            "title": "Accepting it because it looks right",
+            "body": "A plausible implementation that misses the edge cases, merged unread. Fix: read the diff, and never ship a change you have no way to verify.",
+            "href": ""
+          },
+          {
+            "icon": "🕳️",
+            "title": "The infinite exploration",
+            "body": "\"Investigate X\" with no scope, so Claude reads hundreds of files and the context is gone. Fix: scope the question, or send a subagent so the reading stays out of your session.",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-70",
+      "type": "section_intro",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "at the prompt",
+        "title": "Shortcuts worth putting in your fingers",
+        "lead": "Interactive mode has a handful of keys and prefixes that do most of the work. These are the ones you will use daily.",
+        "anchorId": "shortcuts"
+      }
+    },
+    {
+      "id": "use_case_table-80",
+      "type": "use_case_table",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "columns": {
+          "want": "Press or type",
+          "use": "What happens"
+        },
+        "rows": [
+          {
+            "want": "Shift+Tab",
+            "use": "Cycle permission modes, including plan mode. The status line always shows which mode you are in."
+          },
+          {
+            "want": "Esc",
+            "use": "Interrupt Claude mid-action, or close a dialog. The context is kept, so you can redirect instead of starting over."
+          },
+          {
+            "want": "Esc Esc",
+            "use": "Open the rewind menu: restore the conversation, the code, or both to an earlier point. /rewind does the same thing."
+          },
+          {
+            "want": "Ctrl+C",
+            "use": "Interrupt, or clear what you have typed. Ctrl+D exits the session."
+          },
+          {
+            "want": "! at the start of a line",
+            "use": "Shell mode. The command runs directly without Claude approving it, its output joins the session, and Claude responds to it."
+          },
+          {
+            "want": "@",
+            "use": "File path autocomplete. Mention a file and Claude reads it before answering, instead of hunting for it."
+          },
+          {
+            "want": "/",
+            "use": "The command and skill menu. Type a few letters to filter it, Tab to complete."
+          },
+          {
+            "want": "Ctrl+R",
+            "use": "Reverse search through your command history. Press it again to cycle back through older matches."
+          },
+          {
+            "want": "? on an empty prompt",
+            "use": "Toggle the shortcut help panel, so you never have to remember this table."
+          },
+          {
+            "want": "typing while Claude works",
+            "use": "The message is queued and sent when the turn ends, rather than interrupting it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-90",
+      "type": "section_intro",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "chapter": "04",
+        "kicker": "the menu",
+        "title": "Slash commands worth knowing",
+        "lead": "There are far more than these. Type / in a session to see the full list, filtered as you type — this is the subset that earns its place in your memory.",
+        "anchorId": "slash-commands"
+      }
+    },
+    {
+      "id": "feature_list-100",
+      "type": "feature_list",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "",
+        "columns": 3,
+        "items": [
+          {
+            "icon": "",
+            "title": "/help",
+            "body": "Show help and the commands available to you."
+          },
+          {
+            "icon": "",
+            "title": "/clear",
+            "body": "Start a new conversation with empty context. The single most useful command on this list."
+          },
+          {
+            "icon": "",
+            "title": "/compact",
+            "body": "Summarize the conversation so far to free up context. Pass instructions to say what to preserve."
+          },
+          {
+            "icon": "",
+            "title": "/context",
+            "body": "Show what is filling your context window, as a grid, with suggestions for trimming it."
+          },
+          {
+            "icon": "",
+            "title": "/usage",
+            "body": "Session cost, plan limits, and activity stats."
+          },
+          {
+            "icon": "",
+            "title": "/cost",
+            "body": "An alias for /usage."
+          },
+          {
+            "icon": "",
+            "title": "/model",
+            "body": "Switch model, and save it as the default for new sessions."
+          },
+          {
+            "icon": "",
+            "title": "/effort",
+            "body": "Set how hard Claude thinks before answering: low through xhigh, plus max and auto."
+          },
+          {
+            "icon": "",
+            "title": "/fast",
+            "body": "Toggle fast mode on or off, where the model supports it."
+          },
+          {
+            "icon": "",
+            "title": "/permissions",
+            "body": "Manage the allow, ask, and deny rules that decide what Claude may do unattended."
+          },
+          {
+            "icon": "",
+            "title": "/config",
+            "body": "Open settings — theme, model, output style — or set a single key directly."
+          },
+          {
+            "icon": "",
+            "title": "/doctor",
+            "body": "Run a setup checkup that diagnoses installation, PATH, and configuration problems, and can fix them."
+          },
+          {
+            "icon": "",
+            "title": "/resume",
+            "body": "Reopen a past conversation by name, or pick one from a list. /continue is an alias."
+          },
+          {
+            "icon": "",
+            "title": "/rewind",
+            "body": "Roll the conversation, the code, or both back to an earlier checkpoint."
+          },
+          {
+            "icon": "",
+            "title": "/review",
+            "body": "Review the current diff, or a pull request number, branch, or path you name."
+          },
+          {
+            "icon": "",
+            "title": "/init",
+            "body": "Write a starting CLAUDE.md from what Claude finds in your project."
+          },
+          {
+            "icon": "",
+            "title": "/memory",
+            "body": "Edit your CLAUDE.md files, and turn auto memory on or off."
+          },
+          {
+            "icon": "",
+            "title": "/mcp",
+            "body": "Manage MCP server connections and their authentication."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-110",
+      "type": "section_intro",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "chapter": "05",
+        "kicker": "spend",
+        "title": "Keeping the bill down",
+        "lead": "Cost tracks context size. Every turn sends the conversation back to the model — Claude Code caches the repeated parts, but a window full of things you no longer need still costs you on every message.",
+        "anchorId": "cost-hygiene"
+      }
+    },
+    {
+      "id": "text_block-120",
+      "type": "text_block",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "body": "- Run `/usage` to see what the session has cost, and `/context` to see what is filling the window.\n- `/clear` between unrelated tasks. Use `/rename` first if you may want to come back to it with `/resume`.\n- Match the model to the job. `/model` switches mid-session, and `/effort` lowers the thinking budget for work that does not need it.\n- Send verbose work to a subagent. Test runs, log files and documentation reads stay in its context; only the summary comes back to yours.\n- Prefer a CLI tool over an MCP server when one exists — `gh`, `aws` and `gcloud` add no per-tool listing to your context at all. Run `/mcp` to disable servers you are not using.\n- Move rarely-needed instructions out of CLAUDE.md and into a skill, so they load on demand instead of in every session.",
         "align": "left"
       }
     },
     {
-      "id": "progress_marker-20",
-      "type": "progress_marker",
-      "sort_order": 20,
+      "id": "faq-130",
+      "type": "faq",
+      "sort_order": 130,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "Questions people ask on day one",
+        "lead": "",
+        "items": [
+          {
+            "question": "Can it see my whole repo?",
+            "answer": "Not all at once. Claude Code reads files on demand — the ones you point at with `@`, the ones its own searches turn up, and the `CLAUDE.md` files above your working directory. Nothing is indexed or uploaded in advance. To keep it out of something, add a deny rule such as `Read(./.env)` or `Read(./secrets/**)` in `/permissions`."
+          },
+          {
+            "question": "Does it run commands without asking?",
+            "answer": "That depends on the permission mode. On Pro, Max and Team plans, interactive terminal sessions start in auto mode: a separate classifier reviews actions and blocks the risky ones, instead of asking you about each. On other plans they start in manual mode, where Claude asks before it writes a file or runs a command. Press `Shift+Tab` to change mode for the session, and use `/permissions` for standing rules."
+          },
+          {
+            "question": "What is the difference between a skill and an MCP server?",
+            "answer": "A skill is a markdown file in `.claude/skills/` that teaches Claude something — a convention, a checklist, a repeatable workflow — and it loads only when it is relevant. An MCP server is a live connection to an outside system that hands Claude new tools to call, such as your issue tracker or your database. Skills are knowledge; MCP servers are reach."
+          },
+          {
+            "question": "How do I stop it?",
+            "answer": "Press `Esc` to interrupt the current action; the context is kept, so you can redirect rather than start over. Press `Esc` twice, or run `/rewind`, to roll the conversation and the files back to an earlier checkpoint. `Ctrl+C` interrupts or clears your input, and `Ctrl+D` exits the session."
+          },
+          {
+            "question": "Where does it store its files?",
+            "answer": "Project configuration lives in the repo: `CLAUDE.md` at the root, and a `.claude/` folder beside it holding skills, subagents, settings and hooks — all meant to be committed and shared. Personal configuration lives in `~/.claude` in your home directory, together with transcripts, prompt history, and the auto memory Claude keeps per project."
+          },
+          {
+            "question": "Do I have to keep re-explaining my project?",
+            "answer": "No. `CLAUDE.md` is read at the start of every session, and auto memory lets Claude keep its own notes on your preferences and the corrections you give it. Run `/memory` to read or edit both."
+          },
+          {
+            "question": "It ignored an instruction in CLAUDE.md. Why?",
+            "answer": "Usually because the file is too long, so the rule that matters is lost among rules that do not. Prune it, add emphasis to the one line that keeps being skipped, and remember that CLAUDE.md is context rather than enforcement — if something must happen every single time, write a hook instead."
+          }
+        ]
+      }
+    },
+    {
+      "id": "reference_list-140",
+      "type": "reference_list",
+      "sort_order": 140,
       "visible": true,
       "content": {
-        "label": "Mark this lesson once you have finished it.",
+        "heading": "References",
+        "note": "The official documentation behind this lesson.",
+        "references": [
+          {
+            "label": "Best practices for Claude Code",
+            "href": "https://code.claude.com/docs/en/best-practices"
+          },
+          {
+            "label": "Slash commands",
+            "href": "https://code.claude.com/docs/en/commands"
+          },
+          {
+            "label": "Interactive mode",
+            "href": "https://code.claude.com/docs/en/interactive-mode"
+          },
+          {
+            "label": "Manage costs effectively",
+            "href": "https://code.claude.com/docs/en/costs"
+          },
+          {
+            "label": "Troubleshooting",
+            "href": "https://code.claude.com/docs/en/troubleshooting"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-150",
+      "type": "callout",
+      "sort_order": 150,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "That is the whole path",
+        "body": "You have worked through every lesson in the course, from installing Claude Code to the notes on this page. The hub keeps the path and your progress together, so come back to any lesson whenever you need it.",
+        "cta": {
+          "label": "Back to the course",
+          "href": "/claude-code"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-160",
+      "type": "progress_marker",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson done — and with it, the last one on the path.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "tips-notes"
       }

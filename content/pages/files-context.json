@@ -1,32 +1,333 @@
 {
   "slug": "files-context",
   "title": "Files & Context",
-  "description": "How Claude Code reads your codebase and how to give it the right context",
+  "description": "How Claude Code reads your codebase, what it remembers between sessions, and how to keep the context window working for you.",
   "published": true,
   "parent": "claude-code",
   "layout": "lesson",
   "icon": "📁",
   "progressId": "files-context",
+  "showToc": true,
   "navOrder": 60,
   "sections": [
     {
-      "id": "text_block-10",
-      "type": "text_block",
+      "id": "section_intro-10",
+      "type": "section_intro",
       "sort_order": 10,
       "visible": true,
       "content": {
-        "heading": "Files & Context",
-        "body": "This lesson is being written. The rest of the path is ready — carry on and come back to it.",
+        "chapter": "01",
+        "kicker": "how it reads your code",
+        "title": "Claude reads on demand, not in advance.",
+        "lead": "There is no upfront indexing step and no embedding database. When Claude Code needs to know something about your project, it searches and opens files the way you would — with grep, with glob patterns, with a file reader — and only the parts it opens end up in the conversation.",
+        "anchorId": "how-claude-reads-your-code"
+      }
+    },
+    {
+      "id": "text_block-20",
+      "type": "text_block",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "Why that matters to you",
+        "body": "Two consequences follow from reading on demand, and both are yours to steer.\n\n**Claude only knows what it has looked at.** Ask a vague question about a large repository and it will spend a turn or two hunting. Point it at the right file and it starts from the answer. A good prompt often just names the place.\n\n**Everything it reads stays in the conversation.** A 2,000-line file you asked about is still occupying room ten messages later. Reading is not free, which is what the rest of this lesson is about.\n\nBy default Claude can read and edit inside the directory you started it in. `/add-dir <path>` adds another one for the current session, and `claude --add-dir ../shared-lib` does the same at launch.",
         "align": "left"
       }
     },
     {
-      "id": "progress_marker-20",
-      "type": "progress_marker",
-      "sort_order": 20,
+      "id": "code_sample-30",
+      "type": "code_sample",
+      "sort_order": 30,
       "visible": true,
       "content": {
-        "label": "Mark this lesson once you have finished it.",
+        "heading": "Point at files with @",
+        "lead": "Typing @ in the prompt opens file-path autocomplete. Matching is fuzzy, so a partial name is usually enough, and a trailing slash means “the whole folder”.",
+        "filename": "Claude Code prompt",
+        "lang": "text",
+        "code": "Explain the logic in @auth            # fuzzy-matches auth.js, AuthService.ts, …\n\nWhat is in @src/components/           # a trailing slash pulls in the folder\n\nCompare @src/api/client.ts with @src/api/legacy-client.ts and tell me what drifted"
+      }
+    },
+    {
+      "id": "section_intro-40",
+      "type": "section_intro",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "what carries over",
+        "title": "Memory: CLAUDE.md and Claude's own notes",
+        "lead": "Every session starts with an empty context window. Two mechanisms carry knowledge across that boundary: CLAUDE.md files, which you write, and auto memory, which Claude writes for itself. Both load at the start of every conversation.",
+        "anchorId": "memory"
+      }
+    },
+    {
+      "id": "feature_list-50",
+      "type": "feature_list",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "Where a CLAUDE.md can live",
+        "lead": "Listed from broadest scope to most specific. They are concatenated rather than overriding each other, so a project rule lands in context after a personal one.",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "🏢",
+            "title": "Managed policy",
+            "body": "/etc/claude-code/CLAUDE.md on Linux and WSL, with equivalents on macOS and Windows. Organization-wide instructions, deployed by whoever runs your machines."
+          },
+          {
+            "icon": "👤",
+            "title": "User — ~/.claude/CLAUDE.md",
+            "body": "Your preferences, in every project you open. Personal style, the tools you like, the habits you keep correcting."
+          },
+          {
+            "icon": "📁",
+            "title": "Project — ./CLAUDE.md",
+            "body": "The one that matters most, and the one /init writes. ./.claude/CLAUDE.md works too. Commit it: the whole team gets the same context."
+          },
+          {
+            "icon": "🔒",
+            "title": "Local — ./CLAUDE.local.md",
+            "body": "Your private notes for this project — sandbox URLs, test data, personal shortcuts. Add it to .gitignore so it stays yours."
+          }
+        ]
+      }
+    },
+    {
+      "id": "text_block-60",
+      "type": "text_block",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "heading": "Keeping memory in shape",
+        "body": "- Run `/memory` to list every memory file in play, open one in your editor, and toggle auto memory on or off.\n- Aim for **under 200 lines** per CLAUDE.md. It is read in full at the start of every session, so a long file costs tokens every time and gets followed less closely, not more.\n- Split large instruction sets into `.claude/rules/`. A rule with a `paths:` header loads only when Claude touches files it matches, which keeps the startup cost down.\n- Pull in other files with `@path/to/file` inside a CLAUDE.md. Imports resolve relative to the file that references them and nest up to four levels deep. Wrap a path in backticks when you want to mention it without importing it.\n- Claude Code reads `CLAUDE.md`, not `AGENTS.md`. If your repository already has an `AGENTS.md` for other tools, put a single line — `@AGENTS.md` — in your CLAUDE.md and both stay in sync.\n\nFiles in directories above your working directory load at launch. Files in subdirectories load on demand, when Claude reads something in that folder.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "callout-70",
+      "type": "callout",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "icon": "🧾",
+        "title": "Auto memory: the notes Claude keeps",
+        "body": "Auto memory is on by default. As you work, Claude saves short notes for itself — your role and preferences, corrections you gave it, decisions it could not derive from the code, and where to find things outside the repository. It skips anything the codebase already tells it and anything your CLAUDE.md already says.\n\nThe notes live in ~/.claude/projects/<project>/memory/ as plain markdown you can edit or delete. An index file, MEMORY.md, is loaded at the start of every session — the first 200 lines or 25KB of it — and the detailed topic files are read only when Claude needs them. It is per machine and per repository, and /memory is where you audit or switch it off."
+      }
+    },
+    {
+      "id": "section_intro-80",
+      "type": "section_intro",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "the room it has",
+        "title": "The context window",
+        "lead": "The context window is everything Claude knows right now: the system prompt, your CLAUDE.md and auto memory, the names of every MCP tool and skill available, then your messages, its replies, and every file it has read. It has a size, and long sessions reach it.",
+        "anchorId": "the-context-window"
+      }
+    },
+    {
+      "id": "text_block-90",
+      "type": "text_block",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "heading": "What fills it up",
+        "body": "A surprising amount is spent before you type a word — the system prompt, memory files, tool and skill descriptions, and your environment. After that it is conversation and file reads, and file reads dominate.\n\nWhen the window gets close to full, Claude Code **compacts** automatically: it replaces the history with a structured summary and carries on, so a long session does not simply stop. Compaction is not free, though — detail is lost. What comes back afterwards is re-read from disk: your CLAUDE.md, auto memory, any plan from plan mode, and up to five of the files Claude most recently worked on.\n\nRoom varies by model. Fable 5.1, Opus 5 and Sonnet 5 run with a 1 million token window; Haiku 4.5 has 200K.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-100",
+      "type": "code_sample",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "heading": "The four commands that manage it",
+        "lead": "/context is the one to reach for first — it draws what is actually in the window right now, by category, with suggestions about what is bloating it.",
+        "filename": "Terminal",
+        "lang": "bash",
+        "code": "/context                              # what is filling the window, as a grid\n/compact                              # summarize the conversation, keep going\n/compact focus on the auth bug fix    # summarize, but keep this part in detail\n/clear                                # empty the context and start a new conversation\n/autocompact 500k                     # compact earlier than the default"
+      }
+    },
+    {
+      "id": "use_case_table-110",
+      "type": "use_case_table",
+      "sort_order": 110,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "Compact, clear, or delegate?",
+        "columns": {
+          "want": "When I want to…",
+          "use": "Use"
+        },
+        "rows": [
+          {
+            "want": "See what is eating the window",
+            "use": "/context"
+          },
+          {
+            "want": "Keep going on the same task with less baggage",
+            "use": "/compact"
+          },
+          {
+            "want": "Move on to unrelated work",
+            "use": "/clear"
+          },
+          {
+            "want": "Compress only part of the conversation",
+            "use": "/rewind"
+          },
+          {
+            "want": "Read a lot without paying for it later",
+            "use": "A subagent"
+          },
+          {
+            "want": "Stop hitting the limit so often",
+            "use": "A shorter CLAUDE.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-120",
+      "type": "section_intro",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "chapter": "04",
+        "kicker": "undo, and come back tomorrow",
+        "title": "Sessions, checkpoints and rewind",
+        "lead": "A session is a saved conversation tied to a directory. A checkpoint is a snapshot of your files taken before each of your prompts. Between them, very little is ever really lost.",
+        "anchorId": "sessions-and-rewind"
+      }
+    },
+    {
+      "id": "text_block-130",
+      "type": "text_block",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "heading": "Going back",
+        "body": "**Sessions.** `claude --continue` reopens the most recent conversation in this directory and `claude --resume` opens a picker; `/resume` switches without leaving. Name them — `claude -n auth-refactor`, or `/rename` mid-session — and they become findable instead of a list of timestamps. `/branch` copies the conversation so far and switches you into the copy, so you can try a second approach with the first one still intact.\n\n**Checkpoints.** Claude Code snapshots your files before every prompt you send, keeping the 100 most recent in a session. Run `/rewind`, or press `Esc` twice on an empty prompt, and you get the list of your prompts. From there you can restore code and conversation, restore just the conversation, restore just the code, or summarize the conversation from that point forward or up to it. Checkpoints are saved with the conversation, so `/rewind` still works after you resume a session tomorrow.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "callout-140",
+      "type": "callout",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "icon": "⚠️",
+        "title": "What rewind cannot undo",
+        "body": "Checkpoints only track edits made with Claude's file-editing tools. Files changed by a shell command it ran — an rm, an mv, a code generator — are not captured, and neither are edits made by most subagents or by you in another window. Symlinked and hard-linked paths are skipped on restore.\n\nTreat /rewind as session-level undo, not version control. Commit before anything ambitious and git remains the real safety net."
+      }
+    },
+    {
+      "id": "feature_list-150",
+      "type": "feature_list",
+      "sort_order": 150,
+      "visible": true,
+      "content": {
+        "heading": "Keep your context clean",
+        "lead": "Six habits that keep long sessions sharp and cheap.",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "🧹",
+            "title": "Clear between unrelated tasks",
+            "body": "Finished the bug and moving to the feature? /clear. Old conversation crowds out the files you need next and you pay for it on every message."
+          },
+          {
+            "icon": "🎯",
+            "title": "Name the file",
+            "body": "@src/api/client.ts beats “the API client” — it saves a search, and it saves Claude reading three files to find the right one."
+          },
+          {
+            "icon": "🤝",
+            "title": "Delegate the noisy reads",
+            "body": "Research, log trawling and codebase surveys belong in a subagent. Its window fills, not yours; only the summary comes back."
+          },
+          {
+            "icon": "✂️",
+            "title": "Compact on purpose",
+            "body": "/compact focus on the migration before a long new task keeps what you choose rather than what the automatic pass guesses."
+          },
+          {
+            "icon": "📏",
+            "title": "Keep CLAUDE.md short",
+            "body": "Under 200 lines. Move anything conditional into .claude/rules/ with a paths: header, and anything procedural into a skill."
+          },
+          {
+            "icon": "📊",
+            "title": "Look at /context occasionally",
+            "body": "It names the biggest consumers, MCP servers and memory files included. Most bloated sessions have one obvious culprit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "reference_list-160",
+      "type": "reference_list",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "heading": "Read the source",
+        "note": "The official documentation behind everything on this page.",
+        "references": [
+          {
+            "label": "How Claude remembers your project",
+            "href": "https://code.claude.com/docs/en/memory"
+          },
+          {
+            "label": "Explore the context window",
+            "href": "https://code.claude.com/docs/en/context-window"
+          },
+          {
+            "label": "Manage sessions",
+            "href": "https://code.claude.com/docs/en/sessions"
+          },
+          {
+            "label": "Checkpointing",
+            "href": "https://code.claude.com/docs/en/checkpointing"
+          },
+          {
+            "label": "The .claude directory",
+            "href": "https://code.claude.com/docs/en/claude-directory"
+          },
+          {
+            "label": "Slash commands",
+            "href": "https://code.claude.com/docs/en/commands"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-170",
+      "type": "callout",
+      "sort_order": 170,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Agents & Subagents",
+        "body": "The best way to protect your context window is to make the expensive reading happen somewhere else. That is what a subagent is for.",
+        "cta": {
+          "label": "Agents & Subagents",
+          "href": "/claude-code/agents-subagents"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-180",
+      "type": "progress_marker",
+      "sort_order": 180,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson done once you have run /context on a session of your own.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "files-context"
       }

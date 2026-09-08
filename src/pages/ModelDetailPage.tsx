@@ -74,8 +74,19 @@ function PagerCard({
   )
 }
 
-/** Detail page for one model in the family (opus / sonnet / haiku): summary,
- *  comparison bars, strengths, best-for list, and how to switch to it. */
+/* ── Spec cell: a small label over a monospace figure ────────────────────── */
+function Spec({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-line bg-tint-1 px-4 py-3">
+      <p className="font-mono text-[10px] tracking-[0.2em] text-faint uppercase">{label}</p>
+      <p className="mt-1.5 font-mono text-sm text-ink tabular-nums">{value}</p>
+    </div>
+  )
+}
+
+/** Detail page for one model in the family (fable / opus / sonnet / haiku):
+ *  summary, specs, comparison bars, strengths, best-for list, and how to
+ *  switch to it. */
 export default function ModelDetailPage() {
   const { model } = useParams()
   const profile = model ? modelBySlug(model) : undefined
@@ -103,6 +114,17 @@ export default function ModelDetailPage() {
           <span className="mt-4 inline-flex items-center rounded-full bg-tint-2 px-3 py-1 font-mono text-xs text-code">
             {profile.modelId}
           </span>
+        </Reveal>
+
+        {/* spec strip */}
+        <Reveal delay={0.05}>
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <Spec label="context" value={profile.contextWindow} />
+            <Spec label="max output" value={profile.maxOutput} />
+            <Spec label="input / MTok" value={`$${profile.pricing.inputPerMTok}`} />
+            <Spec label="output / MTok" value={`$${profile.pricing.outputPerMTok}`} />
+            <Spec label="latency" value={profile.latency} />
+          </div>
         </Reveal>
 
         {/* comparison bars */}

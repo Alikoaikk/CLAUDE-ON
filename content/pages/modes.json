@@ -1,32 +1,397 @@
 {
   "slug": "modes",
   "title": "Modes",
-  "description": "The different ways to run Claude Code — interactive, scripted, and headless",
+  "description": "The different ways to run Claude Code — interactive, scripted, and headless — and the permission modes that decide what it may do without asking.",
   "published": true,
   "parent": "claude-code",
   "layout": "lesson",
   "icon": "⚡",
   "progressId": "modes",
+  "showToc": true,
   "navOrder": 40,
   "sections": [
     {
-      "id": "text_block-10",
-      "type": "text_block",
+      "id": "section_intro-10",
+      "type": "section_intro",
       "sort_order": 10,
       "visible": true,
       "content": {
-        "heading": "Modes",
-        "body": "This lesson is being written. The rest of the path is ready — carry on and come back to it.",
+        "chapter": "01",
+        "kicker": "ways to run it",
+        "title": "One engine, several front doors.",
+        "lead": "Claude Code is the same agent whether you talk to it in a terminal, pipe a log file into it from a script, or open it in your editor. What changes is how much you type, how much you see, and how much it is allowed to do without asking.",
+        "anchorId": "ways-to-run-it"
+      }
+    },
+    {
+      "id": "text_block-20",
+      "type": "text_block",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "Interactive, one-shot, or headless",
+        "body": "Three shapes cover almost everything you will do from a terminal.\n\n- **An interactive session.** Type `claude` and you get a conversation that stays open. This is the default and the one you will live in.\n- **A session with a head start.** `claude \"explain this project\"` opens the same conversation but sends your first message for you.\n- **Print mode.** `claude -p \"...\"` runs the task, prints the answer to standard output, and exits. Nothing stays open, so it belongs in scripts, git hooks and CI. It is also called headless or non-interactive mode.\n\nPrint mode exits with code 0 on success and a non-zero code when the run fails, so a script can branch on the result like any other command.",
         "align": "left"
       }
     },
     {
-      "id": "progress_marker-20",
-      "type": "progress_marker",
-      "sort_order": 20,
+      "id": "code_sample-30",
+      "type": "code_sample",
+      "sort_order": 30,
       "visible": true,
       "content": {
-        "label": "Mark this lesson once you have finished it.",
+        "heading": "Starting a session",
+        "lead": "The four forms you will use most. The last one is print mode reading from a pipe — Claude reads standard input, so it composes with the rest of your shell.",
+        "filename": "Terminal",
+        "lang": "bash",
+        "code": "# an interactive session in the current directory\nclaude\n\n# the same, with the first message already typed\nclaude \"explain this project\"\n\n# one question, one answer, then exit\nclaude -p \"explain this function\"\n\n# read from a pipe, write to a file\ncat build-error.txt | claude -p \"explain the root cause of this build error\" > cause.txt"
+      }
+    },
+    {
+      "id": "text_block-40",
+      "type": "text_block",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "heading": "Choosing an output format",
+        "body": "In print mode, `--output-format` decides what lands on standard output.\n\n- `text` — the default. Just the answer, ready to read or redirect.\n- `json` — one JSON object with the answer in `result`, plus the session id, token usage and cost.\n- `stream-json` — newline-delimited JSON events as they happen. The last line is the `result` message.\n\nPiped input is capped at 10MB. For anything larger, write it to a file and name the file path in your prompt instead.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-50",
+      "type": "code_sample",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "Structured and streaming output",
+        "lead": "Pair --output-format json with a tool like jq to pull one field out. Streaming needs --verbose, and --include-partial-messages if you want tokens as they are generated rather than whole messages.",
+        "filename": "Terminal",
+        "lang": "bash",
+        "code": "# the answer only, from the JSON payload\nclaude -p \"summarize this project\" --output-format json | jq -r '.result'\n\n# events as they happen\nclaude -p \"explain recursion\" --output-format stream-json --verbose --include-partial-messages\n\n# in CI, --bare skips hooks, plugins, MCP servers and CLAUDE.md so every machine behaves the same\nclaude --bare -p \"summarize README.md\" --allowedTools \"Read\""
+      }
+    },
+    {
+      "id": "text_block-60",
+      "type": "text_block",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "heading": "Picking the conversation back up",
+        "body": "Every session is saved to disk as you work, so leaving is never losing.\n\n- `claude --continue` (or `-c`) reopens the most recent conversation in this directory.\n- `claude --resume` opens a picker; `claude --resume <name>` goes straight to a session you named.\n- `/resume` switches conversations without leaving the one you are in.\n- Name sessions so they are findable: `claude -n auth-refactor`, or `/rename auth-refactor` mid-session.\n- `/branch` copies the conversation so far and switches you into the copy, leaving the original intact. From the shell, `--fork-session` does the same.\n\nSessions started with `claude -p` are deliberately left out of the picker and out of `--continue`. Resume one by passing its session id.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-70",
+      "type": "code_sample",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "heading": "Continue, resume, fork",
+        "lead": "The same flags work with -p, which is how a script holds a multi-step conversation.",
+        "filename": "Terminal",
+        "lang": "bash",
+        "code": "claude --continue                      # most recent conversation here\nclaude --resume                        # pick from a list\nclaude --resume \"auth-refactor\"        # straight to a named session\nclaude -n auth-refactor                # start a session with a name\nclaude --continue --fork-session       # branch it instead of adding to it\n\n# a scripted follow-up on a specific session\nsession_id=$(claude -p \"start a review\" --output-format json | jq -r '.session_id')\nclaude -p \"now focus on the database queries\" --resume \"$session_id\""
+      }
+    },
+    {
+      "id": "section_intro-80",
+      "type": "section_intro",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "beyond the terminal",
+        "title": "The other surfaces",
+        "lead": "Every surface talks to the same engine, so your CLAUDE.md, your settings and your MCP servers follow you between them. Pick the one that matches where you are sitting.",
+        "anchorId": "other-surfaces"
+      }
+    },
+    {
+      "id": "card_grid-90",
+      "type": "card_grid",
+      "sort_order": 90,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "",
+        "lead": "",
+        "columns": 2,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "🧩",
+            "title": "VS Code and JetBrains",
+            "body": "A panel inside your editor: inline diffs, plan review before you accept, conversation history, and @-mentions of files with line ranges taken from your selection. The JetBrains plugin covers IntelliJ, PyCharm, WebStorm, GoLand and the rest.",
+            "href": ""
+          },
+          {
+            "icon": "🖥️",
+            "title": "The desktop app",
+            "body": "The Claude app has three tabs — Chat, Cowork and Code. The Code tab runs Claude Code with several sessions side by side, each with its own project folder and git isolation, plus a file editor and visual diff review.",
+            "href": ""
+          },
+          {
+            "icon": "☁️",
+            "title": "Claude Code on the web",
+            "body": "At claude.ai/code, tasks run on Anthropic-managed cloud machines rather than yours, and keep running after you close the tab. Move work across with claude --cloud to send a task up, and claude --teleport to bring one back down to your terminal.",
+            "href": ""
+          },
+          {
+            "icon": "📱",
+            "title": "Remote Control",
+            "body": "Start a session on your machine with claude --remote-control, then drive it from claude.ai/code or the Claude app on your phone. Claude keeps running locally the whole time, so your files and tools never leave your machine — the phone is only a window.",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-100",
+      "type": "section_intro",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "how much it may do",
+        "title": "Permission modes",
+        "lead": "A permission mode is the baseline answer to “may I?”. It decides what Claude can do without stopping to ask you. Press Shift+Tab in the terminal to cycle through them mid-session; the mode you are in is shown above the prompt.",
+        "anchorId": "permission-modes"
+      }
+    },
+    {
+      "id": "feature_list-110",
+      "type": "feature_list",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "heading": "The modes, from careful to reckless",
+        "lead": "The cycle runs Manual → accept edits → plan and back again, with auto mode included when your account has it. On Pro, Max and Team plans, new sessions start in auto mode.",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "✋",
+            "title": "Manual — default",
+            "body": "Reads happen freely; everything that edits a file, runs a command or reaches the network stops and asks you first. The safest mode, and the right one for unfamiliar or sensitive work."
+          },
+          {
+            "icon": "✍️",
+            "title": "Accept edits — acceptEdits",
+            "body": "File edits in your working directory go through without a prompt, along with common filesystem commands like mkdir, touch, mv and cp. Use it when you would rather review the diff afterwards than approve each edit inline."
+          },
+          {
+            "icon": "🗺️",
+            "title": "Plan — plan",
+            "body": "Claude researches and proposes, but does not touch your source. Its own chapter is below."
+          },
+          {
+            "icon": "⚡",
+            "title": "Auto — auto",
+            "body": "A second model — the classifier — reviews each action instead of you, blocking anything that escalates beyond what you asked, targets infrastructure it does not recognize, or looks driven by content Claude just read. Fewer prompts, still with a check in the loop."
+          },
+          {
+            "icon": "🔒",
+            "title": "Only pre-approved — dontAsk",
+            "body": "Anything that would prompt is denied instead. Claude runs only what your allow rules and the read-only command set already permit. Built for locked-down CI. It is never in the Shift+Tab cycle — start with claude --permission-mode dontAsk."
+          },
+          {
+            "icon": "🚨",
+            "title": "Bypass — bypassPermissions",
+            "body": "No prompts, no safety checks. You cannot switch into it from a running session; it has to be enabled at launch, and the first time you use it Claude Code asks you to accept responsibility in writing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-120",
+      "type": "callout",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "icon": "⚠️",
+        "title": "About --dangerously-skip-permissions",
+        "body": "The flag is real, the name is a warning, and it is equivalent to --permission-mode bypassPermissions. It offers no protection against prompt injection or an unintended command, so use it only inside an isolated container or VM where Claude Code cannot damage anything you care about. On macOS and Linux it refuses to start as root or under sudo.\n\nIf what you actually want is fewer prompts on your own machine, auto mode is the answer: the classifier keeps reviewing actions in the background."
+      }
+    },
+    {
+      "id": "section_intro-130",
+      "type": "section_intro",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "chapter": "04",
+        "kicker": "look before you leap",
+        "title": "Plan mode",
+        "lead": "Plan mode tells Claude to research and propose changes without making them. It reads files and runs shell commands to explore, then writes a plan and waits. Nothing in your source changes until you say so.",
+        "anchorId": "plan-mode"
+      }
+    },
+    {
+      "id": "steps-140",
+      "type": "steps",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "heading": "How a plan runs",
+        "lead": "Reach for it before a large change, in a codebase you do not know well, or any time you want to argue with the approach before the edits exist.",
+        "steps": [
+          {
+            "title": "Enter plan mode",
+            "body": "Press Shift+Tab until the mode indicator says plan, prefix a single prompt with /plan, or start the session with claude --permission-mode plan."
+          },
+          {
+            "title": "Claude investigates",
+            "body": "It reads the code and explores. Edits stay blocked; when auto mode is available, the classifier reviews the shell commands it wants to run instead of prompting you for each one."
+          },
+          {
+            "title": "Read the plan",
+            "body": "Claude presents it and stops. Press Ctrl+G to open the plan in your editor and change it before anything happens."
+          },
+          {
+            "title": "Approve, or keep planning",
+            "body": "You get three answers: approve and let auto mode run, approve and review each edit yourself, or “No, keep planning” to send Claude back with notes. Approving exits plan mode and starts the work; accepting a plan also gives the session a title."
+          },
+          {
+            "title": "Or just leave",
+            "body": "Press Shift+Tab again to step out of plan mode without approving anything. The plan stays in the conversation."
+          }
+        ]
+      }
+    },
+    {
+      "id": "use_case_table-150",
+      "type": "use_case_table",
+      "sort_order": 150,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "Which mode when",
+        "columns": {
+          "want": "When I want to…",
+          "use": "Use"
+        },
+        "rows": [
+          {
+            "want": "Understand a codebase before touching it",
+            "use": "Plan mode"
+          },
+          {
+            "want": "Review every action myself",
+            "use": "Manual mode"
+          },
+          {
+            "want": "Iterate fast and read the diff afterwards",
+            "use": "Accept edits"
+          },
+          {
+            "want": "Hand over a long task without prompt fatigue",
+            "use": "Auto mode"
+          },
+          {
+            "want": "Ask one question and get one answer",
+            "use": "claude -p"
+          },
+          {
+            "want": "Feed a log, a diff or a test report to Claude",
+            "use": "A pipe into claude -p"
+          },
+          {
+            "want": "Parse the answer inside a script",
+            "use": "--output-format json"
+          },
+          {
+            "want": "Run Claude in CI with no surprises",
+            "use": "claude --bare -p"
+          },
+          {
+            "want": "Carry on tomorrow where I stopped today",
+            "use": "claude --continue"
+          },
+          {
+            "want": "Try a second approach without losing the first",
+            "use": "/branch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-160",
+      "type": "callout",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "icon": "🔧",
+        "title": "Modes set the baseline. Rules do the detail.",
+        "body": "A permission mode is a blunt instrument: it says how much Claude may do in general. Allow and deny rules, settings files and hooks are how you say “this command is always fine” or “never touch that directory”, and deny rules hold in every mode. That is a lesson of its own.",
+        "cta": {
+          "label": "Config & Permissions",
+          "href": "/claude-code/config-permissions"
+        }
+      }
+    },
+    {
+      "id": "reference_list-170",
+      "type": "reference_list",
+      "sort_order": 170,
+      "visible": true,
+      "content": {
+        "heading": "Read the source",
+        "note": "The official documentation behind everything on this page.",
+        "references": [
+          {
+            "label": "CLI reference — every command and flag",
+            "href": "https://code.claude.com/docs/en/cli-reference"
+          },
+          {
+            "label": "Choose a permission mode",
+            "href": "https://code.claude.com/docs/en/permission-modes"
+          },
+          {
+            "label": "Run Claude Code programmatically",
+            "href": "https://code.claude.com/docs/en/headless"
+          },
+          {
+            "label": "Manage sessions",
+            "href": "https://code.claude.com/docs/en/sessions"
+          },
+          {
+            "label": "Interactive mode and keyboard shortcuts",
+            "href": "https://code.claude.com/docs/en/interactive-mode"
+          },
+          {
+            "label": "Remote Control",
+            "href": "https://code.claude.com/docs/en/remote-control"
+          },
+          {
+            "label": "Claude Code on the web",
+            "href": "https://code.claude.com/docs/en/claude-code-on-the-web"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-180",
+      "type": "callout",
+      "sort_order": 180,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Effort & Thinking",
+        "body": "You have chosen how Claude runs and how much it may do. Next comes how hard it thinks before it does it.",
+        "cta": {
+          "label": "Effort & Thinking",
+          "href": "/claude-code/effort-thinking"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-190",
+      "type": "progress_marker",
+      "sort_order": 190,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson done once you have cycled through the modes yourself.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "modes"
       }

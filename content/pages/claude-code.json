@@ -4,6 +4,7 @@
   "description": "Claude in your terminal — the hands-on guide, lesson by lesson.",
   "published": true,
   "icon": "💻",
+  "progressId": "claude-code",
   "inNav": true,
   "navLabel": "Claude Code",
   "navOrder": 10,
@@ -17,7 +18,7 @@
         "title": "Claude",
         "accent": " Code",
         "heading": "Claude, in your terminal.",
-        "intro": "Claude Code is a command-line tool that lets you use Claude's AI capabilities directly in your terminal to help with coding tasks.",
+        "intro": "Claude Code is Anthropic's agentic coding tool. It runs in your terminal, in VS Code and JetBrains, in a desktop app and in the browser, and it works on the project you already have: it reads your codebase, edits files across it, runs your build and tests, commits the result, and opens the pull request.",
         "showOrb": false,
         "scrollCue": "scroll"
       }
@@ -28,42 +29,58 @@
       "sort_order": 20,
       "visible": true,
       "content": {
-        "heading": "What it can do",
-        "lead": "all from the command line, without needing to copy-paste code into a chat window.",
+        "heading": "What it does",
+        "lead": "You describe the outcome in plain language. Claude explores, plans, and does the work — no copying code into a chat window.",
         "columns": 3,
         "items": [
           {
-            "icon": "",
-            "title": "It can read your actual codeBase",
-            "body": ""
+            "icon": "📖",
+            "title": "It reads your codebase",
+            "body": "Point it at a repo and it finds the files it needs by itself, following imports and grep results the way you would."
           },
           {
-            "icon": "",
-            "title": "write and edit files",
-            "body": ""
+            "icon": "✏️",
+            "title": "It writes and edits files",
+            "body": "Changes land across as many files as the task needs, and you see every diff."
           },
           {
-            "icon": "",
-            "title": "run commands",
-            "body": ""
+            "icon": "▶️",
+            "title": "It runs commands",
+            "body": "Builds, tests, linters, git, the CLI tools you already have — Claude runs them and reads what comes back."
           },
           {
-            "icon": "",
-            "title": "fix bugs",
-            "body": ""
+            "icon": "🐛",
+            "title": "It fixes bugs and builds features",
+            "body": "Paste an error or describe a symptom; Claude traces it to the root cause and writes the fix."
           },
           {
-            "icon": "",
-            "title": "help build features",
-            "body": ""
+            "icon": "🔀",
+            "title": "It works with git",
+            "body": "It stages changes, writes commit messages, creates branches, and opens pull requests."
+          },
+          {
+            "icon": "🔌",
+            "title": "It connects to your tools",
+            "body": "MCP servers let it read your issue tracker, your designs, or your database without leaving the session."
           }
         ]
       }
     },
     {
-      "id": "lesson_path-30",
-      "type": "lesson_path",
+      "id": "text_block-30",
+      "type": "text_block",
       "sort_order": 30,
+      "visible": true,
+      "content": {
+        "heading": "How to use this course",
+        "body": "Eleven lessons, meant to be read in order. Each one assumes the one before it, and each one ends with a link to the next — so you can start at the top and keep going without deciding what comes next.\n\nEvery lesson finishes with a **Mark as done** control. [Sign in](/login) first and your progress is saved to your account, so you can stop halfway and pick the path up on another machine. Your [profile](/profile) shows what is left.\n\nAlready using Claude Code? Jump straight to the lesson you need. The path is a route, not a gate.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "lesson_path-40",
+      "type": "lesson_path",
+      "sort_order": 40,
       "visible": true,
       "content": {
         "eyebrow": "the path",
@@ -76,13 +93,13 @@
             "lessons": [
               {
                 "title": "Installation & Init",
-                "blurb": "How to install Claude Code and set it up in your project for the first time",
+                "blurb": "Install Claude Code, sign in, and open it in your first project.",
                 "href": "/claude-code/installation-init",
                 "progressId": "installation-init"
               },
               {
                 "title": "Initialize your project",
-                "blurb": "Run /init so Claude learns how your project works.",
+                "blurb": "Run /init so Claude writes a CLAUDE.md and learns how your project works.",
                 "href": "/claude-code/init",
                 "progressId": "init"
               }
@@ -94,25 +111,25 @@
             "lessons": [
               {
                 "title": "Models",
-                "blurb": "Which Claude models are available and when to use each one",
+                "blurb": "Which Claude models you can run, and when each one is the right call.",
                 "href": "/claude-code/models",
                 "progressId": "models"
               },
               {
                 "title": "Modes",
-                "blurb": "The different ways to run Claude Code — interactive, scripted, and headless",
+                "blurb": "The different ways to run Claude Code — interactive, non-interactive, and the permission modes in between.",
                 "href": "/claude-code/modes",
                 "progressId": "modes"
               },
               {
                 "title": "Effort & Thinking",
-                "blurb": "How to control how deeply Claude reasons before responding",
+                "blurb": "How to control how hard Claude thinks before it answers, and what that costs.",
                 "href": "/claude-code/effort-thinking",
                 "progressId": "effort-thinking"
               },
               {
                 "title": "Files & Context",
-                "blurb": "How Claude Code reads your codebase and how to give it the right context",
+                "blurb": "How Claude Code reads your codebase, and how to keep its context window clean.",
                 "href": "/claude-code/files-context",
                 "progressId": "files-context"
               }
@@ -124,25 +141,25 @@
             "lessons": [
               {
                 "title": "Agents & Subagents",
-                "blurb": "How to run multi-agent workflows and let Claude coordinate tasks in parallel",
+                "blurb": "Hand long or noisy work to subagents so your main session stays focused.",
                 "href": "/claude-code/agents-subagents",
                 "progressId": "agents-subagents"
               },
               {
                 "title": "MCP Servers",
-                "blurb": "How to connect Claude Code to external tools and services via MCP",
+                "blurb": "Connect Claude Code to outside tools and data through the Model Context Protocol.",
                 "href": "/claude-code/mcp-servers",
                 "progressId": "mcp-servers"
               },
               {
                 "title": "API & Auth",
-                "blurb": "How authentication works — API key vs Claude.ai login, and billing",
+                "blurb": "How signing in works — a Claude subscription or a Console API key — and how each one is billed.",
                 "href": "/claude-code/api-auth",
                 "progressId": "api-auth"
               },
               {
                 "title": "Config & Permissions",
-                "blurb": "How to customize Claude Code behavior, permissions, and project settings",
+                "blurb": "Settings files, permission rules, and sandboxing: deciding what Claude may do on its own.",
                 "href": "/claude-code/config-permissions",
                 "progressId": "config-permissions"
               }
@@ -154,13 +171,43 @@
             "lessons": [
               {
                 "title": "Tips & Notes",
-                "blurb": "Best practices, common mistakes, and pro tips for getting the most out of Claude Code",
+                "blurb": "The habits that make this work, the mistakes that waste your time, and the commands worth memorizing.",
                 "href": "/claude-code/tips-notes",
                 "progressId": "tips-notes"
               }
             ]
           }
         ]
+      }
+    },
+    {
+      "id": "progress_marker-50",
+      "type": "progress_marker",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "label": "Mark the course done once you have worked through every lesson.",
+        "signedOutLabel": "Sign in to save progress",
+        "progressId": "claude-code"
+      }
+    },
+    {
+      "id": "cta_banner-60",
+      "type": "cta_banner",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "eyebrow": "first step",
+        "heading": "Install it, then come back",
+        "body": "The first lesson takes about three minutes: one command to install, one to sign in, one to open Claude Code in a project you already have.",
+        "primary": {
+          "label": "Start with installation",
+          "href": "/claude-code/installation-init"
+        },
+        "secondary": {
+          "label": "Browse all guides",
+          "href": "/#knowledge"
+        }
       }
     }
   ]

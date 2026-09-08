@@ -1,7 +1,7 @@
 {
   "slug": "installation-init",
   "title": "Installation & Init",
-  "description": "How to install Claude Code and set it up in your project.",
+  "description": "Install Claude Code, sign in, and open it in your first project.",
   "published": true,
   "parent": "claude-code",
   "layout": "lesson",
@@ -16,7 +16,7 @@
       "visible": true,
       "content": {
         "heading": "Install Claude Code",
-        "body": "Claude Code lives in your terminal. These three steps get it installed and pointed at your first project — about three minutes.\n\nYou'll need a terminal and a Claude account (Pro, Max, Team, or a Console API key).",
+        "body": "Claude Code lives in your terminal. Three steps get it installed and pointed at your first project — about three minutes, most of which is the download.\n\nYou will need a terminal, a project to work on, and an account: a Claude subscription (Pro, Max, Team, or Enterprise), a [Claude Console](https://platform.claude.com/) account with credits, or access through a supported cloud provider.\n\nPrefer not to install anything? The same Claude Code runs in the [desktop app](https://code.claude.com/docs/en/desktop) and in the browser at [claude.ai/code](https://claude.ai/code), and there are extensions for VS Code and JetBrains IDEs. The terminal is where everything else in this course happens, so start there.",
         "align": "left"
       }
     },
@@ -26,16 +26,16 @@
       "sort_order": 20,
       "visible": true,
       "content": {
-        "heading": "",
-        "lead": "",
+        "heading": "Three steps, one terminal",
+        "lead": "Copy the line that matches your machine. If a command fails, the docs match each error to a fix.",
         "steps": [
           {
-            "title": "Install Claude Code",
-            "body": "Open your terminal and paste the line for your operating system.",
-            "note": "",
+            "title": "Install it",
+            "body": "The native installer is the recommended route: it needs no Node.js and keeps itself up to date in the background.",
+            "note": "Homebrew and WinGet installs do not update themselves — run brew upgrade claude-code or winget upgrade Anthropic.ClaudeCode now and then. On Debian, Fedora, RHEL and Alpine you can also install with apt, dnf or apk. On native Windows, installing Git for Windows lets Claude Code use its Bash tool; without it, it falls back to PowerShell. WSL setups do not need it.",
             "blocks": [
               {
-                "label": "macOS · Linux",
+                "label": "macOS · Linux · WSL",
                 "code": "curl -fsSL https://claude.ai/install.sh | bash",
                 "lang": "bash"
               },
@@ -43,16 +43,36 @@
                 "label": "Windows (PowerShell)",
                 "code": "irm https://claude.ai/install.ps1 | iex",
                 "lang": "powershell"
+              },
+              {
+                "label": "Windows (CMD)",
+                "code": "curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd",
+                "lang": "batch"
+              },
+              {
+                "label": "Homebrew",
+                "code": "brew install --cask claude-code",
+                "lang": "bash"
+              },
+              {
+                "label": "WinGet",
+                "code": "winget install Anthropic.ClaudeCode",
+                "lang": "powershell"
               }
             ]
           },
           {
             "title": "Sign in to your account",
-            "body": "Start Claude Code, then log in with your Claude account when it asks.",
-            "note": "Already have Claude Pro or Max? Use that same login.",
+            "body": "Check the install landed, then start Claude Code. On first run it walks you through logging in via your browser.",
+            "note": "Already have Claude Pro or Max? Use that same login. If the ANTHROPIC_API_KEY environment variable is set, Claude Code skips the login prompt and asks you to approve the key instead. Type /login inside a session to switch accounts later.",
             "blocks": [
               {
-                "label": "",
+                "label": "check the install",
+                "code": "claude --version",
+                "lang": "bash"
+              },
+              {
+                "label": "then start it",
                 "code": "claude",
                 "lang": "bash"
               }
@@ -60,13 +80,18 @@
           },
           {
             "title": "Open it in your project",
-            "body": "Move into the folder you want to work in, then launch Claude Code there.",
-            "note": "",
+            "body": "Move into the folder you want to work in and launch Claude Code there. Ask it something about the code to confirm everything is wired up.",
+            "note": "Type /help for the command list, and press Shift+Tab to change what Claude may do without asking you first.",
             "blocks": [
               {
                 "label": "",
-                "code": "cd my-project\nclaude",
+                "code": "cd my-project && claude",
                 "lang": "bash"
+              },
+              {
+                "label": "then, at the prompt",
+                "code": "what does this project do?",
+                "lang": "prompt"
               }
             ]
           }
@@ -74,29 +99,26 @@
       }
     },
     {
-      "id": "callout-30",
-      "type": "callout",
-      "sort_order": 30,
-      "visible": true,
-      "content": {
-        "icon": "→",
-        "title": "Initialize your project",
-        "body": "Next, run /init so Claude learns how your project works.",
-        "cta": {
-          "label": "Init",
-          "href": "/claude-code/init"
-        }
-      }
-    },
-    {
-      "id": "reference_list-40",
+      "id": "reference_list-30",
       "type": "reference_list",
-      "sort_order": 40,
+      "sort_order": 30,
       "visible": true,
       "content": {
         "heading": "References",
         "note": "",
         "references": [
+          {
+            "label": "Claude Code quickstart",
+            "href": "https://code.claude.com/docs/en/quickstart"
+          },
+          {
+            "label": "Advanced setup — install options, updates, uninstalling",
+            "href": "https://code.claude.com/docs/en/setup"
+          },
+          {
+            "label": "Troubleshooting",
+            "href": "https://code.claude.com/docs/en/troubleshooting"
+          },
           {
             "label": "Claude Code — walkthrough",
             "href": "https://youtu.be/9tmsq-Gvx6g?si=azNBCdy-OdOywYZ0"
@@ -109,12 +131,27 @@
       }
     },
     {
+      "id": "callout-40",
+      "type": "callout",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Initialize your project",
+        "body": "Claude Code is running, but it knows nothing about your codebase yet. Run /init and it will write that down once, for every session that follows.",
+        "cta": {
+          "label": "Initialize your project",
+          "href": "/claude-code/init"
+        }
+      }
+    },
+    {
       "id": "progress_marker-50",
       "type": "progress_marker",
       "sort_order": 50,
       "visible": true,
       "content": {
-        "label": "Mark this section once you're set up.",
+        "label": "Mark this lesson once you are installed and signed in.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "installation-init"
       }

@@ -7,26 +7,375 @@
   "layout": "lesson",
   "icon": "🤝",
   "progressId": "agents-subagents",
+  "showToc": true,
   "navOrder": 70,
   "sections": [
     {
-      "id": "text_block-10",
-      "type": "text_block",
+      "id": "section_intro-10",
+      "type": "section_intro",
       "sort_order": 10,
       "visible": true,
       "content": {
-        "heading": "Agents & Subagents",
-        "body": "This lesson is being written. The rest of the path is ready — carry on and come back to it.",
+        "chapter": "01",
+        "kicker": "why delegate",
+        "title": "Hand the noisy work to someone else.",
+        "lead": "A subagent is a second Claude working inside your session, with its own context window. It does the digging and hands back a summary — the search results, the logs and the file dumps never reach your conversation.",
+        "anchorId": "why-delegate"
+      }
+    },
+    {
+      "id": "text_block-20",
+      "type": "text_block",
+      "sort_order": 20,
+      "visible": true,
+      "content": {
+        "heading": "What a subagent is",
+        "body": "Every session has one context window: the running record of everything you and Claude have said, read and run. It fills up. Reading forty files to answer one question spends most of it on text you will never look at again.\n\nA subagent fixes that. Claude spawns a second Claude with a fresh context window, its own system prompt and its own tool permissions. That subagent does the work and returns **one summary** to your conversation. The forty files stayed in its window, not yours.\n\nTwo things follow from \"its own context window\". A subagent does not see your conversation history, the skills you have already invoked, or the files Claude has already read — Claude writes it a task message describing the job and it works from there. And everything it learned comes back as text, so whatever you need has to be in the summary it returns.",
         "align": "left"
       }
     },
     {
-      "id": "progress_marker-20",
-      "type": "progress_marker",
-      "sort_order": 20,
+      "id": "feature_list-30",
+      "type": "feature_list",
+      "sort_order": 30,
       "visible": true,
       "content": {
-        "label": "Mark this lesson once you have finished it.",
+        "heading": "What delegating buys you",
+        "lead": "",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "🧠",
+            "title": "Context stays clean",
+            "body": "Verbose output — a test run, a log file, a big documentation fetch — stays in the subagent's window. Only the conclusion comes back."
+          },
+          {
+            "icon": "🔒",
+            "title": "Tighter permissions",
+            "body": "A subagent can be given a smaller tool list than you have. A reviewer that only holds Read, Grep and Glob cannot edit anything by accident."
+          },
+          {
+            "icon": "⚡",
+            "title": "Cheaper models for cheap work",
+            "body": "Route search and triage to a faster, cheaper model like Haiku while your main conversation stays on Opus."
+          },
+          {
+            "icon": "♻️",
+            "title": "The same specialist every time",
+            "body": "Write the instructions down once in a file and every project on your machine can use that worker, with the same prompt and the same limits."
+          }
+        ]
+      }
+    },
+    {
+      "id": "card_grid-40",
+      "type": "card_grid",
+      "sort_order": 40,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "The agents you already have",
+        "lead": "Three built-in subagents are registered in every interactive session. You do not create them, and most of the time Claude reaches for one without being asked.",
+        "columns": 3,
+        "hover": "none",
+        "cards": [
+          {
+            "icon": "🔍",
+            "title": "Explore",
+            "body": "A fast, read-only agent for searching and analyzing a codebase. Write and Edit are denied. When Claude calls it, it says how hard to look — quick, medium, or very thorough. Explore skips your CLAUDE.md files to stay cheap, so a rule it must follow has to be restated in the request.",
+            "href": ""
+          },
+          {
+            "icon": "🗺️",
+            "title": "Plan",
+            "body": "The researcher behind plan mode. While your main conversation stays read-only, Plan gathers what Claude needs to know in a separate window, so the exploration never lands in your history. It skips CLAUDE.md too.",
+            "href": ""
+          },
+          {
+            "icon": "🛠️",
+            "title": "General-purpose",
+            "body": "Every tool available to subagents. Claude picks it when a task needs both exploring and changing things, when results need real reasoning to interpret, or when there are several dependent steps.",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "text_block-50",
+      "type": "text_block",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "How the work gets handed over",
+        "body": "Claude delegates on its own, based on what you asked for and the `description` field of each subagent it knows about. When that is not enough, there are three ways to be explicit, escalating from a nudge to a rule:\n\n- **Name it in your prompt.** \"Use the test-runner subagent to fix the failing tests.\" There is no special syntax; Claude usually delegates.\n- **@-mention it.** Type `@` and pick the subagent from the list. This guarantees that subagent runs. Your whole message still goes to Claude, which writes the task prompt — the mention chooses the worker, not the words it gets.\n- **Run the entire session as one.** `claude --agent code-reviewer` starts a session where the main thread itself takes that subagent's system prompt, tool restrictions and model. Set `\"agent\"` in `.claude/settings.json` to make it the default for a project.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-60",
+      "type": "code_sample",
+      "sort_order": 60,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "Three ways to ask, typed straight into a session:",
+        "filename": "in a session",
+        "lang": "text",
+        "code": "Use a subagent to run the test suite and report only the failing tests with their error messages\n\nResearch the authentication, database, and API modules in parallel using separate subagents\n\n@\"code-reviewer (agent)\" look at the auth changes"
+      }
+    },
+    {
+      "id": "section_intro-70",
+      "type": "section_intro",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "your own specialists",
+        "title": "Write a subagent down and reuse it",
+        "lead": "When you keep spawning the same worker with the same instructions, put it in a file. A subagent is Markdown with YAML frontmatter — nothing to install, nothing to register.",
+        "anchorId": "custom-subagents"
+      }
+    },
+    {
+      "id": "text_block-80",
+      "type": "text_block",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "heading": "Where the files live",
+        "body": "Two locations matter, and they answer the same question: who gets this worker?\n\n- `.claude/agents/` inside a project — available in that repository. Check these in so your team shares and improves them.\n- `~/.claude/agents/` — personal, available in every project on your machine.\n\nIf both define the same `name`, the project one wins. Both directories are scanned recursively, so you can sort files into subfolders; identity comes from the `name` field, never the path. Claude Code watches both, so a file you add or edit is picked up within seconds and the next delegation uses it. The one case that still needs a restart is the very first file in a brand new `agents` directory, because a running session does not notice the folder appearing.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-90",
+      "type": "code_sample",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "heading": "A real subagent file",
+        "lead": "Only `name` and `description` are required. Everything below the frontmatter becomes the subagent's entire system prompt — it does not receive the Claude Code one, so say what you want plainly.",
+        "filename": ".claude/agents/test-runner.md",
+        "lang": "markdown",
+        "code": "---\nname: test-runner\ndescription: Runs the test suite and reports only the failures. Use proactively after code changes.\ntools: Read, Grep, Glob, Bash\nmodel: haiku\n---\n\nYou run this project's tests and report what broke.\n\n1. Run npm test.\n2. Read the output and find every failing test.\n3. For each failure, report the test name, the file it lives in, and the\n   assertion message. Nothing else.\n\nDo not fix anything and do not list passing tests. If everything passes,\nsay so in one line."
+      }
+    },
+    {
+      "id": "feature_list-100",
+      "type": "feature_list",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "heading": "The frontmatter fields worth knowing",
+        "lead": "There are more, but these are the ones you will reach for.",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "🏷️",
+            "title": "name",
+            "body": "Lowercase letters and hyphens. This is how the subagent is identified and @-mentioned; the filename does not have to match it."
+          },
+          {
+            "icon": "📣",
+            "title": "description",
+            "body": "When Claude should delegate to this subagent. Keep it short — every description is loaded at startup and costs context. Add \"use proactively\" if you want Claude to reach for it unprompted."
+          },
+          {
+            "icon": "🧰",
+            "title": "tools",
+            "body": "A comma-separated list of the tools it may use. Omit it and the subagent inherits every tool available to subagents. `disallowedTools` subtracts from whatever it inherited."
+          },
+          {
+            "icon": "🎚️",
+            "title": "model",
+            "body": "`haiku`, `sonnet`, `opus`, `fable`, a full model ID such as `claude-opus-5`, or `inherit`. Omit it and Claude Code picks for you."
+          },
+          {
+            "icon": "📚",
+            "title": "skills",
+            "body": "Skills to preload into the subagent's context at startup — the full skill content, not just its description."
+          },
+          {
+            "icon": "🌳",
+            "title": "isolation",
+            "body": "Set it to `worktree` to hand the subagent its own copy of the repository, branched from your default branch. More on that below."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-110",
+      "type": "section_intro",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "many at once",
+        "title": "Running work in parallel",
+        "lead": "One subagent saves context. Several save time — as long as their tasks are genuinely independent and they are not editing the same files.",
+        "anchorId": "in-parallel"
+      }
+    },
+    {
+      "id": "text_block-120",
+      "type": "text_block",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "heading": "Foreground, background, and how you find out",
+        "body": "A **foreground** subagent blocks the conversation until it finishes, and passes its permission prompts straight through to you. A **background** subagent runs while you keep working; in an interactive session that is the normal case.\n\nA background subagent's result arrives as a completion notification on a later turn. Claude waits for that notification before reporting anything, so if you ask how it is going before then, it will tell you the subagent is still running — it will not invent an answer. When a background subagent hits a tool call that needs permission, the prompt appears in your main session with the subagent's name on it.\n\nTo see what is in flight, run `/tasks`: it lists everything running in the background and lets you check on it, attach to it, or stop it. Named background subagents also appear in the `@` list with their status beside the name. Press **Ctrl+B** to push a running task into the background yourself.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "text_block-130",
+      "type": "text_block",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "heading": "Keep parallel work from colliding",
+        "body": "Two agents editing the same file at the same time is the classic failure of running things in parallel. A git worktree is the fix: a separate working directory with its own files and its own branch, sharing the repository history and remote with your main checkout.\n\nStart a session in one by passing `--worktree` (or `-w`) with a name. The worktree is created under `.claude/worktrees/<name>/` at the repository root, on a new branch called `worktree-<name>`. Add `.claude/worktrees/` to your `.gitignore` so its contents do not show up as untracked files. Because a worktree is a fresh checkout, you have to install dependencies there — a `.worktreeinclude` file carries gitignored files such as `.env` into every new one.\n\nYou can also isolate a single subagent by putting `isolation: worktree` in its frontmatter. It gets its own checkout, and Claude Code removes that worktree automatically if the subagent changed nothing.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "code_sample-140",
+      "type": "code_sample",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "heading": "",
+        "lead": "",
+        "filename": "terminal",
+        "lang": "bash",
+        "code": "# a session in its own checkout, on branch worktree-feature-auth\nclaude --worktree feature-auth\n\n# the same thing, shorter\nclaude -w feature-auth\n\n# leave the name out and Claude picks one, like bright-running-fox\nclaude --worktree"
+      }
+    },
+    {
+      "id": "use_case_table-150",
+      "type": "use_case_table",
+      "sort_order": 150,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "Which kind of parallel do you want?",
+        "columns": {
+          "want": "When I want to…",
+          "use": "Use"
+        },
+        "rows": [
+          {
+            "want": "Keep a noisy side task out of my conversation",
+            "use": "A subagent"
+          },
+          {
+            "want": "Hand off several independent tasks and check back later",
+            "use": "Agent view — `claude agents`"
+          },
+          {
+            "want": "Have Claude split a project up, assign it, and supervise",
+            "use": "Agent teams — experimental, off by default"
+          },
+          {
+            "want": "Run dozens of agents from a script and cross-check their findings",
+            "use": "A dynamic workflow"
+          },
+          {
+            "want": "Let two sessions I am running myself pass findings to each other",
+            "use": "Cross-session messaging"
+          },
+          {
+            "want": "Stop two agents editing the same files",
+            "use": "A git worktree each"
+          }
+        ]
+      }
+    },
+    {
+      "id": "text_block-160",
+      "type": "text_block",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "heading": "Beyond one session",
+        "body": "Four of those rows are features in their own right. You do not need them on day one, but it helps to know they exist.\n\n**Agent view** (`claude agents`) is one screen for every background session: what is running, what needs your input, what is finished. Dispatch a task, walk away, attach to a row when it wants you. It is in research preview.\n\n**Agent teams** are several full sessions with a lead that plans and assigns, a shared task list, and teammates that message each other directly. They are experimental and disabled by default — set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` to try them. They also cost significantly more tokens than a single session.\n\n**Cross-session messaging** needs nothing turned on. Claude can list your other Claude Code sessions and send one a short message — a finding, a status, a decision — so the session working on the affected code hears about your breaking change before you have to re-explain it there. A message is text, never the sender's history or files.\n\n**Dynamic workflows** move the plan out of Claude's turn-by-turn judgment and into a JavaScript script the runtime executes in the background. Reach for one when a job outgrows a handful of subagents: a codebase-wide audit, a 500-file migration, research whose sources need cross-checking. `/workflows` lists the runs and the phase each is in.",
+        "align": "left"
+      }
+    },
+    {
+      "id": "callout-170",
+      "type": "callout",
+      "sort_order": 170,
+      "visible": true,
+      "content": {
+        "icon": "⚠️",
+        "title": "When not to fan out",
+        "body": "Delegating is not free. Every subagent's summary lands back in your context, so ten workers each returning a detailed report can cost more than doing the work yourself. Running many sessions at once multiplies token use. And a subagent starts with no history, so it spends time gathering context you already had — latency you pay for twice.\n\nStay in the main conversation when the task needs back-and-forth, when planning, implementing and testing all share the same context, or when the change is small and targeted. Fan out when the work is self-contained, produces output you do not want to keep, and can come back as a summary."
+      }
+    },
+    {
+      "id": "reference_list-180",
+      "type": "reference_list",
+      "sort_order": 180,
+      "visible": true,
+      "content": {
+        "heading": "Read the source",
+        "note": "The official documentation behind everything on this page.",
+        "references": [
+          {
+            "label": "Create custom subagents",
+            "href": "https://code.claude.com/docs/en/sub-agents"
+          },
+          {
+            "label": "Run agents in parallel",
+            "href": "https://code.claude.com/docs/en/agents"
+          },
+          {
+            "label": "Manage multiple agents with agent view",
+            "href": "https://code.claude.com/docs/en/agent-view"
+          },
+          {
+            "label": "Orchestrate teams of Claude Code sessions",
+            "href": "https://code.claude.com/docs/en/agent-teams"
+          },
+          {
+            "label": "Run parallel sessions with worktrees",
+            "href": "https://code.claude.com/docs/en/worktrees"
+          },
+          {
+            "label": "Orchestrate subagents at scale with dynamic workflows",
+            "href": "https://code.claude.com/docs/en/workflows"
+          },
+          {
+            "label": "Message your other Claude Code sessions",
+            "href": "https://code.claude.com/docs/en/cross-session-messaging"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-190",
+      "type": "callout",
+      "sort_order": 190,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: MCP Servers",
+        "body": "Subagents give Claude more hands. MCP servers give it more reach — into your issue tracker, your database, your design tool.",
+        "cta": {
+          "label": "MCP Servers",
+          "href": "/claude-code/mcp-servers"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-200",
+      "type": "progress_marker",
+      "sort_order": 200,
+      "visible": true,
+      "content": {
+        "label": "Mark this lesson done once you have written a subagent of your own.",
         "signedOutLabel": "Sign in to save progress",
         "progressId": "agents-subagents"
       }
