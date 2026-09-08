@@ -268,10 +268,17 @@ export default function Dashboard() {
       {can('view_content') && pages && (
         <Panel className="mt-5 grid grid-cols-3 divide-x divide-[var(--cms-line)]">
           <Stat figure={pages.length} label={pages.length === 1 ? 'page' : 'pages'} />
-          <Stat figure={totalSections} label="blocks across the site" />
+          <Stat
+            figure={totalSections}
+            label={totalSections === 1 ? 'block across the site' : 'blocks across the site'}
+          />
           {/* the health check: hidden blocks are kept, not deleted — but if
               this number surprises you, something is off */}
-          <Stat figure={hiddenSections} label="blocks hidden" tone="warn" />
+          <Stat
+            figure={hiddenSections}
+            label={hiddenSections === 1 ? 'block hidden' : 'blocks hidden'}
+            tone="warn"
+          />
         </Panel>
       )}
 

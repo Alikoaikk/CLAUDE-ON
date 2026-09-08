@@ -34,6 +34,24 @@ const RESOLVED_ID = `\0${VIRTUAL_ID}`
 
 const CONTENT_DIR = path.join(process.cwd(), 'content')
 
+/**
+ * The marker on the reload a content save sends.
+ *
+ * Vite's client reloads on `full-reload` unless the payload names an `.html`
+ * page the browser is not on — so a listener that appends `.html` to THIS path
+ * declines this one reload and nothing else. The editor does exactly that
+ * (`src/cms/ui/AdminLayout.tsx`); it reads content over `/api/cms/*` and has
+ * nothing to gain from a reload, and everything to lose. Keep the two in step.
+ *
+ * Vite sends a SECOND, bare `full-reload` of its own for the same write — a
+ * watched file that is in no module graph is a page reload as far as it is
+ * concerned — and no plugin hook talks it out of one (returning `[]` from
+ * `hotUpdate` is still "nothing to update", which is still a reload). The
+ * editor declines that one too, by the only thing that identifies it: a
+ * full-reload naming neither a path nor the file that triggered it.
+ */
+const CONTENT_RELOAD_PATH = '/__cms-content__'
+
 /** Read a shared block row; `null` when missing, unreadable — or hidden, so a
  *  switched-off block doesn't leak into the bundle either. */
 async function readShared(name) {
@@ -122,6 +140,13 @@ function cmsContent() {
       // reload open pages so the site in the next tab shows the saved words.
       // The queue, the audit log and the accounts are NOT page content: their
       // churn must not reload the editor screen someone is typing into.
+      //
+      // Neither must a page's own: a reload reaches EVERY open client, and the
+      // client that just saved is usually the editor screen doing the saving —
+      // which lost the half-typed field beside it, the “Added” confirmation and
+      // the count of what had landed. The reload is marked with a path so the
+      // editor can decline it (`CONTENT_RELOAD_PATH` in AdminLayout); the site,
+      // which listens for nothing, reloads exactly as it did before.
       server.watcher.add(CONTENT_DIR)
       const onChange = (file) => {
         const resolved = path.resolve(file)
@@ -130,7 +155,7 @@ function cmsContent() {
         if (!inside.startsWith('pages') && !inside.startsWith('shared')) return
         const mod = server.moduleGraph.getModuleById(RESOLVED_ID)
         if (mod) server.moduleGraph.invalidateModule(mod)
-        server.ws.send({ type: 'full-reload' })
+        server.ws.send({ type: 'full-reload', path: CONTENT_RELOAD_PATH })
       }
       server.watcher.on('change', onChange)
       server.watcher.on('add', onChange)

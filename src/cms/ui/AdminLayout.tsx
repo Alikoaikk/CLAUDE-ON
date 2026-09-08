@@ -412,6 +412,30 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false)
   const [drawer, setDrawer] = useState(false)
 
+  // Dev only. A content save rewrites a file under content/, and the plugin
+  // that watches it reloads every open client so the SITE shows the new words —
+  // but "every open client" includes this one, which is usually the screen that
+  // did the saving. A reload there throws away the half-typed field beside the
+  // one just saved, the "Added" confirmation, and the count of what has landed.
+  // The plugin marks its reload with a path (`CONTENT_RELOAD_PATH` in
+  // scripts/cms-api.mjs); Vite's own client skips a reload whose path names an
+  // `.html` page this tab is not on, so adding the suffix declines THAT reload
+  // and leaves every other one — a real source edit — working.
+  useEffect(() => {
+    const hot = import.meta.hot
+    if (!hot) return
+    const decline = (payload: { path?: string; triggeredBy?: string }) => {
+      // the plugin's own marked reload, and the bare one Vite sends beside it
+      // for the same content write (it names neither a path nor a trigger;
+      // every reload a source edit causes names one or the other)
+      if (payload.path === '/__cms-content__' || (!payload.path && !payload.triggeredBy)) {
+        payload.path = '/__cms-content__.html'
+      }
+    }
+    hot.on('vite:beforeFullReload', decline)
+    return () => hot.off('vite:beforeFullReload', decline)
+  }, [])
+
   // the editor is never indexed
   useEffect(() => {
     const meta = document.createElement('meta')
