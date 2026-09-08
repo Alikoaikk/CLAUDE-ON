@@ -1,51 +1,91 @@
 # Claude-ON
 
-A field guide to Anthropic's Claude family — products, use-cases, ecosystem map and learning notes. Mirrored from the [Claude-ON Notion page](https://app.notion.com/p/377b506b03938040b54fe3e903799d0b) and rebuilt as an animated website.
+A field guide to Anthropic's Claude family — the products, what each one is for, how they
+connect, and five hands-on guides (Claude Code, Claude.ai, Claude Design, Claude in Chrome,
+Claude Cowork). It is an animated single-page app with its own small CMS: the words on the
+site are edited in the browser, not in the code.
 
 ## Stack
 
-- **Vite + React 19 + TypeScript**
-- **Tailwind CSS v4** — design tokens via `@theme`
-- **Lenis** — smooth scrolling
-- **GSAP + ScrollTrigger** — scroll-driven animation (ecosystem map, hero)
-- **Motion (Framer Motion)** — entrances, layout animation, collapsibles
-- **three.js** — the WebGL shader orb behind the hero
-- **react-router** — sub-pages (Claude Code, Installation, Claude Design, …)
+- **Vite + React 19 + TypeScript**, **Tailwind CSS v4** (design tokens via `@theme` in `src/index.css`)
+- **Lenis** smooth scrolling, **GSAP + ScrollTrigger** for scroll-driven bands, **Motion** for entrances, **three.js** for the hero orb
+- **react-router** for pages, **Supabase** for login and per-lesson progress
 
 ## Run it
 
 ```bash
-make setup        # install project dependencies
-npm run dev       # local dev server
+make up            # start the dev server in the background and wait until it answers
+make down          # stop it (kills the whole process group)
+npm run dev        # or run it in the foreground on :5173
 ```
 
 ```bash
-npm run build     # production build → dist/
-npm run preview   # serve the production build locally
+make check         # typecheck + lint + test + build — everything CI runs
+npm run build      # production build → dist/
+npm run preview    # serve that build locally
 ```
 
-> The app uses client-side routing — when deploying, rewrite all paths to `index.html` (already configured for Vercel in `vercel.json`).
+`make help` lists every target.
 
-## Notion auto-sync
+## Editing the content
 
-The editable words live in `src/data/generated.json`. `npm run sync` regenerates that file from the live Notion page, and `.github/workflows/sync-notion.yml` runs it every 30 minutes, committing only when content changed — a connected host (Vercel/Netlify) then redeploys automatically.
+The CMS lives at **`/admin`** on the dev server and is the source of truth for every page
+with words on it — the home page, the Claude Code hub and its eleven lessons, and the four
+product guides. Sign in with the account set by `ADMIN_PASSWORD`.
 
-One-time setup:
+- Pages are files: `content/pages/<slug>.json`. Site chrome is `content/shared/nav.json` and
+  `content/shared/footer.json`. A page is a list of typed **sections** (32 block types), and
+  each section's fields are defined once in `src/shared/content.ts` and `src/cms/fields.ts`.
+- Edits by an author land in `content/pending/` and go live when someone with the right role
+  approves them in `/admin/review`. Roles and capabilities are in `src/cms/roles.ts`.
+- Accounts (`content/users.json`) and the audit log (`content/activity/`) are gitignored.
 
-1. Create an internal integration at [notion.so/my-integrations](https://www.notion.so/my-integrations) and copy its secret.
-2. On the Claude-ON Notion page: **••• → Connections → add your integration** (gives it read access to the page and sub-pages).
-3. In the GitHub repo: **Settings → Secrets and variables → Actions → New repository secret**, name `NOTION_TOKEN`, paste the secret.
-4. (Optional) run it immediately from the **Actions** tab → *Sync content from Notion* → *Run workflow*.
+**How content ships:** edit at `/admin` → the JSON under `content/` changes on disk → commit
+and push → the host rebuilds. The published site reads a bundled snapshot of the JSON, and
+only published pages and visible sections are in it, so a draft never reaches the browser.
 
-What syncs: hero text, both product tables, the ASCII map, gallery cards + statuses and their full page content (new database pages become real pages automatically), references (real bookmark URLs), the Ideas lists/callout, the Claude Code intro/capabilities, and every curriculum section — name, status, and full page content, including Installation & init. Only the art-directed Claude Design page and uploaded images stay code-managed (Notion file URLs expire hourly). Every parser falls back to the previous value on failure, so a surprising Notion edit can never break the build.
+The Notion mirror this site started as is retired. `npm run sync` still exists and still
+works if you want a fresh snapshot from the old Notion page (needs `NOTION_TOKEN`), but
+nothing on the site reads it any more.
 
-## Credits
+## Environment
 
-Built by [Ali Koaik](https://github.com/Alikoaikk) together with **Claude Fable 5** (Anthropic) via Claude Code — design, animation system, and Notion mirroring co-developed in pair.
+Copy `.env.example` to `.env.local`:
+
+| Variable | What it does |
+| --- | --- |
+| `ADMIN_PASSWORD` | Unlocks `/admin`. **Server-side only** — never give it a `VITE_` prefix, or it ships in the client bundle. Unset means the editor is off. |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Login and saved progress. Unset is fine: the site degrades to no login and unsaved progress rather than breaking. |
+| `NOTION_TOKEN` | Only for the retired `npm run sync`. |
+
+Run `supabase.sql` in your Supabase project to create the `module_progress` table and its
+row-level security policies (every row is scoped to `auth.uid()`).
 
 ## Structure
 
-- `src/data/` — all page content as typed data, mirrored 1:1 from Notion
-- `src/pages/` — Home + sub-pages (Claude Code hub, synced section/database pages, Claude Design, blank-page placeholders)
-- `src/components/` — sections and `ui/` primitives (TiltCard, Collapse, StatusPill, CodeBlock, …)
-- `scripts/` — headless-Chrome screenshot scripts used for visual verification
+```
+content/          the database: pages/, shared/, pending/ (approval queue)
+src/web/          the public site — one component per block in sections/
+src/cms/          the editor: content types, validators, roles, pending changes, /admin UI
+src/shared/       the block shapes both sides agree on
+src/components/   layout and ui/ primitives (Collapse, Lightbox, CodeBlock, TiltCard, …)
+src/context/      Supabase auth + progress providers
+scripts/          cms-api.mjs (read path + dev write API) and the screenshot scripts
+```
+
+## Checks
+
+`npm test` runs the content pipeline tests — every stored section is validated through the
+same parser the editor uses, plus slugs, anchors and block starters. There are no component
+snapshots and no end-to-end tests; visual checks are screenshots.
+
+With a dev server running, `node scripts/_shot.mjs` captures a page (`PATHS`, `SCHEME=dark|light`,
+`FULL=1`); `shoot.mjs`, `shoot-subpages.mjs`, `shoot-themes.mjs`, `shoot-admin.mjs`,
+`hero-check.mjs` and `widecheck.mjs` cover the usual views. PNGs land in `shots/` (gitignored).
+
+Client-side routing needs SPA rewrites — already configured for Vercel in `vercel.json`.
+
+## Credits
+
+Built by [Ali Koaik](https://github.com/Alikoaikk) with Claude Code — design system,
+motion, and the CMS written in pair with Claude.

@@ -4,9 +4,22 @@
   "visible": true,
   "content": {
     "marquee": "CLAUDE-ON",
-    "note": "Claude-ON",
-    "stamp": "🗓️ LAST UPDATED — JUNE 2026",
-    "links": [],
+    "note": "A field guide to Anthropic's Claude family, built with Claude Code.",
+    "stamp": "🗓️ LAST UPDATED — SEPTEMBER 2026",
+    "links": [
+      {
+        "label": "Claude Code",
+        "href": "/claude-code"
+      },
+      {
+        "label": "Docs",
+        "href": "https://code.claude.com/docs"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Alikoaikk/CLAUDE-ON"
+      }
+    ],
     "showBackToTop": true
   }
 }

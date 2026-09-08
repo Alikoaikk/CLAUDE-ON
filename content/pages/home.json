@@ -38,48 +38,48 @@
       "sort_order": 30,
       "visible": true,
       "content": {
-        "heading": "Claude Products Overview",
+        "heading": "Claude products at a glance",
         "columns": {
           "index": "#",
-          "title": "Page Title",
-          "where": "Where"
+          "title": "Product",
+          "where": "Where it runs"
         },
         "rows": [
           {
             "title": "Claude.ai",
-            "where": "🖥️ claude.ai - Web, Mobile & Desktop App"
+            "where": "🖥️ Web, desktop and mobile app"
           },
           {
             "title": "Claude Code",
-            "where": "💻 Terminal/CLI "
-          },
-          {
-            "title": "Claude in Chrome",
-            "where": "🌐 Browser (Beta)"
+            "where": "💻 Terminal (CLI)"
           },
           {
             "title": "Claude Design",
-            "where": "🎨 Inside claude.ai (Web, Desktop, Mobile)"
+            "where": "🎨 A canvas inside claude.ai"
+          },
+          {
+            "title": "Claude in Chrome",
+            "where": "🌐 Chrome extension (beta)"
           },
           {
             "title": "Claude in Excel",
-            "where": "📊 Execel add-In (Beta)"
+            "where": "📊 Excel add-in (beta)"
           },
           {
             "title": "Claude in PowerPoint",
-            "where": "📽️ PowerPoint add-In (Beta)"
+            "where": "📽️ PowerPoint add-in (beta)"
           },
           {
-            "title": "Cowork",
-            "where": "🗂️ Desktop app (Windows - Mac) *(Beta)"
+            "title": "Claude Cowork",
+            "where": "🗂️ Desktop app for macOS and Windows (beta)"
           },
           {
             "title": "Claude API",
-            "where": "🔌 HTTP API / SDK"
+            "where": "🔌 HTTP API and the official SDKs"
           },
           {
             "title": "Claude Mythos",
-            "where": "👹 - — —-"
+            "where": "🔬 A model tier, not an app — Claude Fable 5.1 is the model you can use today"
           }
         ]
       }
@@ -90,14 +90,14 @@
       "sort_order": 40,
       "visible": true,
       "content": {
-        "heading": "What Claude should I use for…",
+        "heading": "What should I use for…",
         "columns": {
           "want": "When I want to…",
-          "use": "Use"
+          "use": "Reach for"
         },
         "rows": [
           {
-            "want": "Chat, research, write, or get help with anything",
+            "want": "Chat, research, or write with Claude",
             "use": "🖥️ Claude.ai"
           },
           {
@@ -105,31 +105,31 @@
             "use": "💻 Claude Code"
           },
           {
-            "want": "Turn a prompt into a prototype, UI mockup, or slide deck",
+            "want": "Turn a prompt into a screen, a mockup, or a deck",
             "use": "🎨 Claude Design"
           },
           {
-            "want": "Hand off a design and build it into real code",
+            "want": "Hand a finished design over and get real code",
             "use": "🎨 Claude Design → 💻 Claude Code"
           },
           {
-            "want": "Automate and analyze data in my spreadsheet",
+            "want": "Work through a spreadsheet without writing formulas",
             "use": "📊 Claude in Excel"
           },
           {
-            "want": "Generate or redesign a presentation",
+            "want": "Draft or redesign a presentation",
             "use": "📽️ Claude in PowerPoint"
           },
           {
-            "want": "Browse the web, fill forms, or automate web tasks",
+            "want": "Read, fill in, or automate pages in my browser",
             "use": "🌐 Claude in Chrome"
           },
           {
-            "want": "Organize files and automate tasks on my desktop",
-            "use": "🗂️ Cowork"
+            "want": "Sort files and run multi-step jobs on my desktop",
+            "use": "🗂️ Claude Cowork"
           },
           {
-            "want": "Build my own AI-powered app or product",
+            "want": "Build Claude into my own app or product",
             "use": "🔌 Claude API"
           }
         ]
@@ -168,7 +168,7 @@
         "chapter": "03",
         "kicker": "the field notes",
         "title": "What we should know",
-        "lead": "Start with Claude Code and Claude.ai — each card opens a deeper, hands-on guide. Then explore Claude Chrome and Claude Cowork when you’re ready.",
+        "lead": "Five guides, each written to be read start to finish. Begin with Claude Code and Claude.ai — the two you will use most — then take the others as you need them.",
         "anchorId": "knowledge"
       }
     },
@@ -178,40 +178,48 @@
       "sort_order": 80,
       "visible": true,
       "content": {
-        "dbLabel": "what you need",
+        "dbLabel": "the guides",
         "startWithLabel": "Start with",
         "thenExploreLabel": "Then explore",
         "cards": [
           {
             "icon": "💻",
-            "name": "Claude code",
-            "blurb": "Open the hands-on guide for Claude code.",
+            "name": "Claude Code",
+            "blurb": "An eleven-lesson course: install it, initialize a project, pick a model and an effort level, wire up MCP servers and subagents, and set permissions you can live with.",
             "href": "/claude-code",
-            "status": "In progress",
+            "status": "Done",
             "startWith": true
           },
           {
-            "icon": "🤖",
+            "icon": "🖥️",
             "name": "Claude.ai",
-            "blurb": "Open the hands-on guide for Claude.ai.",
+            "blurb": "The chat app end to end: where it runs, what a conversation can hold, how to ask well, what the plans cost, and when another Claude tool is the better answer.",
             "href": "/claude-ai",
-            "status": "Not started",
+            "status": "Done",
             "startWith": true
           },
           {
-            "icon": "🌐",
-            "name": "Claude Chrome",
-            "blurb": "Open the hands-on guide for Claude Chrome.",
-            "href": "/claude-chrome",
-            "status": "Not started",
+            "icon": "🎨",
+            "name": "Claude Design",
+            "blurb": "The canvas beside the chat: describe a screen, edit what Claude draws, then export it or hand it straight to Claude Code to build.",
+            "href": "/claude-design",
+            "status": "Done",
             "startWith": false
           },
           {
-            "icon": "⚡",
+            "icon": "🌐",
+            "name": "Claude in Chrome",
+            "blurb": "What Claude can do inside a tab, how to install it, the permissions it asks for, and where a browser agent actually saves you time.",
+            "href": "/claude-chrome",
+            "status": "Done",
+            "startWith": false
+          },
+          {
+            "icon": "🗂️",
             "name": "Claude Cowork",
-            "blurb": "Open the hands-on guide for Claude Cowork.",
+            "blurb": "Claude working through multi-step jobs in folders you choose — how to hand one over safely, what it cannot do, and when to use Claude Code instead.",
             "href": "/claude-cowork",
-            "status": "Not started",
+            "status": "Done",
             "startWith": false
           }
         ]
@@ -260,29 +268,30 @@
       "sort_order": 110,
       "visible": true,
       "content": {
-        "heading": "Ideas to do",
-        "tagsLabel": "Some Tags",
+        "heading": "Ideas, skills and open questions",
+        "tagsLabel": "Slash commands to try",
         "tags": [
           "/godmode",
-          "/devil ",
+          "/devil",
           "/10x",
-          "/pitch ",
+          "/pitch",
           "/scout",
           "/compare",
-          "/brief ",
-          "Ultraplan "
+          "/brief",
+          "/ultraplan"
         ],
-        "skillsLabel": "Some MCP and github Skills should be added",
+        "skillsLabel": "Skills to add",
         "skills": [
-          "Skill : marketing skill by corey haynes - Like cold email",
-          "Skill : Stop slop skill ",
-          "Skill : UI/UX pro max Skill, Design intelligence",
-          "Skill to reduce tokens and make claude more usable efficient : context engineering skills"
+          "A marketing skill — cold email and landing copy, in Corey Haynes’s house style",
+          "A stop-slop skill — strip filler, hedging and stock phrasing out of a draft",
+          "A UI/UX skill — design review, layout critique, and a house design system to check against",
+          "A context-engineering skill — keep the window small so runs stay fast and cheap"
         ],
-        "questionsLabel": "Questions In mind",
+        "questionsLabel": "Open questions",
         "questions": [
-          "What is the difference between skill and mcp?",
-          "how can we setup ai tools for claude?"
+          "What is the difference between a skill and an MCP server?",
+          "How do I connect Claude Code to the tools I already use?",
+          "Where should project memory live — CLAUDE.md, a skill, or a subagent?"
         ],
         "images": [
           {
@@ -302,32 +311,33 @@
       "sort_order": 130,
       "visible": true,
       "content": {
-        "icon": "❓",
-        "title": "Agentic tranformation :",
-        "body": "Vibe coders Think agentic coding is :\nPrompt → Pray\n\nWhat agentic coding really is :\n• Specification first\n• Plan and task breakdown\n• claude.md or Agentic.md\n• subagents, skills, hooks\n• context managment\n• retrieval stack\n• test driven implementation\n• verification loops\n• exit criteria and gates\n• sanboxing and isolation\n• trajectory review\n• agentic Ci/Cd\n• guardrails\n• Knowledge hub, Hub and spoke\n• FeedBack and iteration loop"
+        "icon": "🧭",
+        "title": "What agentic coding really is",
+        "body": "Vibe coding is prompt → pray. Agentic coding is a loop you can inspect, and most of the work happens before the model runs.\n\n• **Specification first** — write down what “done” looks like, then break it into tasks\n• **Written memory** — a `CLAUDE.md` or `AGENTS.md` so every run starts from the same brief\n• **Structure over one long prompt** — subagents, skills and hooks, each with one job\n• **Context management** — a retrieval stack and a small window beat a big paste\n• **Test-driven implementation** — the tests are the verification loop\n• **Exit criteria and gates** — the run has to pass them before you read the diff\n• **Sandboxing and isolation** — permissions and worktrees, so a mistake stays cheap\n• **Trajectory review** — read what it did, not only what it produced\n• **Agentic CI/CD with guardrails** — then feed what you learned back into the brief"
       }
     },
     {
       "id": "media_feature-140",
       "type": "media_feature",
       "sort_order": 140,
-      "visible": false,
+      "visible": true,
       "content": {
-        "eyebrow": "how it works",
-        "heading": "Everything in one place",
-        "body": "A paragraph or two about what this picture is showing, and why it matters to the person reading.",
+        "eyebrow": "the brief you write once",
+        "heading": "Agents work from a file, not from memory",
+        "body": "Everything above is a tool. What makes any of them reliable is the brief you leave in the repository: a CLAUDE.md — or the vendor-neutral AGENTS.md — holding the build commands, the conventions and the gotchas an agent cannot guess.\n\nWrite it once and every session starts informed, including this site’s own.",
         "image": {
           "src": "/assets/agents-md.png",
-          "alt": "An AGENTS.md file open in an editor"
+          "alt": "The AGENTS.md website explaining why agent instructions live in their own file"
         },
         "mediaSide": "right",
         "bullets": [
-          "A short supporting point",
-          "And another one"
+          "Claude Code reads CLAUDE.md at the project root, and any in the folders it opens",
+          "Keep it short: commands, conventions, and the traps — not a second README",
+          "AGENTS.md is the same idea in a format other coding agents read too"
         ],
         "cta": {
-          "label": "Read more",
-          "href": "/"
+          "label": "Files & context lesson",
+          "href": "/claude-code/files-context"
         }
       }
     }

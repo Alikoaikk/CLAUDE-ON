@@ -19,12 +19,16 @@
         "href": "/#ecosystem"
       },
       {
-        "label": "Knowledge",
+        "label": "Guides",
         "href": "/#knowledge"
       },
       {
-        "label": "Notes",
-        "href": "/#notes"
+        "label": "Claude Code",
+        "href": "/claude-code"
+      },
+      {
+        "label": "Claude Design",
+        "href": "/claude-design"
       }
     ],
     "showThemeToggle": true,
