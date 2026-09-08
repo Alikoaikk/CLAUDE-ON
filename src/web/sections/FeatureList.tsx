@@ -18,6 +18,7 @@
 import type { SectionContent } from '@shared/content'
 import { BAND, TYPE } from './_tokens'
 import { BandHeader, Rise } from './_kit'
+import InlineMd from '../../components/ui/InlineMd'
 
 /** `columns` is validated to 1–3. Written out, never interpolated: Tailwind
  *  only sees class names that appear in the source. */
@@ -60,7 +61,11 @@ export default function FeatureList({
                       {item.title}
                     </h4>
                   )}
-                  {item.body && <p className={TYPE.itemBody}>{item.body}</p>}
+                  {item.body && (
+                    <p className={TYPE.itemBody}>
+                      <InlineMd text={item.body} />
+                    </p>
+                  )}
                 </div>
               </Rise>
             </div>

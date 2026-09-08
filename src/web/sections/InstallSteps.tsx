@@ -16,6 +16,7 @@ import type { SectionContent } from '@shared/content'
 import CodeBlock from '../../components/ui/CodeBlock'
 import { BAND, TYPE } from './_tokens'
 import { BandHeader, Rise } from './_kit'
+import InlineMd from '../../components/ui/InlineMd'
 
 export default function InstallSteps({ heading, lead, steps }: SectionContent['install_steps']) {
   return (
@@ -38,7 +39,11 @@ export default function InstallSteps({ heading, lead, steps }: SectionContent['i
 
               {/* indented to the title, so the number column stays a column */}
               <div className="sm:ml-9">
-                {step.body && <p className="mt-2 leading-relaxed text-muted">{step.body}</p>}
+                {step.body && (
+                  <p className="mt-2 leading-relaxed text-muted">
+                    <InlineMd text={step.body} />
+                  </p>
+                )}
 
                 {step.blocks.map((block, bi) => (
                   <div key={bi} className="mt-4">
@@ -50,7 +55,9 @@ export default function InstallSteps({ heading, lead, steps }: SectionContent['i
                 ))}
 
                 {step.note && (
-                  <p className="mt-4 text-sm leading-relaxed text-faint">{step.note}</p>
+                  <p className="mt-4 text-sm leading-relaxed text-faint">
+                    <InlineMd text={step.note} />
+                  </p>
                 )}
               </div>
             </Rise>

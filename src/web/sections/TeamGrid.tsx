@@ -36,7 +36,7 @@ export default function TeamGrid({ heading, lead, people }: SectionContent['team
             <>
               <h4 className={TYPE.item}>{person.name}</h4>
               {person.role && (
-                <p className={`${TYPE.eyebrow} mt-2 text-coral`}>{person.role}</p>
+                <p className={`${TYPE.eyebrowCoral} mt-2`}>{person.role}</p>
               )}
               {person.bio && (
                 <p className={`${TYPE.itemBody} mx-auto max-w-[36ch]`}>{person.bio}</p>

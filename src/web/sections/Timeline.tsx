@@ -17,6 +17,7 @@
 import type { SectionContent } from '@shared/content'
 import { BAND, TYPE } from './_tokens'
 import { BandHeader, Rise } from './_kit'
+import InlineMd from '../../components/ui/InlineMd'
 
 export default function Timeline({ heading, lead, entries }: SectionContent['timeline']) {
   const last = entries.length - 1
@@ -54,7 +55,11 @@ export default function Timeline({ heading, lead, entries }: SectionContent['tim
                       {entry.title}
                     </h4>
                   )}
-                  {entry.body && <p className={`${TYPE.itemBody} max-w-prose`}>{entry.body}</p>}
+                  {entry.body && (
+                    <p className={`${TYPE.itemBody} max-w-prose`}>
+                      <InlineMd text={entry.body} />
+                    </p>
+                  )}
                 </div>
               </div>
             </Rise>

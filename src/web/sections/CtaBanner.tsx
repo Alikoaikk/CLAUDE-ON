@@ -36,7 +36,7 @@ export default function CtaBanner({
           </div>
 
           <div className="relative mx-auto max-w-3xl">
-            {eyebrow && <p className={`${TYPE.eyebrow} text-coral`}>{eyebrow}</p>}
+            {eyebrow && <p className={TYPE.eyebrowCoral}>{eyebrow}</p>}
 
             {heading && (
               <h3

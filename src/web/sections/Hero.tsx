@@ -76,12 +76,18 @@ export default function Hero({ title, accent, heading, intro, showOrb, scrollCue
       <div className="hero-content relative z-10 mx-auto max-w-5xl px-6 text-center">
         <h1
           ref={titleRef}
+          aria-label={`${title}${accent}`}
           className={`font-display text-[clamp(2.6rem,13vw,11rem)] leading-[0.95] font-semibold tracking-tight [&_.char]:inline-block ${revealOn ? 'opacity-0' : ''}`}
           style={{ perspective: 600 }}
         >
           <span className="text-ink">{title}</span>
+          {/* SplitType trims each segment's text, so a space that opens the
+              accent ("Claude" + " Code") vanishes and the two words fuse. The
+              gap is drawn as an empty spacer it has nothing to split, and the
+              heading's accessible name carries the real space. */}
+          {/^\s/.test(accent) && <span aria-hidden className="inline-block w-[0.22em]" />}
           <span className="text-gradient" data-gradient>
-            {accent}
+            {accent.trimStart()}
           </span>
           <span className="cursor-blink" aria-hidden />
         </h1>

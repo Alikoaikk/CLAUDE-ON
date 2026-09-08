@@ -17,6 +17,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import type { LinkRef } from '@shared/content'
 import { EASE, TYPE, VIEWPORT, useMotionOn } from './_tokens'
+import InlineMd from '../../components/ui/InlineMd'
 
 /**
  * The staggered entrance, which was the single most-copied block in the tree.
@@ -76,9 +77,13 @@ export function BandHeader({
   const centered = align === 'center'
   return (
     <Rise className={centered ? 'text-center' : undefined}>
-      {eyebrow && <p className={`${TYPE.eyebrow} text-coral`}>{eyebrow}</p>}
+      {eyebrow && <p className={TYPE.eyebrowCoral}>{eyebrow}</p>}
       {heading && <h3 className={`${TYPE[size]} ${eyebrow ? 'mt-3' : ''}`}>{heading}</h3>}
-      {lead && <p className={`${TYPE.lead} ${centered ? 'mx-auto' : ''}`}>{lead}</p>}
+      {lead && (
+        <p className={`${TYPE.lead} ${centered ? 'mx-auto' : ''}`}>
+          <InlineMd text={lead} />
+        </p>
+      )}
     </Rise>
   )
 }

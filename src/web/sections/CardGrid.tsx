@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react'
 import type { SectionContent } from '@shared/content'
 import TiltCard from '../../components/ui/TiltCard'
 import { BAND, useMotionOn } from './_tokens'
+import InlineMd from '../../components/ui/InlineMd'
 
 const COLS: Record<number, string> = {
   1: 'grid-cols-1',
@@ -17,7 +18,11 @@ export default function CardGrid({ heading, lead, columns, hover, cards }: Secti
   return (
     <div className={BAND.body}>
       {heading && <h3 className="font-display text-3xl font-medium text-ink">{heading}</h3>}
-      {lead && <p className="mt-3 max-w-prose text-muted">{lead}</p>}
+      {lead && (
+        <p className="mt-3 max-w-prose text-muted">
+          <InlineMd text={lead} />
+        </p>
+      )}
 
       <div className={`mt-8 grid gap-5 ${COLS[columns] ?? COLS[3]}`}>
         {cards.map((card, i) => {
@@ -30,7 +35,12 @@ export default function CardGrid({ heading, lead, columns, hover, cards }: Secti
                 </span>
               )}
               <h4 className="mt-5 font-display text-xl font-medium text-ink">{card.title}</h4>
-              {card.body && <p className="mt-2 text-sm leading-relaxed text-muted">{card.body}</p>}
+              {card.body && (
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {/* a card that is itself a link cannot hold a link, so its body stays plain */}
+                  {card.href ? card.body.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') : <InlineMd text={card.body} />}
+                </p>
+              )}
               {card.href && (
                 <span className="mt-auto pt-5 text-faint transition-colors group-hover:text-coral">
                   <ArrowUpRight size={18} />

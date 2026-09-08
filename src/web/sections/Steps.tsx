@@ -1,13 +1,18 @@
 import { motion } from 'motion/react'
 import type { SectionContent } from '@shared/content'
 import { BAND, useMotionOn } from './_tokens'
+import InlineMd from '../../components/ui/InlineMd'
 
 export default function Steps({ heading, lead, steps }: SectionContent['steps']) {
   const revealOn = useMotionOn()
   return (
     <div className={BAND.body}>
       {heading && <h3 className="font-display text-3xl font-medium text-ink">{heading}</h3>}
-      {lead && <p className="mt-3 max-w-prose text-muted">{lead}</p>}
+      {lead && (
+        <p className="mt-3 max-w-prose text-muted">
+          <InlineMd text={lead} />
+        </p>
+      )}
 
       <ol className="mt-10 space-y-px">
         {steps.map((step, i) => (
@@ -24,7 +29,11 @@ export default function Steps({ heading, lead, steps }: SectionContent['steps'])
             </span>
             <div className="min-w-0">
               <h4 className="font-display text-xl font-medium text-ink">{step.title}</h4>
-              {step.body && <p className="mt-2 leading-relaxed text-muted">{step.body}</p>}
+              {step.body && (
+                <p className="mt-2 leading-relaxed text-muted">
+                  <InlineMd text={step.body} />
+                </p>
+              )}
             </div>
           </motion.li>
         ))}
