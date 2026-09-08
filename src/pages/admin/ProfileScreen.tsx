@@ -23,7 +23,7 @@ export default function ProfileScreen() {
   const isOwner = me.id === 'owner'
 
   return (
-    <div className="max-w-lg">
+    <div className="mx-auto max-w-lg">
       <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-[var(--cms-ink)]">Profile</h1>
       <p className="mt-1 text-[13px] leading-relaxed text-[var(--cms-muted)]">
         Your account, as everyone else sees it. Names and roles are changed in People — a name you

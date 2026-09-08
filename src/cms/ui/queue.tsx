@@ -43,7 +43,7 @@ export function DiffTable({ before, after }: { before: unknown; after: unknown }
     return <p className="text-[12px] text-[var(--cms-faint)]">No difference — nothing would change.</p>
   }
   return (
-    <div className="overflow-x-auto rounded-[var(--cms-radius)] border border-[var(--cms-line)]">
+    <div className="cms-scroll overflow-x-auto overscroll-x-contain rounded-[var(--cms-radius)] border border-[var(--cms-line)]">
       <table className="w-full text-left text-[12px]">
         <thead>
           <tr className="border-b border-[var(--cms-line)] bg-[var(--cms-sunken)] text-[10px] font-semibold tracking-[0.06em] text-[var(--cms-faint)] uppercase">

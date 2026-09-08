@@ -608,7 +608,7 @@ export const SECTION_FIELDS: Fields = {
 
   text_block: {
     label: 'Writing',
-    description: 'A block of plain writing. Blank lines start a new paragraph.',
+    description: 'A block of plain writing. Blank lines start a new paragraph; lines that start with "- " make a list.',
     category: 'Content',
     fields: [
       HEADING,
@@ -617,7 +617,7 @@ export const SECTION_FIELDS: Fields = {
         label: 'Writing',
         kind: 'textarea',
         rows: 10,
-        hint: 'Leave a blank line between paragraphs. **Two stars** makes bold, `backticks` make code.',
+        hint: 'Leave a blank line between paragraphs. Start every line of a paragraph with "- " for bullets, or "1. " for numbered steps. **Two stars** makes bold, `backticks` make code, and [words](/page) makes a link.',
       },
       {
         key: 'align',
@@ -631,7 +631,7 @@ export const SECTION_FIELDS: Fields = {
     ],
     starter: {
       heading: 'About this',
-      body: 'The opening paragraph is set a little larger, the way a printed article opens.\n\nEvery paragraph after it is body text. Leave a blank line between them, and use **bold** or `code` where it helps.',
+      body: 'The opening paragraph is set a little larger, the way a printed article opens.\n\nEvery paragraph after it is body text. Leave a blank line between them, and use **bold** or `code` where it helps.\n\n- A paragraph of lines that start with a dash\n- becomes a list',
       align: 'left',
     },
   },
@@ -657,7 +657,7 @@ export const SECTION_FIELDS: Fields = {
             label: 'Answer',
             kind: 'textarea',
             rows: 3,
-            hint: '**Two stars** makes bold, `backticks` make code.',
+            hint: '**Two stars** makes bold, `backticks` make code, [words](/page) makes a link.',
           },
         ],
       },

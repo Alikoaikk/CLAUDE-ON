@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity, Inbox, LayoutGrid, Navigation, PanelBottom, Plus, Users } from 'lucide-react'
 import type { StoredShared } from '@shared/content'
+import { pagePath } from '@shared/routes'
 import { getFooter, getMyCounts, getNav, listPages, listPeople } from '@cms/api'
 import type { PageSummary, PersonSummary, QueueCounts } from '@cms/types'
 import { ROLE_LABELS, saveOutcomeSentence } from '@cms/roles'
@@ -314,7 +315,7 @@ export default function Dashboard() {
                     )}
                   </td>
                   <td className="hidden px-3 py-2 sm:table-cell">
-                    <Mono>{page.slug === 'home' ? '/' : `/${page.slug}`}</Mono>
+                    <Mono>{pagePath(page)}</Mono>
                   </td>
                   <td className="px-3 py-2">
                     {page.published ? (

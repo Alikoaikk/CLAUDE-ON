@@ -5,11 +5,7 @@ import { useLenis, getLenis } from './hooks/useLenis'
 import { ProgressProvider } from './context/ProgressProvider'
 import { ThemeProvider } from './context/ThemeProvider'
 import Home from './pages/Home'
-import ClaudeCodePage from './pages/ClaudeCodePage'
-import ClaudeDesignPage from './pages/ClaudeDesignPage'
 import SitePage from './pages/SitePage'
-import CodeSectionPage from './pages/CodeSectionPage'
-import InitPage from './pages/InitPage'
 import ModelDetailPage from './pages/ModelDetailPage'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
@@ -72,13 +68,26 @@ function ScrollReset() {
   return null
 }
 
-export default function App() {
-  useLenis()
+/**
+ * Smooth scrolling belongs to the site, not to the editor.
+ *
+ * Lenis drives the whole document, so inside /admin — a shell built out of its
+ * own scrolling panes — a wheel over a pane would move the page behind it. And
+ * /preview is a document per live preview, each of which would otherwise boot
+ * its own rAF loop. Both scroll natively.
+ */
+function SmoothScroll() {
+  const { pathname } = useLocation()
+  useLenis(!pathname.startsWith('/admin') && !pathname.startsWith('/preview'))
+  return null
+}
 
+export default function App() {
   return (
     <ThemeProvider>
       <ProgressProvider>
         <BrowserRouter>
+          <SmoothScroll />
           <ScrollReset />
           <Routes>
             {/* The editor: its own plain shell, outside the site's chrome and
@@ -110,19 +119,19 @@ export default function App() {
                     <Route path="/" element={<Home />} />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
-                    <Route path="/claude-code" element={<ClaudeCodePage />} />
-                    {/* curated "init" starter page (more specific than :slug) */}
-                    <Route path="/claude-code/init" element={<InitPage />} />
-                    {/* per-model detail pages (more specific than :slug) */}
+                    {/* The per-model detail pages: three long profiles with no
+                        block of their own. Three segments, so they sit above the
+                        CMS's two-segment route rather than competing with it —
+                        a `model_matrix` row links here through its `href`. */}
                     <Route path="/claude-code/models/:model" element={<ModelDetailPage />} />
-                    {/* every Claude Code curriculum section */}
-                    <Route path="/claude-code/:slug" element={<CodeSectionPage />} />
-                    <Route path="/claude-design" element={<ClaudeDesignPage />} />
-                    {/* Any page the CMS owns, at one or two segments. Both go
-                        through SitePage, which serves a page only at the address
-                        it actually claims; unknown slugs fall through to the
-                        retired Notion mirror, then home. The two-segment route
-                        sits after every bespoke one, so it never shadows them. */}
+                    {/* Any page the CMS owns, at one or two segments — which is
+                        now everything with words on it: the front page, the
+                        Claude Code hub and its whole course, Claude Design, and
+                        anything an editor makes next. Both addresses go through
+                        SitePage, which serves a page only at the address it
+                        actually claims; unknown slugs fall through to the retired
+                        Notion mirror, then home. The two-segment route sits after
+                        every bespoke one, so it never shadows them. */}
                     <Route path="/:slug" element={<SitePage />} />
                     <Route path="/:parent/:slug" element={<SitePage />} />
                     <Route path="*" element={<Home />} />

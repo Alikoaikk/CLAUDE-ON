@@ -110,7 +110,7 @@ exactly one system:
 | `/<slug>` the CMS does not own | Retired Notion mirror | `SitePage` → `DynamicPage` (falls back, then redirects home) |
 | Nav (every CMS page) | **CMS** shared block `content/shared/nav.json` | chrome above `<main>` |
 | Footer (**every page on the site**, bespoke ones included) | **CMS** shared block `content/shared/footer.json` | chrome below `<main>`, its own `<footer>` landmark |
-| `/claude-code`, `/claude-code/<slug>`, `/claude-code/init`, `/claude-code/models/<m>`, `/claude-design`, `/login`, `/profile` | **Art-directed code** (progress tracking, curriculum choreography) | bespoke pages in `src/pages/` |
+| `/claude-code/models/<m>`, `/login`, `/profile` | **Art-directed code** — three long model profiles no block covers, and the two auth screens, which are app rather than content | bespoke pages in `src/pages/` |
 | `/admin/**`, `/preview` | The editor | gated shell / preview frame |
 
 Rules that keep the map honest:
@@ -398,10 +398,30 @@ The gate (`src/cms/ui/AdminLayout.tsx`) wraps everything under `/admin`, so a
 screen added later is guarded without remembering to check. Three states: no
 password set → "the editor is switched off", with the fix; signed out → the
 sign-in card (errors return as state, shown next to the field); signed in →
-glass top bar + sidebar (pages biggest-first, ties by title; site-wide
-blocks; the block library) + working area. `noindex` on every screen. Its own
+glass top bar + sidebar + working area. `noindex` on every screen. Its own
 light/dark/system theme, scoped to `.cms` tokens — a site restyle never
 reaches the editor.
+
+The rail lists pages **in the shape the site has**: a child indented under the
+page it answers beneath, the front page first, the rest alphabetical. Store
+order (biggest first) answered a question nobody asks of a menu. Past nine
+pages a filter appears; filtering flattens the tree on purpose, because a match
+whose parent does not match would otherwise be indented under a heading that is
+not on screen. "View the site" is pinned below the scroll, not at the end of
+it.
+
+**Scrolling belongs to whoever owns the pane.** Lenis drives the *site*, and it
+drives the whole document — so on a shell built out of scrolling panes a wheel
+over a pane moved the page behind it, and every live-preview document booted
+its own rAF loop. `SmoothScroll` (in `src/App.tsx`) leaves `/admin/**` and
+`/preview` to the browser. Every pane that scrolls then says so: `cms-scroll`
+for a thin self-coloured bar, `overscroll-contain` so it stops at its own end,
+and a scroll-lock while the full-screen preview dialog is open, since the top
+layer does not hold the document still by itself.
+
+**The measure is the work's**, not a document's: these screens are a list beside
+a rail, and a 64rem column left a third of a laptop empty while the list inside
+it was still truncating its own words. `max-w-[102rem]`, rails at 20rem.
 
 **Dashboard** — personalised by capability at the top: "N changes are waiting
 for your decision" for a reviewer, "you have N unapproved changes" for an
@@ -423,14 +443,27 @@ day-grouped feed with a kinds filter and "earlier days" walking backwards.
 password.
 
 **Page editor** (`/admin/<slug>`) — the page's CONTENTS on the left (position
-numbers `01, 02…`, the type's friendly label + chips, **the section's own
-words** quoted via `sectionExcerpt` — fifteen rows labelled "Card grid" are
-indistinguishable to someone who thinks in headlines — and the type's
-one-line description; ↑ ↓ / hide / edit per row), **the add menu below the
-list**, shelved by category, every choice a real rendered preview; and the
-page ITSELF on the right — a sticky, self-scrolling rail (publish switch,
-name, description, immovable address, delete zone — whose confirmation says
-that links pointing at a deleted page cannot be found for you).
+numbers `01, 02…`, **the section's own words** quoted via `sectionExcerpt`
+leading each row — fifteen rows labelled "Card grid" are indistinguishable to
+someone who thinks in headlines — then the type's friendly label and its
+chips beneath; the type's one-line description only when the row has no words
+of its own to show; ↑ ↓ / hide / edit per row); and the page ITSELF on the
+right — a sticky, self-scrolling rail (publish switch, name, description,
+address, delete zone — whose confirmation says that links pointing at a
+deleted page cannot be found for you).
+
+The add menu is **not** on this screen. It used to sit below the list, which
+made the commonest screen in the editor four times taller than the page it was
+editing and put thirty live preview frames between an editor and the bottom of
+their own running order. "Add a block" now goes to the block library carrying
+the page with it (`/admin/blocks?to=<slug>`), where the target is pinned, the
+way back is on screen, and a floating bar counts what has landed.
+
+**Block library** (`/admin/blocks`) — every type, shelved by category and
+searchable, each shown by its real component. Reached two ways: browsing from
+the rail, or on an errand from a page. On an errand the heading names the page,
+the target is a fixed chip rather than a dropdown someone can change by
+accident, and `change` drops back to plain browsing.
 
 **"Showing" but "Not appearing".** The editor runs the *same validator the
 site runs*; a visible row that fails validation gets a "Not appearing" chip
@@ -504,11 +537,18 @@ The frame contract (`LivePreview` ↔ `PreviewPage`):
   being typed into.
 - Content travels by `postMessage`, **origin-checked both ways**, and carries
   the row properties too, so the preview paints the chosen background.
-- Height, two modes: the add menu passes a fixed height and the box is sized
-  by `aspect-ratio` — resolved during the first layout, before any
+- **The height is a viewport, not a crop.** A frame 260px tall renders the
+  band on a 1280×260 screen, and a hero that says `min-h-screen` obediently
+  became a letterbox with its type crushed into it — a picture of the preview,
+  not of the page. Frames default to `FRAME_HEIGHT` (720): an ordinary desktop
+  window, the shape every band was designed against.
+- Height, two modes: a library card passes that fixed height and the box is
+  sized by `aspect-ratio` — resolved during the first layout, before any
   JavaScript, so cards never shove each other down the page as frames load.
   The edit screen follows the section's **real height**, reported back by the
-  frame, with a ±8px deadband to ignore ResizeObserver chatter.
+  frame, with a ±8px deadband to ignore ResizeObserver chatter; there the fixed
+  height is only the opening guess, so a short band shrinks to itself while a
+  full-height one keeps the window it was handed.
 - Frames load a screen and a half early (`IntersectionObserver`,
   `rootMargin: 1200px`) — never native `loading="lazy"`, which reads as
   scrolling into empty boxes. A frame never scrolled to is never loaded.
@@ -625,8 +665,9 @@ use; 8 — the 375px sweep — is a site-wide visual check outside the CMS.)
   order. Each row quotes its own words so you can find the block you mean.
 - **The things you can do to a block:** change its words, change its
   pictures, move it up or down, hide it. Hiding deletes nothing.
-- **Adding a block.** Scroll below the list — every block is shown as it will
-  really look. It arrives at the bottom, hidden, with example words. Make it
+- **Adding a block.** Press "Add a block". Every block is shown as it will
+  really look; the page you came from is named at the top and is where the one
+  you pick goes. It arrives at the bottom, hidden, with example words. Make it
   yours, then switch it on.
 - **"Not appearing."** The block is switched on but missing something it
   needs. Open Edit, fill in every field, save — it comes back on its own.
@@ -656,7 +697,7 @@ use; 8 — the 375px sweep — is a site-wide visual check outside the CMS.)
 |---|----------|--------|-------------------------------|
 | 1 | **Vite SPA, not Next.js.** The spec is written for server components + server actions; this site is an existing Vite SPA. Server actions → a dev-server middleware; server-rendered reads → a build-time virtual module; route-level code splitting for `/preview` → one SPA bundle (chunks shared anyway). | Deviation, deliberate | Moving to Next would restore per-route splitting and real server writes; the store/validators/schemas move unchanged. |
 | 2 | **Production writes** = spec §11 option C-by-hand: edit locally on the dev server, commit, deploy. | Assumed | If editors must edit *on* production, point `store.ts` at Postgres/a git API — one module. |
-| 3 | **Bespoke pages stay bespoke.** `/claude-code` and its curriculum are art-directed and wired to the Supabase progress tracker; serving them from generic CMS sections would be a downgrade. The CMS reaches them through links; their machine-imported CMS copies were deleted (git history keeps them). | Decided | If the curriculum should become editable, its pages need their own (sealed) section types first. |
+| 3 | ~~**Bespoke pages stay bespoke.**~~ **Reversed.** The curriculum's own sealed section types now exist (`lesson_path`, `install_steps`, `model_matrix`, `progress_marker`), which was the condition this row set. `/claude-code`, its ten lessons, `/init`, `/models` and `/claude-design` are ordinary CMS pages and the React components that used to answer at those addresses are deleted. Only the three per-model profiles stay code-owned. | Decided | A page an editor can see in the rail but cannot change on the site is worse than either option; the routes now match the data. |
 | 4 | **Drafts never ship.** The public bundle carries published pages / visible sections only (the virtual module prunes). Previously the whole `content/` tree was bundled. | Fixed | — |
 | 5 | **Icons**: the editor uses `lucide-react`, which the site already ships — the spec's "no icon package" rule exists to avoid *new* dependencies, and hand-drawn SVGs would duplicate an existing one. | Deviation, justified | — |
 | 6 | **`image` field kind** binds the `src` string, with alt text as a sibling typed field (see `idea_board`). The spec packages `{src, alt}` as one field; the behaviour (picker, alt never generated, empty alt valid) is identical — only the packaging differs, and repackaging would churn stored content shapes. | Deviation, cosmetic | — |

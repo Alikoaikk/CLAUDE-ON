@@ -163,7 +163,7 @@ export default function ImagePicker({
           )}
 
           {images && wanted.length > 0 && (
-            <div className="max-h-72 space-y-3 overflow-y-auto">
+            <div className="cms-scroll max-h-72 space-y-3 overflow-y-auto overscroll-contain">
               {folders.map((folder) => (
                 <div key={folder}>
                   <p className="mb-1.5 text-[10px] font-semibold tracking-[0.08em] text-[var(--cms-faint)] uppercase">

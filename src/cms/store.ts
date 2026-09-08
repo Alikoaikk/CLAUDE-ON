@@ -88,6 +88,7 @@ export async function listPages(): Promise<PageSummary[]> {
     pages.push({
       slug: page.slug,
       title: page.title,
+      ...(page.parent ? { parent: page.parent } : {}),
       description: page.description ?? '',
       published: Boolean(page.published),
       sectionCount: page.sections?.length ?? 0,

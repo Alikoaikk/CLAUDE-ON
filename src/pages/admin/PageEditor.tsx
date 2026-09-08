@@ -8,6 +8,12 @@
  *   Right: the page ITSELF — name, address, published, page-level switches —
  *          in a sticky rail, saved as one reviewable change.
  *
+ * And nothing else. The shelf of every available block used to be printed under
+ * the list, which made the commonest screen in the editor four times taller than
+ * the page it was editing and put thirty live previews between an editor and the
+ * bottom of their own running order. Adding is its own screen — the same one the
+ * rail links to — reached with the page carried along, so it lands somewhere.
+ *
  * Reorder arrows are disabled only when the order is locked to SOMEBODY ELSE:
  * disabling them whenever any order change exists would kill them for the
  * change's own author — the "moves once, then the button stops working" bug.
@@ -18,8 +24,8 @@ import { Link, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Send, Trash2 } from 'lucide-react'
 import { PAGE_PROPERTY_KEYS } from '@shared/content'
 import type { StoredPage, StoredSection } from '@shared/content'
+import { pagePath } from '@shared/routes'
 import {
-  addSection,
   deletePage,
   deleteSection,
   getPage,
@@ -80,7 +86,6 @@ import {
 } from '@cms/ui/chrome'
 import { ChangeChip } from '@cms/ui/queue'
 import { useSession } from '@cms/ui/session'
-import AddSectionMenu from '@cms/ui/AddSectionMenu'
 
 /** A row as this editor is working on it: their draft when they have one. */
 interface WorkingRow {
@@ -138,8 +143,10 @@ function SectionRow({
 
   return (
     <div
-      className={`border-b border-[var(--cms-line)] last:border-0 ${
-        shown.visible && !shown.deleted ? '' : 'bg-[var(--cms-warn-soft)]/40'
+      className={`border-b border-[var(--cms-line)] transition-colors last:border-0 ${
+        shown.visible && !shown.deleted
+          ? 'hover:bg-[var(--cms-sunken)]/60'
+          : 'bg-[var(--cms-warn-soft)]/40'
       }`}
     >
       <div className="flex items-center gap-3 px-3 py-2">
@@ -174,8 +181,14 @@ function SectionRow({
           </div>
         )}
 
+        {/* The row's OWN WORDS lead. They are what an editor is scanning for —
+            the block's type is the same eight labels over and over, and its
+            description said the same thing a third time on every line. */}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <p className="truncate text-[13px] text-[var(--cms-ink)]">
+            {excerpt || <span className="text-[var(--cms-faint)] italic">No words yet</span>}
+          </p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-medium text-[var(--cms-faint)]">{label}</span>
             {shown.deleted && <Chip tone="warn">Deletion in your draft</Chip>}
             {!shown.visible && !shown.deleted && <Chip tone="hidden">Hidden</Chip>}
@@ -183,10 +196,10 @@ function SectionRow({
             {!meta && <Chip tone="warn">Unknown block</Chip>}
             <ChangeChip change={change} me={me} />
           </div>
-          <p className="truncate text-[13px] text-[var(--cms-ink)]">
-            {excerpt || <span className="text-[var(--cms-faint)] italic">No words yet</span>}
-          </p>
-          {meta && <p className="truncate text-[12px] text-[var(--cms-faint)]">{meta.description}</p>}
+          {/* what the block is for — but only while its own words can't say it */}
+          {!excerpt && meta && (
+            <p className="truncate text-[12px] text-[var(--cms-faint)]">{meta.description}</p>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -336,6 +349,14 @@ export default function PageEditor() {
     }
   })
 
+  const hiddenCount = rows.filter((r) => !r.shown.visible && !r.shown.deleted).length
+  // the real address, parent included — a summary that guessed from the slug
+  // alone told editors a lesson lived at /models when it answers at
+  // /claude-code/models
+  const address = pagePath(page)
+  // the add screen, told which page it is adding to, so "Add" lands somewhere
+  const addBlockHref = `/admin/blocks?to=${encodeURIComponent(slug)}`
+
   const metaDirty =
     metaLoaded &&
     (title !== page.title ||
@@ -367,8 +388,16 @@ export default function PageEditor() {
   return (
     <div>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="text-[19px] font-semibold text-[var(--cms-ink)]">{page.title}</h1>
-        <Mono>{slug === 'home' ? '/' : `/${slug}`}</Mono>
+        <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-[var(--cms-ink)]">{page.title}</h1>
+        <a
+          href={address}
+          target="_blank"
+          rel="noreferrer"
+          title="Open this page on the site"
+          className="rounded-[var(--cms-radius)] transition-colors hover:bg-[var(--cms-sunken)]"
+        >
+          <Mono>{address}</Mono>
+        </a>
         {page.published ? <Chip tone="live">On the site</Chip> : <Chip tone="hidden">Off the site</Chip>}
         <ChangeChip change={pageChange} me={me} />
         {orderChange && <ChangeChip change={orderChange} me={me} />}
@@ -389,24 +418,39 @@ export default function PageEditor() {
         </div>
       )}
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {/* ---------------------------- the CONTENTS ---------------------------- */}
         <div>
-          <div className="mb-2 flex items-center justify-between">
-            <GroupLabel>What’s on this page</GroupLabel>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2">
+              <GroupLabel>What’s on this page</GroupLabel>
+              <span className="text-[12px] text-[var(--cms-faint)] tabular-nums">
+                {rows.length === 1 ? '1 block' : `${rows.length} blocks`}
+                {hiddenCount > 0 && ` · ${hiddenCount} hidden`}
+              </span>
+            </div>
             {canEdit && (
-              <a href="#add-a-block">
+              <Link to={addBlockHref}>
                 <Button variant="primary" size="sm">
                   <Plus size={14} /> Add a block
                 </Button>
-              </a>
+              </Link>
             )}
           </div>
 
           {rows.length === 0 ? (
             <Empty
               title="This page is empty"
-              body="Add your first block from the shelves below. New blocks start hidden, so you can get the words right before anyone sees them."
+              body="Pick a block from the library and it lands here. New blocks start hidden, so you can get the words right before anyone sees them."
+              action={
+                canEdit ? (
+                  <Link to={addBlockHref}>
+                    <Button variant="primary" size="sm">
+                      <Plus size={14} /> Add the first block
+                    </Button>
+                  </Link>
+                ) : undefined
+              }
             />
           ) : (
             <Panel className="overflow-hidden">
@@ -443,16 +487,22 @@ export default function PageEditor() {
             </div>
           )}
 
-          {/* below the list — the add menu, shelved by category */}
-          {canEdit && (
-            <div id="add-a-block" className="mt-8 scroll-mt-20">
-              <AddSectionMenu busy={busy} onPick={(type) => run(() => addSection(slug, type))} />
+          {canEdit && rows.length > 0 && (
+            <div className="mt-3 flex items-center gap-2 px-1">
+              <Link to={addBlockHref}>
+                <Button variant="secondary" size="sm">
+                  <Plus size={14} /> Add a block
+                </Button>
+              </Link>
+              <p className="text-[12px] text-[var(--cms-faint)]">
+                It lands at the bottom, hidden, with example words.
+              </p>
             </div>
           )}
         </div>
 
         {/* ------------------------------ the PAGE ------------------------------ */}
-        <div className="lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
+        <div className="cms-scroll lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain">
           <Panel className="space-y-4 p-4">
             <GroupLabel>This page</GroupLabel>
 
@@ -555,10 +605,12 @@ export default function PageEditor() {
             <div className="border-t border-[var(--cms-line)] pt-3">
               <p className="text-[13px] font-medium text-[var(--cms-ink)]">Web address</p>
               <p className="mt-0.5">
-                <Mono>{slug === 'home' ? '/' : `/${slug}`}</Mono>
+                <Mono>{address}</Mono>
               </p>
               <p className="mt-1 text-[12px] leading-relaxed text-[var(--cms-faint)]">
-                This can’t be changed — links and bookmarks already point here.
+                {page.parent
+                  ? 'Built from “Sits under” and this page’s own word. Its own word can’t be changed — links and bookmarks already point here.'
+                  : 'This page’s own word can’t be changed — links and bookmarks already point here. Putting it under another page moves the address.'}
               </p>
             </div>
 

@@ -14,6 +14,11 @@
  * screens (`/admin/blocks` answers before `/admin/<slug>`, so a page named
  * "blocks" would save fine and never open); the rest are the site's own
  * routes and asset directories.
+ *
+ * `claude-code` and `claude-design` used to sit here, back when React
+ * components answered at those addresses. They are ordinary CMS pages now, so
+ * reserving them would forbid the editor from re-creating the very pages it
+ * owns. Uniqueness is what stops a second one, and that is checked separately.
  */
 export const RESERVED_SLUGS: readonly string[] = [
   'admin',
@@ -31,8 +36,6 @@ export const RESERVED_SLUGS: readonly string[] = [
   'uploads',
   'login',
   'profile',
-  'claude-code',
-  'claude-design',
 ]
 
 export const slugify = (name: string) =>

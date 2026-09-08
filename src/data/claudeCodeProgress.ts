@@ -23,25 +23,6 @@ export {
   PRODUCT_GROUP,
 } from '@shared/progress'
 
-/**
- * The three setup steps the installation lesson walks through.
- *
- * Not derived from the CMS: these are the ids the old installation component
- * keys its bodies and commands off, so they are structure rather than content.
- * The lesson's real words now live in the `install_steps` block on the
- * `installation-init` page — this stays only until that component is retired.
- */
-export interface InstallationStep {
-  id: 'install' | 'sign-in' | 'open-project'
-  label: string
-}
-
-export const installationSteps: InstallationStep[] = [
-  { id: 'install', label: 'Install Claude Code' },
-  { id: 'sign-in', label: 'Sign in to your account' },
-  { id: 'open-project', label: 'Open it in your project' },
-]
-
 export const progressModules = progressModulesFrom(allPublishedPages())
 
 export const progressModuleById = (moduleId: string) =>
