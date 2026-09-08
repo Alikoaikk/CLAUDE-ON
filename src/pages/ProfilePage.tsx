@@ -1,8 +1,10 @@
+import { useCallback, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
+  CircleAlert,
   Compass,
   LogOut,
   Sparkles,
@@ -97,12 +99,12 @@ function ProgressRing({ percent, size = 156 }: { percent: number; size?: number 
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#d97757"
+          stroke="currentColor"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          className="transition-[stroke-dashoffset] duration-700 ease-out"
+          className="text-coral transition-[stroke-dashoffset] duration-700 ease-out"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -188,15 +190,41 @@ function ModuleCard({ module, states, hasUser, setModuleState }: ModuleCardProps
   )
 }
 
+/** The quiet in-between: a session is being restored and we don't know who this is yet. */
+function ProfileLoading() {
+  return (
+    <SubpageLayout icon="🧑‍💻" title="Profile" crumbs={[{ label: 'Claude-ON', to: '/' }]} wide>
+      <div className="card rounded-3xl p-6 md:p-8">
+        <p className="font-mono text-[11px] tracking-[0.25em] text-coral uppercase">your account</p>
+        <p className="mt-3 text-sm text-muted">Checking your session…</p>
+      </div>
+    </SubpageLayout>
+  )
+}
+
 export default function ProfilePage() {
-  const { user, signOut, states, setModuleState, loading } = useProgress()
+  const { user, signOut, states, setModuleState, loading, progressError } = useProgress()
+  const [saveError, setSaveError] = useState<string | null>(null)
 
-  if (!loading && !user) return <Navigate to="/login" replace />
+  /** Saving is optimistic in the provider; if it fails it rolls back, so say so. */
+  const save = useCallback(
+    async (moduleId: string, state: ProgressState) => {
+      const err = await setModuleState(moduleId, state)
+      setSaveError(err)
+      return err
+    },
+    [setModuleState],
+  )
 
-  const firstName = (user?.user_metadata?.first_name as string | undefined)?.trim()
-  const lastName = (user?.user_metadata?.last_name as string | undefined)?.trim()
+  // Deciding while the session is still loading would either flash a signed-out
+  // profile or bounce a signed-in reader to /login.
+  if (loading) return <ProfileLoading />
+  if (!user) return <Navigate to="/login" replace />
+
+  const firstName = (user.user_metadata?.first_name as string | undefined)?.trim()
+  const lastName = (user.user_metadata?.last_name as string | undefined)?.trim()
   const fullName = [firstName, lastName].filter(Boolean).join(' ') || null
-  const displayName = fullName ?? user?.email ?? null
+  const displayName = fullName ?? user.email ?? 'Your account'
 
   const allModules = [...productModules, ...courseModules]
   const overallPercent = groupPercent(allModules, states)
@@ -215,10 +243,26 @@ export default function ProfilePage() {
     <SubpageLayout
       icon="🧑‍💻"
       title="Profile"
-      status={user ? 'Done' : 'In progress'}
       crumbs={[{ label: 'Claude-ON', to: '/' }]}
       wide
     >
+      {/* Saving is the whole point of an account, so a save that didn't happen
+          says so here rather than only in the console. */}
+      {(progressError ?? saveError) && (
+        <p
+          role="alert"
+          className="mb-6 flex items-start gap-2.5 rounded-2xl border border-coral/30 bg-coral/[0.06] px-4 py-3 text-sm text-coral"
+        >
+          <CircleAlert size={16} className="mt-0.5 shrink-0" />
+          <span>
+            {progressError
+              ? 'Your saved progress could not be loaded, so what you see below may be out of date.'
+              : 'That change could not be saved, so it has been put back.'}{' '}
+            <span className="text-muted">({progressError ?? saveError})</span>
+          </span>
+        </p>
+      )}
+
       {/* top band: account + overall + resume, side by side on large screens */}
       <Reveal>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -235,27 +279,23 @@ export default function ProfilePage() {
                     your account
                   </p>
                   <h2 className="mt-2 truncate font-display text-3xl font-semibold text-ink md:text-4xl">
-                    {displayName ?? 'Sign in to save progress'}
+                    {displayName}
                   </h2>
-                  {user && fullName && (
-                    <p className="mt-1 truncate text-sm text-faint">{user.email}</p>
-                  )}
+                  {fullName && <p className="mt-1 truncate text-sm text-faint">{user.email}</p>}
                   <p className="mt-3 max-w-2xl leading-relaxed text-muted">
                     Your progress is saved in the cloud and follows your login across every device.
                   </p>
                 </div>
               </div>
 
-              {user && (
-                <button
-                  type="button"
-                  onClick={() => void signOut()}
-                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium text-muted transition-colors hover:border-coral/40 hover:text-ink"
-                >
-                  <LogOut size={16} />
-                  Sign out
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium text-muted transition-colors hover:border-coral/40 hover:text-ink"
+              >
+                <LogOut size={16} />
+                Sign out
+              </button>
             </div>
           </div>
 
@@ -322,7 +362,7 @@ export default function ProfilePage() {
               {courseGroups.map((group) => (
                 <BreakdownBar
                   key={group.slug}
-                  label={group.title}
+                  label={`${group.title} lessons`}
                   percent={groupPercent(group.modules, states)}
                 />
               ))}
@@ -344,7 +384,7 @@ export default function ProfilePage() {
               </h3>
             </div>
             <p className="text-sm text-faint">
-              {productsDone} of {productModules.length} modules done
+              {productsDone} of {productModules.length} products done
             </p>
           </div>
 
@@ -354,8 +394,8 @@ export default function ProfilePage() {
                 key={module.id}
                 module={module}
                 states={states}
-                hasUser={!!user}
-                setModuleState={setModuleState}
+                hasUser
+                setModuleState={save}
               />
             ))}
           </div>
