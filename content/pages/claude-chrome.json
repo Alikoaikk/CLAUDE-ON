@@ -1,8 +1,9 @@
 {
   "slug": "claude-chrome",
-  "title": "Claude Chrome",
-  "description": "Claude Chrome — learning notes.",
+  "title": "Claude in Chrome",
+  "description": "A guide to the Claude browser extension: what it can do in a tab, how to install it, the permissions it asks for, where it earns its keep, and how it differs from Claude Code’s Chrome integration.",
   "published": true,
+  "progressId": "claude-chrome",
   "sections": [
     {
       "id": "hero-10",
@@ -10,23 +11,388 @@
       "sort_order": 10,
       "visible": true,
       "content": {
-        "title": "Claude Chrome",
-        "accent": "",
-        "heading": "",
-        "intro": "",
+        "title": "Claude in",
+        "accent": " Chrome",
+        "heading": "Claude browsing with you, not instead of you",
+        "intro": "A Chrome extension that lets Claude read the page you are signed in to, then click, type, fill forms and move between tabs on your behalf. It removes the copy-and-paste step between the browser and the chat window — and, because it is acting inside your logged-in sessions, it asks for more trust than any other Claude surface.",
         "showOrb": false,
         "scrollCue": "scroll"
       }
     },
     {
-      "id": "callout-20",
-      "type": "callout",
+      "id": "section_intro-20",
+      "type": "section_intro",
       "sort_order": 20,
-      "visible": false,
+      "visible": true,
       "content": {
-        "icon": "🌐",
-        "title": "Nothing here yet",
-        "body": "This page was imported empty. Add sections to fill it in."
+        "chapter": "01",
+        "kicker": "the extension",
+        "title": "What Claude in Chrome is",
+        "lead": "It is a browser extension with a side panel. Claude sees what is on screen — including pages behind a login, because it is using your existing session — and can act on them. The same extension is also what Claude Code and Cowork drive when they need a browser.",
+        "anchorId": "what-it-is"
+      }
+    },
+    {
+      "id": "feature_list-30",
+      "type": "feature_list",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "heading": "What it does in a tab",
+        "lead": "Six capabilities, and each one is a permission you grant on the way in.",
+        "columns": 3,
+        "items": [
+          {
+            "icon": "👀",
+            "title": "Reads the page",
+            "body": "Claude sees the text of the page you are on, including content behind a sign-in, without you pasting anything."
+          },
+          {
+            "icon": "🖱️",
+            "title": "Clicks and types",
+            "body": "It clicks buttons, types into fields and fills out forms the way you would, one action at a time."
+          },
+          {
+            "icon": "🗂️",
+            "title": "Moves between tabs",
+            "body": "It can open, close and switch tabs, so a single task can run across several sites at once."
+          },
+          {
+            "icon": "⬇️",
+            "title": "Downloads files",
+            "body": "It can download a file a site offers, which is how a report ends up on your machine rather than in a screenshot."
+          },
+          {
+            "icon": "🔁",
+            "title": "Learns a routine",
+            "body": "In the classic side panel you can record the steps yourself, and Claude learns to repeat them."
+          },
+          {
+            "icon": "⏰",
+            "title": "Runs on a schedule",
+            "body": "Recurring browser tasks can be set to run automatically on a cadence you choose."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-40",
+      "type": "section_intro",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "setup",
+        "title": "Who can use it, and how to install it",
+        "lead": "The extension is available on all paid plans — Pro, Max, Team and Enterprise. There is no free tier for it, and on Team and Enterprise an admin can switch it off for the whole organization.",
+        "anchorId": "install"
+      }
+    },
+    {
+      "id": "steps-50",
+      "type": "steps",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "Install it",
+        "lead": "Four steps, and none of them are in the terminal.",
+        "steps": [
+          {
+            "title": "Check your plan",
+            "body": "Open your Claude account settings. If you are on the free plan, the extension will not activate — you need Pro, Max, Team or Enterprise."
+          },
+          {
+            "title": "Add it from the Chrome Web Store",
+            "body": "Find the Claude extension in the Chrome Web Store and choose Add to Chrome. It is the same extension whether you plan to use the side panel, Claude Code or Cowork."
+          },
+          {
+            "title": "Sign in with your Claude account",
+            "body": "Open the extension and sign in. It uses the account you already have; there is no separate login for the browser."
+          },
+          {
+            "title": "Grant the permissions it asks for",
+            "body": "Chrome will list them. They are broad by necessity — read the next chapter before you click through, because this is the decision that matters."
+          }
+        ]
+      }
+    },
+    {
+      "id": "steps-60",
+      "type": "steps",
+      "sort_order": 60,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "Your first task",
+        "lead": "Pick something boring and reversible. You are learning how it behaves, not getting work done.",
+        "steps": [
+          {
+            "title": "Open a page you already trust",
+            "body": "Your own analytics dashboard, a documentation site, a personal spreadsheet. Not your bank."
+          },
+          {
+            "title": "Open the side panel and describe the outcome",
+            "body": "Something like “read this dashboard and list last week’s top five referrers with their numbers.” Say what you want, not which button to press."
+          },
+          {
+            "title": "Watch the first few actions",
+            "body": "Claude narrates what it is doing. If it asks for approval, read the request before you grant it — that dialog is the whole safety mechanism."
+          },
+          {
+            "title": "Ask it to write the result somewhere",
+            "body": "“Now put that in a new Google Doc” or “save it as a CSV.” Getting the output out of the browser is usually the half people forget to ask for."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-70",
+      "type": "section_intro",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "permissions",
+        "title": "What you are actually handing over",
+        "lead": "Anthropic’s own wording is worth quoting: Claude in Chrome “is enhanced with our safety classifiers but is still risky.” It acts inside sessions you are already signed in to, which is exactly what makes it useful and exactly what makes it dangerous.",
+        "anchorId": "safety"
+      }
+    },
+    {
+      "id": "feature_list-80",
+      "type": "feature_list",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "heading": "The permissions, and the controls around them",
+        "lead": "The first four are what Chrome asks for. The last four are what you get in return.",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "🐞",
+            "title": "debugger",
+            "body": "Lets Claude actually control your browser — clicking buttons, typing text and taking screenshots."
+          },
+          {
+            "icon": "📄",
+            "title": "scripting",
+            "body": "Lets Claude read the text on the web pages you have open."
+          },
+          {
+            "icon": "🗂️",
+            "title": "tabs",
+            "body": "Lets Claude open, close and switch between browser tabs."
+          },
+          {
+            "icon": "⬇️",
+            "title": "downloads",
+            "body": "Lets Claude download files from websites to your machine."
+          },
+          {
+            "icon": "✅",
+            "title": "Automatic approval, with a check",
+            "body": "In automatic mode Claude works through a task without stopping at every step, and a separate safety review screens each action before it runs."
+          },
+          {
+            "icon": "🔒",
+            "title": "Permissions mode",
+            "body": "Grant access site by site instead, so Claude can only act where you have explicitly said it may."
+          },
+          {
+            "icon": "🛑",
+            "title": "One-way doors wait for you",
+            "body": "Purchases, financial actions and other things that cannot be undone pause and ask before they happen."
+          },
+          {
+            "icon": "🏢",
+            "title": "Admin controls",
+            "body": "On Team and Enterprise, admins turn the extension on or off org-wide and set site allowlists and blocklists."
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-90",
+      "type": "callout",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "icon": "⚠️",
+        "title": "Where not to point it",
+        "body": "Skip banking, health records, and anything with credentials you would not share. The specific risk is prompt injection: a page can carry instructions written for Claude rather than for you, hidden in the content it reads. Claude can also simply misread a page. Read what it is about to do before approving anything financial, personal or work-critical, and treat an unattended scheduled task as a decision you have already made."
+      }
+    },
+    {
+      "id": "section_intro-100",
+      "type": "section_intro",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "chapter": "04",
+        "kicker": "good jobs for it",
+        "title": "Where it earns its keep",
+        "lead": "The pattern is always the same: work that lives in a web app with no decent export, and that you would otherwise do by clicking the same six things forty times.",
+        "anchorId": "use-cases"
+      }
+    },
+    {
+      "id": "card_grid-110",
+      "type": "card_grid",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "heading": "Six jobs it is genuinely good at",
+        "lead": "",
+        "columns": 3,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "📈",
+            "title": "Pull numbers out of a dashboard",
+            "body": "Read an analytics dashboard that has no export button and write the metrics somewhere you can actually use them.",
+            "href": ""
+          },
+          {
+            "icon": "🗄️",
+            "title": "Tidy a Drive folder",
+            "body": "Sort, rename and file documents in Google Drive without dragging each one across the screen yourself.",
+            "href": ""
+          },
+          {
+            "icon": "📅",
+            "title": "Prepare for tomorrow’s meetings",
+            "body": "Read the calendar, gather the context for each meeting and handle the logistics around them.",
+            "href": ""
+          },
+          {
+            "icon": "🧾",
+            "title": "Turn research into a deck",
+            "body": "Collect competitor research across several sites and compile what it found into a PowerPoint presentation.",
+            "href": ""
+          },
+          {
+            "icon": "📇",
+            "title": "Log calls into the CRM",
+            "body": "Enter sales call notes through the CRM’s web interface, which is often the only interface there is.",
+            "href": ""
+          },
+          {
+            "icon": "📬",
+            "title": "Clear out an inbox",
+            "body": "Filter promotional email out of the way so that what is left is worth reading.",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "faq-120",
+      "type": "faq",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "heading": "Limits worth knowing",
+        "lead": "The questions people ask on day two.",
+        "items": [
+          {
+            "question": "Does it work in browsers other than Chrome?",
+            "answer": "It is a Chrome extension, and it also works in Microsoft Edge. Claude Code detects it and sets up the connection in other Chromium browsers too — Brave, Arc, Vivaldi and Opera — but it is the same extension doing the work. It is not supported inside Windows Subsystem for Linux."
+          },
+          {
+            "question": "Will it get past a login page or a CAPTCHA?",
+            "answer": "It uses sessions you are already signed in to. When Claude Code drives the browser and hits a login page or a CAPTCHA, it stops and asks you to handle it by hand. On macOS the extension can also request a login from 1Password, in beta."
+          },
+          {
+            "question": "Can it be wrong?",
+            "answer": "Yes. It can misread a page, and it can act on instructions hidden inside one. Automatic approval screens each action for safety, but nothing in the design removes your judgment from the loop."
+          },
+          {
+            "question": "Can my organization switch it off?",
+            "answer": "Yes. On Team and Enterprise, admins enable or disable the extension for everyone and can set which sites it may and may not touch."
+          },
+          {
+            "question": "Is there a free version?",
+            "answer": "No. The extension needs a paid plan: Pro, Max, Team or Enterprise."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-130",
+      "type": "section_intro",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "chapter": "05",
+        "kicker": "for developers",
+        "title": "The same extension, driven from the terminal",
+        "lead": "Claude Code’s Chrome integration is not a second extension. It is this one, controlled from the CLI instead of the side panel — and that changes what it is for.",
+        "anchorId": "for-developers"
+      }
+    },
+    {
+      "id": "text_block-140",
+      "type": "text_block",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "heading": "Side panel versus the terminal integration",
+        "body": "Start a Claude Code session with `claude --chrome` and the browser becomes another tool in the session. Claude can open tabs, read console errors and DOM state, fill forms, upload files, extract data to disk, and record a GIF of what it did — then go straight back to editing the code that caused the problem. Run `/chrome` at any time to check the connection, manage permissions or pick which connected browser to use.\n\nThe requirements are stricter than the side panel's. You need the extension at version 1.0.36 or later, and you must sign in with `/login` on a direct Anthropic plan. Sessions authenticated with an API key or a long-lived token keep Chrome integration switched off, and it is not available through Amazon Bedrock, Google Cloud or Microsoft Foundry.\n\nIn plan mode the split is useful to know: read-only calls such as reading the page, finding text, reading console messages and taking a screenshot run without a prompt, while clicks, typing, navigation and tab management ask for approval.\n\nThe short version: **the side panel is for browsing beside you; the terminal integration is for testing and debugging the thing you are building.** Full detail lives in [Use Claude Code with Chrome](https://code.claude.com/docs/en/chrome).",
+        "align": "left"
+      }
+    },
+    {
+      "id": "reference_list-150",
+      "type": "reference_list",
+      "sort_order": 150,
+      "visible": true,
+      "content": {
+        "heading": "References",
+        "note": "Checked in September 2026.",
+        "references": [
+          {
+            "label": "Claude in Chrome",
+            "href": "https://claude.com/chrome"
+          },
+          {
+            "label": "Getting started with Claude in Chrome",
+            "href": "https://support.claude.com/en/articles/12012173-getting-started-with-claude-in-chrome"
+          },
+          {
+            "label": "Use Claude Code with Chrome",
+            "href": "https://code.claude.com/docs/en/chrome"
+          },
+          {
+            "label": "The Claude extension in the Chrome Web Store",
+            "href": "https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-160",
+      "type": "callout",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Claude Cowork",
+        "body": "If letting Claude work in your browser was useful, the next question is what happens when you let it work in your files. That is Cowork.",
+        "cta": {
+          "label": "Read the Cowork guide",
+          "href": "/claude-cowork"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-170",
+      "type": "progress_marker",
+      "sort_order": 170,
+      "visible": true,
+      "content": {
+        "label": "Mark this guide once you have read it.",
+        "signedOutLabel": "Sign in to save progress",
+        "progressId": "claude-chrome"
       }
     }
   ]

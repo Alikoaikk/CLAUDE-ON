@@ -1,8 +1,9 @@
 {
   "slug": "claude-ai",
   "title": "Claude.ai",
-  "description": "Claude.ai — learning notes.",
+  "description": "A guide to the Claude app: where it runs, what you can do in a conversation, how to ask well, what the plans cost, and when to reach for another Claude tool instead.",
   "published": true,
+  "progressId": "claude-ai",
   "sections": [
     {
       "id": "hero-10",
@@ -10,23 +11,488 @@
       "sort_order": 10,
       "visible": true,
       "content": {
-        "title": "Claude.ai",
-        "accent": "",
-        "heading": "",
-        "intro": "",
+        "title": "Claude",
+        "accent": ".ai",
+        "heading": "The app most people mean when they say “Claude”",
+        "intro": "One account, one conversation window, and a surprising amount hiding behind it: web search, files, code that actually runs, projects, memory, and a set of sister tools that share the same subscription. This guide is a tour of what is in there and how to get good work out of it.",
         "showOrb": false,
         "scrollCue": "scroll"
       }
     },
     {
-      "id": "callout-20",
-      "type": "callout",
+      "id": "section_intro-20",
+      "type": "section_intro",
       "sort_order": 20,
-      "visible": false,
+      "visible": true,
       "content": {
-        "icon": "🤖",
-        "title": "Nothing here yet",
-        "body": "This page was imported empty. Add sections to fill it in."
+        "chapter": "01",
+        "kicker": "the app",
+        "title": "What Claude.ai is, and where it runs",
+        "lead": "Claude.ai is Anthropic’s assistant, wrapped in a chat window. You sign in once and the same conversations, projects and memory follow you between the browser, your computer and your phone. Nothing here is a separate purchase — these are front doors onto the same account.",
+        "anchorId": "what-it-is"
+      }
+    },
+    {
+      "id": "feature_list-30",
+      "type": "feature_list",
+      "sort_order": 30,
+      "visible": true,
+      "content": {
+        "heading": "One account, five front doors",
+        "lead": "Where you can talk to Claude, and what each surface adds.",
+        "columns": 3,
+        "items": [
+          {
+            "icon": "🌐",
+            "title": "Web",
+            "body": "claude.ai in any browser, with nothing to install. This is the version everything else is measured against."
+          },
+          {
+            "icon": "🖥️",
+            "title": "Desktop app",
+            "body": "A native app for macOS and Windows. It is also where Cowork gets access to files on your computer, and where Claude Design sits in the sidebar."
+          },
+          {
+            "icon": "📱",
+            "title": "Mobile",
+            "body": "iOS and Android apps for the same conversations, including voice mode when you would rather talk than type."
+          },
+          {
+            "icon": "🧭",
+            "title": "Claude in Chrome",
+            "body": "A browser extension that lets Claude read and act on the page in front of you. It needs a paid plan."
+          },
+          {
+            "icon": "📊",
+            "title": "Claude for Microsoft 365",
+            "body": "Add-ins that put Claude inside Excel, PowerPoint and Word, so a spreadsheet or a deck can be edited in place. Paid plans only."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-40",
+      "type": "section_intro",
+      "sort_order": 40,
+      "visible": true,
+      "content": {
+        "chapter": "02",
+        "kicker": "in the conversation",
+        "title": "What you can actually do in a chat",
+        "lead": "A conversation is not only text. Claude can search the web, read what you upload, write and run code, produce files you can send to someone, and hold on to context between sessions. Voice mode is a beta and works on the web, the desktop app and mobile, so you can also just say it out loud.",
+        "anchorId": "what-you-can-do"
+      }
+    },
+    {
+      "id": "card_grid-50",
+      "type": "card_grid",
+      "sort_order": 50,
+      "visible": true,
+      "content": {
+        "heading": "Nine things worth knowing about",
+        "lead": "",
+        "columns": 3,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "🔎",
+            "title": "Research with web search",
+            "body": "Claude can search the web in the middle of a conversation and cite what it found, so an answer is not limited to what the model was trained on.",
+            "href": ""
+          },
+          {
+            "icon": "✍️",
+            "title": "Write and edit",
+            "body": "Draft, rewrite, shorten or change the register of anything — and paste the whole text in one message rather than feeding it in pieces.",
+            "href": ""
+          },
+          {
+            "icon": "📎",
+            "title": "Read files and images",
+            "body": "Upload PDFs, Word documents, spreadsheets and screenshots, then ask questions about what is inside them.",
+            "href": ""
+          },
+          {
+            "icon": "📄",
+            "title": "Create files you can send",
+            "body": "Claude can hand back real spreadsheets, documents and slide decks rather than text you have to reformat yourself.",
+            "href": ""
+          },
+          {
+            "icon": "🧮",
+            "title": "Write and run code",
+            "body": "Claude writes code in any language and can execute it to check the result before it shows you the answer.",
+            "href": ""
+          },
+          {
+            "icon": "🧩",
+            "title": "Build an artifact",
+            "body": "Turn an idea into a small working thing — a tool, a chart, an interactive page — that lives beside the conversation instead of inside it.",
+            "href": ""
+          },
+          {
+            "icon": "🗂️",
+            "title": "Keep work in a project",
+            "body": "A project gives a body of work its own files, its own instructions and its own memory, kept separate from your other chats.",
+            "href": ""
+          },
+          {
+            "icon": "🧠",
+            "title": "Let it remember",
+            "body": "Memory carries context from earlier chats into new ones and into Cowork tasks, and you can ask Claude to search your past conversations directly.",
+            "href": ""
+          },
+          {
+            "icon": "🔌",
+            "title": "Connect your tools",
+            "body": "Connectors let Claude reach the systems you already use, such as Google Workspace, Slack and Jira, so it can work from real data instead of a paste.",
+            "href": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "card_grid-60",
+      "type": "card_grid",
+      "sort_order": 60,
+      "visible": true,
+      "background": "tint",
+      "content": {
+        "heading": "The tools that share your subscription",
+        "lead": "These are not add-ons you buy separately. They sign in with the same account and draw on the same usage.",
+        "columns": 3,
+        "hover": "lift",
+        "cards": [
+          {
+            "icon": "💻",
+            "title": "Claude Code",
+            "body": "Claude in your terminal, working on a real codebase — reading files, editing them, running commands and using tools.",
+            "href": "/claude-code"
+          },
+          {
+            "icon": "🧑‍💻",
+            "title": "Claude Cowork",
+            "body": "Claude working through a multi-step task in folders you choose and handing back finished work for review.",
+            "href": "/claude-cowork"
+          },
+          {
+            "icon": "🎨",
+            "title": "Claude Design",
+            "body": "A canvas beside the chat where Claude draws prototypes, decks and documents you can then edit by hand.",
+            "href": "/claude-design"
+          },
+          {
+            "icon": "🧭",
+            "title": "Claude in Chrome",
+            "body": "A browser extension that reads the page you are on and can click, type and fill forms with you.",
+            "href": "/claude-chrome"
+          },
+          {
+            "icon": "📊",
+            "title": "Claude for Microsoft 365",
+            "body": "Add-ins for Excel, PowerPoint and Word that answer with cell-level citations and edit the file in place.",
+            "href": "https://claude.com/claude-for-microsoft-365"
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-70",
+      "type": "section_intro",
+      "sort_order": 70,
+      "visible": true,
+      "content": {
+        "chapter": "03",
+        "kicker": "asking well",
+        "title": "How to get good answers",
+        "lead": "Most disappointing answers come from a prompt that assumed Claude already knew something. Anthropic’s own guidance is blunt about it: write as though you are briefing someone competent who has no background on your situation.",
+        "anchorId": "good-answers"
+      }
+    },
+    {
+      "id": "steps-80",
+      "type": "steps",
+      "sort_order": 80,
+      "visible": true,
+      "content": {
+        "heading": "Six habits that change the output",
+        "lead": "None of these are tricks. They are the difference between a generic answer and a useful one.",
+        "steps": [
+          {
+            "title": "Say what you want and who it is for",
+            "body": "“Rewrite this” is a coin toss. “Rewrite this for a customer who is already annoyed, in under 120 words, no apology in the first line” is a brief."
+          },
+          {
+            "title": "Give it the whole thing at once",
+            "body": "Paste the entire document, the full error, the complete code — in one message. Feeding material in fragments makes Claude answer each fragment instead of the problem."
+          },
+          {
+            "title": "Show an example of good",
+            "body": "One example of the output you want is worth several paragraphs describing it. Paste a previous version you liked and say “like this, but for X.”"
+          },
+          {
+            "title": "Ask for a shape",
+            "body": "Name the format you need — a table, five bullets, a one-page memo, a spreadsheet — before Claude picks one for you."
+          },
+          {
+            "title": "Break big jobs into steps",
+            "body": "For anything involved, ask for the plan first, check it, then ask for the work. You get to correct the approach before it has been applied to everything."
+          },
+          {
+            "title": "Correct in the same conversation",
+            "body": "Do not start over. Say what was wrong with the last answer; Claude keeps the context and the second attempt is usually the one you keep."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-90",
+      "type": "section_intro",
+      "sort_order": 90,
+      "visible": true,
+      "content": {
+        "chapter": "04",
+        "kicker": "plans and privacy",
+        "title": "What you pay for, and what happens to your work",
+        "lead": "Every plan gets the same Claude. What changes is how much you can use it, which of the sister tools you get, and what controls your organization has over the account.",
+        "anchorId": "plans"
+      }
+    },
+    {
+      "id": "pricing_table-100",
+      "type": "pricing_table",
+      "sort_order": 100,
+      "visible": true,
+      "content": {
+        "heading": "The five plans",
+        "lead": "Read this as “what is each plan for”, not as a price list — the numbers move.",
+        "note": "Prices read from claude.com/pricing in September 2026, in US dollars. Check the pricing page before you buy.",
+        "plans": [
+          {
+            "name": "Free",
+            "price": "$0",
+            "cadence": "",
+            "body": "For trying Claude and for everyday questions. Enough to find out whether it belongs in your week.",
+            "features": [
+              "Chat on web, iOS, Android and desktop",
+              "Web search, memory and extended thinking",
+              "File creation and code execution",
+              "Connectors, including Slack and Google Workspace"
+            ],
+            "featured": false
+          },
+          {
+            "name": "Pro",
+            "price": "$17",
+            "cadence": "per month, billed annually ($20 monthly)",
+            "body": "The plan most individuals end up on. It is the point where the rest of the family switches on.",
+            "features": [
+              "Everything in Free, with more usage",
+              "Claude Code, Cowork, Design and Science",
+              "Unlimited projects",
+              "Access to more models",
+              "Claude for Microsoft 365"
+            ],
+            "featured": true
+          },
+          {
+            "name": "Max",
+            "price": "From $100",
+            "cadence": "per month",
+            "body": "For people who hit Pro’s limits regularly — long agent runs, heavy Claude Code use, all-day sessions.",
+            "features": [
+              "Everything in Pro",
+              "Choose 5x or 20x more usage than Pro",
+              "Higher output limits",
+              "Early access to new features",
+              "Priority availability at peak times"
+            ],
+            "featured": false
+          },
+          {
+            "name": "Team",
+            "price": "$20",
+            "cadence": "per seat / month, billed annually ($25 monthly)",
+            "body": "For a group that wants central billing and admin control. A premium seat at $100 per month adds 5x the usage.",
+            "features": [
+              "More usage than Pro",
+              "Central billing and SSO",
+              "Admin controls over connectors",
+              "Enterprise search and desktop deployment",
+              "No model training on your work by default"
+            ],
+            "featured": false
+          },
+          {
+            "name": "Enterprise",
+            "price": "$20",
+            "cadence": "per seat / month, plus usage at API rates, billed annually",
+            "body": "For organizations with compliance requirements to satisfy before anyone can type a prompt.",
+            "features": [
+              "Everything in Team",
+              "Role-based access and SCIM",
+              "Audit logs and a compliance API",
+              "Custom data retention",
+              "Network controls, IP allowlisting, HIPAA-ready options"
+            ],
+            "featured": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "feature_list-110",
+      "type": "feature_list",
+      "sort_order": 110,
+      "visible": true,
+      "content": {
+        "heading": "Privacy basics",
+        "lead": "Four things worth knowing before you paste something you would not put in an email.",
+        "columns": 2,
+        "items": [
+          {
+            "icon": "👁️",
+            "title": "Who can read your conversations",
+            "body": "Access is limited to a small number of people involved in model training, and your data is de-linked from your user ID before any review."
+          },
+          {
+            "icon": "🎛️",
+            "title": "Training is a setting you control",
+            "body": "Whether your conversations help improve Claude is a privacy setting on your account, and you can change it at any time."
+          },
+          {
+            "icon": "🕶️",
+            "title": "Incognito chats stay out of it",
+            "body": "An incognito chat is never used to improve Claude, even if model improvement is switched on for the rest of your account."
+          },
+          {
+            "icon": "🏢",
+            "title": "Business plans are different by default",
+            "body": "Team and Enterprise do not train on your work by default, and Enterprise adds audit logs, custom retention and network controls."
+          }
+        ]
+      }
+    },
+    {
+      "id": "section_intro-120",
+      "type": "section_intro",
+      "sort_order": 120,
+      "visible": true,
+      "content": {
+        "chapter": "05",
+        "kicker": "choosing",
+        "title": "When to leave the chat app",
+        "lead": "The chat window is the right tool for thinking, reading and writing. It is the wrong tool the moment the work lives somewhere else — in a repository, a folder, a browser tab, a spreadsheet. Here is the handoff.",
+        "anchorId": "when-to-leave"
+      }
+    },
+    {
+      "id": "use_case_table-130",
+      "type": "use_case_table",
+      "sort_order": 130,
+      "visible": true,
+      "content": {
+        "heading": "Which Claude for which job",
+        "columns": {
+          "want": "When I want to…",
+          "use": "Use"
+        },
+        "rows": [
+          {
+            "want": "Think something through, or read a long document",
+            "use": "Stay in chat. This is what it is best at."
+          },
+          {
+            "want": "Change files in a real code project and run the tests",
+            "use": "Claude Code, in your terminal or editor"
+          },
+          {
+            "want": "Hand over a multi-step job in my own folders and walk away",
+            "use": "Cowork, in the Claude desktop app"
+          },
+          {
+            "want": "See a screen, a deck or a one-pager, not a description of one",
+            "use": "Claude Design, on the canvas"
+          },
+          {
+            "want": "Have Claude act on the web page in front of me",
+            "use": "Claude in Chrome, the browser extension"
+          },
+          {
+            "want": "Work inside a spreadsheet or a slide deck",
+            "use": "Claude for Excel, PowerPoint and Word"
+          },
+          {
+            "want": "Put Claude inside software I am building",
+            "use": "The Claude API, with your own key"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reference_list-140",
+      "type": "reference_list",
+      "sort_order": 140,
+      "visible": true,
+      "content": {
+        "heading": "References",
+        "note": "Everything on this page was checked against these in September 2026.",
+        "references": [
+          {
+            "label": "Claude product overview",
+            "href": "https://claude.com/product/overview"
+          },
+          {
+            "label": "Claude pricing",
+            "href": "https://claude.com/pricing"
+          },
+          {
+            "label": "Claude Help Center",
+            "href": "https://support.claude.com/en/"
+          },
+          {
+            "label": "Chat search and memory",
+            "href": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+          },
+          {
+            "label": "Use voice mode",
+            "href": "https://support.claude.com/en/articles/11101966-use-voice-mode"
+          },
+          {
+            "label": "Use incognito chats",
+            "href": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+          },
+          {
+            "label": "Who can view my conversations",
+            "href": "https://support.claude.com/en/articles/8325621-i-would-like-to-input-sensitive-data-into-my-chats-with-claude-who-can-view-my-conversations"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callout-150",
+      "type": "callout",
+      "sort_order": 150,
+      "visible": true,
+      "content": {
+        "icon": "→",
+        "title": "Next: Claude Code",
+        "body": "Once the chat window stops being enough — when the work is a repository rather than a question — the next stop is Claude Code, and it has a whole course on this site.",
+        "cta": {
+          "label": "Open the Claude Code course",
+          "href": "/claude-code"
+        }
+      }
+    },
+    {
+      "id": "progress_marker-160",
+      "type": "progress_marker",
+      "sort_order": 160,
+      "visible": true,
+      "content": {
+        "label": "Mark this guide once you have read it.",
+        "signedOutLabel": "Sign in to save progress",
+        "progressId": "claude-ai"
       }
     }
   ]
